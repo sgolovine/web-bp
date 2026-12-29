@@ -94,7 +94,7 @@ Load-bearing:
 | Shown while it has children, not while `open` | vaul's `onAnimationEnd` does not fire when the parent closes the drawer by changing `open`. Hiding at once cuts the slide-out. Radix unmounts the drawer when the slide-out ends, which empties the wrapper. |
 | `popover="manual"` | `auto` would close other popovers and be closed by an outside press. |
 | The box-stripping classes | A popover has default margins, a border and a centered position. |
-| `useLayoutEffect` | The wrapper must be in the top layer before the drawer paints. |
+| `useLayoutEffect` | So the wrapper is in the top layer before the browser paints the drawer. |
 | The wrapper tracks `open` itself, controlled or not | It has to know, and vaul does not tell it. |
 | `autoFocus = true` by default | vaul leaves focus on the trigger by default, so that an input in the drawer does not raise the iOS keyboard. Without focus in the drawer, a keyboard user is still on the page under it. |
 | The grab handle is drawn in `DrawerContent`, for bottom drawers only | So no caller forgets it. |
