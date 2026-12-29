@@ -1,0 +1,14 @@
+# Cloudflare Pages headers. The deploy workflow copies this file to the site root.
+# No two rules here match the same path: Pages joins the values of every rule that matches.
+
+# The Vite asset names hold a content hash, so a cached copy is never stale.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The service worker must be checked on each load, so that the update sheet shows.
+/sw.js
+  Cache-Control: no-cache
+
+# The update sheet reads the next version's notes from here.
+/releases.json
+  Cache-Control: no-cache

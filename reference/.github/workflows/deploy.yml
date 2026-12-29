@@ -1,0 +1,127 @@
+name: Deploy
+
+# Makes a release of what was merged, then deploys it to Cloudflare Pages. Before the first
+# run, the setup in AGENTS.md (Releases and deploys) must be done: the Pages project, two
+# secrets, one variable and the first release tag.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      major:
+        description: Release the next major version (from main)
+        type: boolean
+        default: false
+
+# one at a time and none dropped: each run may push a release to main
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      # the release commit and its tag
+      contents: write
+      # the GitHub deployment the Pages action records
+      deployments: write
+    steps:
+      # Before anything is pushed: a release made with nowhere to deploy it leaves main a
+      # version ahead of what users have.
+      - name: Check the setup
+        env:
+          API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT_NAME: ${{ vars.CLOUDFLARE_PROJECT_NAME }}
+        run: |
+          missing=()
+          if [[ -z "$API_TOKEN" ]]; then missing+=("the secret CLOUDFLARE_API_TOKEN"); fi
+          if [[ -z "$ACCOUNT_ID" ]]; then missing+=("the secret CLOUDFLARE_ACCOUNT_ID"); fi
+          if [[ -z "$PROJECT_NAME" ]]; then missing+=("the variable CLOUDFLARE_PROJECT_NAME"); fi
+          if (( ${#missing[@]} > 0 )); then
+            for name in "${missing[@]}"; do echo "::error::Not set: $name. See AGENTS.md, Releases and deploys."; done
+            exit 1
+          fi
+      # The branch's tip, not the commit that started the run: a rerun then builds
+      # the release it already made. The release needs every commit and tag.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+      # before setup-node; the pnpm version is `packageManager` in package.json
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      # changelog/README.md explains releases. A push with GITHUB_TOKEN starts no
+      # workflow, so the release commit doesn't deploy again.
+      - name: Release
+        id: release
+        if: github.ref == 'refs/heads/main'
+        env:
+          # a rerun must not make a second major version
+          MAJOR: ${{ inputs.major && github.run_attempt == 1 }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          flags=()
+          if [[ "$MAJOR" == "true" ]]; then flags+=(--major); fi
+          # main can move before the push: then work the release out again from its new tip
+          for attempt in 1 2 3; do
+            git fetch --tags origin main
+            git reset --hard origin/main
+            # not through pnpm, which may print an install of its own
+            version="$(node_modules/.bin/tsx scripts/release/release.ts "${flags[@]}")"
+            if [[ -z "$version" ]]; then exit 0; fi
+            git add --all changelog CHANGELOG.md package.json public/releases.json
+            git commit --message "chore(release): v$version"
+            # The commit and its tag together or not at all. The tag is made by the push,
+            # never here first: left behind by a push that failed, it would be the last
+            # version the next try counts from.
+            if git push --atomic origin HEAD:refs/heads/main "HEAD:refs/tags/v$version"; then
+              echo "version=$version" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::error::could not push the release"
+          exit 1
+      # Every build differs (the prerendered page holds the time it was built), so every
+      # deploy offers all users an update. Without a release there is nothing to offer:
+      # deploy then only by hand, or on a rerun, which may follow a failed deploy.
+      - name: Decide whether to deploy
+        id: deploy
+        env:
+          DUE: ${{ steps.release.outputs.version != '' || github.event_name == 'workflow_dispatch' || github.run_attempt > 1 }}
+        run: |
+          echo "due=$DUE" >> "$GITHUB_OUTPUT"
+          if [[ "$DUE" != "true" ]]; then echo "::notice::No release, so no deploy. Run the workflow by hand to deploy anyway."; fi
+      # again, in case main moved
+      - if: steps.deploy.outputs.due == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.deploy.outputs.due == 'true'
+        run: pnpm build
+      # Pages would serve a 404.html for unknown paths instead of the SPA shell index.html.
+      - name: Prepare the site
+        if: steps.deploy.outputs.due == 'true'
+        run: |
+          if [[ -e dist/client/404.html ]]; then
+            echo "::error::dist/client/404.html exists; Pages would serve it instead of index.html"
+            exit 1
+          fi
+          cp infra/pages/_headers dist/client/_headers
+      # No `wranglerVersion`: the action then runs the wrangler in devDependencies. Asked for a
+      # version, it installs one itself, which pnpm refuses (an install script without a
+      # decision).
+      - name: Deploy to Cloudflare Pages
+        if: steps.deploy.outputs.due == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist/client --project-name=${{ vars.CLOUDFLARE_PROJECT_NAME }} --branch=${{ github.ref_name }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
