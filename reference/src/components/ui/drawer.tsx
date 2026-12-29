@@ -10,9 +10,17 @@ import { Drawer as DrawerPrimitive } from 'vaul';
  * the drawer then, emptying the wrapper). The top layer stacks in opening order: the drawer is
  * above whatever was open before it, and a UI SDK popup opened from inside it (a confirmation)
  * is above it in turn. Escape closes the drawer even from such a popup: Radix takes the key
- * first. Not `bindPersistentLayer` from the UI SDK: that keeps an element above every popup
- * that opens later, which is right for toasts and wrong here. The Layers bench on the dev tools
- * page (src/ui/dev-layers.tsx) shows both orders.
+ * first.
+ *
+ * Render what a drawer opens inside its content, and a drawer opened from a dialog inside that
+ * dialog's content. Mounted apart they stack right and don't work: a modal dialog makes a
+ * drawer outside it inert, and Radix turns presses off for everything outside the drawer
+ * (`pointer-events` on `body`), a dialog included.
+ *
+ * Not `bindPersistentLayer`, the UI SDK's way for another package's overlays: it is for what
+ * stays usable under everything (toasts, a chat). Tried on the drawer, a press inside it no
+ * longer dismissed anything, so pressing outside a confirmation opened from the drawer didn't
+ * answer it. The Layers bench on the dev tools page (src/ui/dev-layers.tsx) shows both orders.
  *
  * Focus moves into the drawer as it opens (vaul leaves it on the trigger by default, to keep an
  * input in the drawer from raising the iOS keyboard): without that a keyboard or screen-reader
