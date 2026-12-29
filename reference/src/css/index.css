@@ -1,0 +1,119 @@
+@layer ui-sdk;
+
+/* The one app stylesheet, linked from src/routes/__root.tsx with `?url`. The colors are not
+   here: they come from the themes in src/themes, which the root route inlines as CSS. */
+@import "@fontsource-variable/geist";
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* `dark:` follows the mode on <html data-color-scheme> (src/store/appearance.ts): Dark, or
+   System while the device is dark. */
+@custom-variant dark {
+  &:where([data-color-scheme="dark"], [data-color-scheme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-color-scheme="system"], [data-color-scheme="system"] *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-highlight: var(--highlight);
+  --color-success-soft: var(--success-soft);
+  --color-success-foreground: var(--success-foreground);
+  --color-success: var(--success);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.625rem;
+  /* The height of the bottom bar's row, without the bottom safe area below it. */
+  --bottom-nav-height: 4rem;
+  /* Everything the bottom bar covers on a phone: its row, its 1px top border and the safe area
+     under it. The shell pads the content by it, and sticky bars and toasts sit above it. */
+  --bottom-nav-space: calc(var(--bottom-nav-height) + 1px + env(safe-area-inset-bottom));
+}
+
+/* From md up there is no bottom bar. A full-screen task has none either: the shell says so. */
+@media (min-width: 48rem) {
+  :root {
+    --bottom-nav-space: 0px;
+  }
+}
+
+/* Each theme's block sets every color as light-dark(<light>, <dark>); color-scheme picks the
+   side. With System the browser picks, before any script runs. */
+:root,
+[data-color-scheme="system"] {
+  color-scheme: light dark;
+}
+
+[data-color-scheme="light"] {
+  color-scheme: light;
+}
+
+[data-color-scheme="dark"] {
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    /* no gray flash on a tap in iOS Safari: every control shows its own pressed state */
+    -webkit-tap-highlight-color: transparent;
+    /* An installed app runs edge to edge (viewport-fit=cover): keep the content out of the
+       notch in landscape. Top and bottom belong to the header and the bottom bar, which pad
+       themselves so their backgrounds reach the edge. */
+    padding-right: env(safe-area-inset-right);
+    padding-left: env(safe-area-inset-left);
+  }
+  button {
+    /* a tap is a tap: no 300 ms wait for a double-tap zoom, no text selected by a long press */
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

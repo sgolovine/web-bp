@@ -1,0 +1,35 @@
+/**
+ * The color tokens every theme defines, in light and dark. Each becomes a `--<token>` CSS
+ * variable, which `@theme inline` in src/css/index.css maps to a Tailwind color.
+ */
+export const TOKENS = [
+  'background',
+  'foreground',
+  'card',
+  'card-foreground',
+  'popover',
+  'popover-foreground',
+  'primary',
+  'primary-foreground',
+  'secondary',
+  'secondary-foreground',
+  'muted',
+  'muted-foreground',
+  'accent',
+  'accent-foreground',
+  'destructive',
+  'destructive-foreground',
+  'destructive-soft',
+  'success',
+  'success-foreground',
+  'success-soft',
+  'highlight',
+  'border',
+  'input',
+  'ring',
+  'chart-1',
+  'chart-2',
+  'chart-3',
+  'chart-4',
+  'chart-5',
+] as const;
