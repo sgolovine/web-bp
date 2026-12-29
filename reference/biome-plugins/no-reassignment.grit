@@ -1,0 +1,7 @@
+language js
+
+// No assignment after declaration: not `x = …`, `x += …`, `object.key = …` or `list[index] = …`.
+// Derive a new const, or build a new object or array with the change.
+JsAssignmentExpression() as $assignment where {
+  register_diagnostic(span=$assignment, message="Don't reassign or mutate. Declare a new const, or build a new object or array with the change.")
+}

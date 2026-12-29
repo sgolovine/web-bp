@@ -1,0 +1,10 @@
+language js
+
+// Every binding is a `const`: no `let`, no `var`.
+or {
+  JsVariableDeclaration(),
+  JsForVariableDeclaration()
+} as $declaration where {
+  $declaration <: r"(?s)(?:let|var)\s.*",
+  register_diagnostic(span=$declaration, message="Use const. Compute a new value into a new const instead of declaring a mutable binding.")
+}

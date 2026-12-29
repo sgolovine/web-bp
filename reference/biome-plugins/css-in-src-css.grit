@@ -1,0 +1,9 @@
+language js
+
+// Stylesheets live in src/css. Importing a local .css file from anywhere else is an error;
+// package stylesheets (`@fontsource/…`) are fine.
+JsModuleSource() as $source where {
+  $source <: r"['\"](?:\.{1,2}/|@/).*\.css(?:\?url)?['\"]",
+  not $source <: r"['\"](?:\.{1,2}/|@/)(?:.*/)?css/[^/]+\.css(?:\?url)?['\"]",
+  register_diagnostic(span=$source, message="Keep stylesheets in src/css and import them from there. Prefer Tailwind classes, then a CSS module, then plain CSS.")
+}

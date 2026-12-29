@@ -1,0 +1,18 @@
+# One project, no workspace packages.
+packages: []
+
+# pnpm refuses an install script that has no decision here, also in CI. Decide each one.
+allowBuilds:
+  # i18next-cli's parser: its install script only checks for the binary pnpm already installed
+  "@swc/core": false
+  esbuild: true
+  lightningcss: true
+
+# The agent skills these packages ship are read from node_modules (see AGENTS.md), not linked into the repo.
+permissions:
+  "@tanstack/react-router":
+    skills: false
+  "@tanstack/react-start":
+    skills: false
+  "@ui-sdk/core":
+    skills: false
