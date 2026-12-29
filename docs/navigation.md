@@ -101,8 +101,9 @@ longer.
 
 **To add a section:** add a row before the Menu, add its id to `SectionId`, add the route file
 `src/routes/_app/<name>.tsx`, add its name under `nav` in the English locale file. If it has a
-count, add a `countLabel` key and pass the number in `counts` from `App`. Run the tests and look at
-the bar at 320px. Nothing in the bar or the drawer changes.
+count, add a `countLabel` key (the `Section` type lists the keys allowed) and pass the number in
+`counts` from `App`. Run the tests and look at the bar at 320px. Nothing in the bar or the drawer
+changes.
 
 ### The bottom bar
 
@@ -289,7 +290,7 @@ breakpoint.
 | `!important` warnings from the linter on every pull request | Bar styles fighting a copied tab-trigger class | Rule 16 |
 | A dialog opened too high, partly under the status bar, on iPhone | It was rendered inside a bar with `backdrop-filter` | Rule 17 |
 | A new section missing from one of the places that listed sections | No table | Rule 1 |
-| The desktop navigation was rebuilt three times in two weeks (sidebar, drawer, renamed item) | Nobody asked first | Rule 14 is the settled answer. For anything beyond it, ask the owner before building |
+| The desktop navigation was rebuilt three times in two weeks (sidebar, drawer, renamed item) | Its shape was never settled with the owner | Rule 14 is the settled answer. For anything beyond it, ask the owner before building |
 
 ## What to re-check because tools change
 
@@ -318,8 +319,8 @@ breakpoint.
 
 ## Where it came from
 
-- The look (pill, one-word label, 22% primary), the links-not-tabs rule, `activeOptions`, the tap
-  rules: xcats PR #36. Five items and no side padding: xcats PR #83.
+- The look (pill, one-word label, 22% primary): xcats. Links in place of tabs, `activeOptions`, the
+  tap rules: xcats PR #36. Five items and no side padding: xcats PR #83.
 - The fixed position, the height variable and the left and right safe areas: lembrar.
 - The sections table, `--bottom-nav-space` beside `--bottom-nav-height`, and `exact` for `/`: new in
   the reference app. xcats had no section at `/` and used `exact: false` throughout.

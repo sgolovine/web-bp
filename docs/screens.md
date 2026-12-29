@@ -55,8 +55,8 @@ The bottom bar and the app header are in `navigation.md`. Sheets and confirmatio
 11. **Lists are full-width rows.** A name over a short note, a chevron or a switch at the right,
     and the whole row is the target, at least 56px tall.
 12. **No border around content on a phone.** The screen's edges are frame enough. Rows run edge to
-    edge; from `md` up they become a rounded card in the middle. "Remove the border" was asked
-    three times in one day in lembrar: default to flat.
+    edge; from `md` up they become a rounded card in the middle. Taking a border off content was
+    asked for three times in one day in lembrar: default to flat.
 13. **No paragraphs above the content.** How something works goes behind an info button, one short
     line per rule. Above the content there is room for a status of a few words.
 14. **Few words, but always some.** An icon whose meaning is not plain has a label. A dot never
@@ -136,14 +136,14 @@ status `span` is always rendered, so a status that comes and goes moves nothing.
 ### Leaving
 
 `useLeave(section)` in `reference/src/ui/use-leave.ts` returns the one function every way out
-calls: the back arrow, the cross, "Back to the list", the navigation after a delete. It goes back
+calls: the back arrow, the cross, the navigation after a save or a delete. It goes back
 in history when the router can, and otherwise replaces the entry with the section's hub. The
 second case is a deep link or a reload. Do not call `history.back()` yourself: on a deep link it
 leaves the app.
 
 ### The big button and the action bar
 
-`reference/src/ui/big-button.tsx` is four lines: `Button` with `size="xl"` and `w-full`. The size
+`reference/src/ui/big-button.tsx` is a few lines: `Button` with `size="xl"` and `w-full`. The size
 lives in the button's variants (`reference/src/components/ui/button.tsx`):
 
 ```
@@ -203,8 +203,8 @@ Load-bearing:
 
 - **The whole row is the target.** The link, label or button *is* the row. A row with a small
   switch or chevron that alone takes the tap is the mistake this prevents.
-- **`min-h-14` (56px), `min-h-16` where there are two lines.** A minimum, so a missing note does
-  not shrink the row and a long one can grow it.
+- **`min-h-14` (56px), and `min-h-16` on switch and action rows.** A minimum, so a missing note
+  does not shrink the row and a long one can grow it.
 - **`HubLink` requires `status`.** The type will not let a hub link ship without its live words.
   The status is `truncate`, so a long word cannot add a line.
 - **The dot comes with words.** `needsYou` draws the dot `aria-hidden`, adds an `sr-only` phrase,
@@ -212,8 +212,8 @@ Load-bearing:
 - **`hover:bg-accent` and `active:bg-accent` together.** Hover only applies where a pointer can
   hover; `active:` is the pressed state a finger gets.
 - **`ActionRow` uses the unstyled `Button` from `@ui-sdk/react/button`**, not the styled one. A row
-  is not a button with its variants undone. Its note is `aria-live="polite"`, so "Up to date" is
-  read out when it changes.
+  is not a button with its variants undone. Its note is `aria-live="polite"`, so a change in it,
+  like "Up to date", is read out.
 - **No outer border on phones**: `ROWS` has `divide-y border-b` only. The card look
   (`md:rounded-xl md:border`) starts at `md`.
 
@@ -261,7 +261,7 @@ pressing "Mark done" swaps one button for two and reports success, and nothing o
 changes position.
 
 1. **Two states share one grid cell.** Both are always rendered in the same cell, so the cell is
-   as tall as the taller one:
+   as tall as the taller one (shortened):
 
    ```tsx
    <div className="grid grid-cols-[minmax(0,1fr)]">
@@ -298,7 +298,7 @@ images carry `width` and `height`; numbers that change use `tabular-nums`; trans
 ### The full-height page
 
 Use it when the list *is* the screen: a header row, a list that takes all the room left, and the
-action bar. `reference/src/ui/items.tsx`:
+action bar. `reference/src/ui/items.tsx`, shortened:
 
 ```tsx
 <div data-slot="full-height-page" className="flex min-h-0 flex-1 flex-col">

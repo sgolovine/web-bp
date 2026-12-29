@@ -18,8 +18,8 @@ else is the UI SDK.
 
 1. **One sheet.** Anything that opens over a screen to be read or chosen from is a
    `ResponsiveSheet`: a drawer that rises from the bottom on phones, a centered dialog from `md`
-   (48rem) up. "A sheet on phones, a modal on desktop" was asked for or reused four times in
-   xcats; it is the default, not a per-feature decision.
+   (48rem) up. A sheet on phones and a modal on desktop was asked for, or reused, four times in
+   xcats. It is the default, not a per-feature decision.
 2. **Drawers and bottom sheets use vaul, through the wrapper in `components/ui/drawer.tsx`.** The
    owner asked for vaul by name four times. Use the wrapper for every drawer; never import `vaul`
    anywhere else.
@@ -184,6 +184,9 @@ vaul's. Two examples: `SectionMenu` in `reference/src/ui/section-nav.tsx` and `A
 - Always give it a `DrawerTitle` and a `DrawerDescription` (`sr-only` is fine).
 - Put **`data-vaul-no-drag`** on anything inside that takes its own drags: a slider, a carousel, a
   map. Without it vaul drags the sheet.
+- React events bubble through the React tree, not the DOM. A click inside a drawer reaches the
+  `onClick` of the element that rendered the drawer, although on screen the two are far apart. A
+  header that reacts to taps on itself must ignore the ones that come from its own drawer.
 - A drawer with a text field: keep `onOpenAutoFocus={focusContent}`, so the sheet takes the focus
   and the keyboard does not come up by itself. Or pass `autoFocus={false}` to get vaul's own
   behavior back.
@@ -342,7 +345,7 @@ no wrapper and no render-inside rule. Read its page for the installed version:
 
 ```sh
 less node_modules/@ui-sdk/react/docs/components/drawer.md
-pnpm dlx shadcn@latest docs drawer -b ui-sdk
+pnpm exec shadcn docs drawer -b ui-sdk
 ```
 
 Build the same bottom sheet with both, install the app on an iPhone, and compare: the drag and the

@@ -44,16 +44,16 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
    underscore keeps the URL (`/items/new`) and takes the screen out of the section's component, so
    the hub does not wrap it and does not need an `<Outlet />`.
 8. **A route says what it is; no list of paths says it for the route.** A full-screen task sets
-   `staticData: { fullScreen: true }` and one hook reads it. xcats kept three path lists for this
-   and each new screen had to be added to all three.
+   `staticData: { fullScreen: true }` and one module reads it. xcats kept three path lists for
+   this, and each new screen had to be added to all three.
 9. **An unknown path goes Home, from the root route's `notFoundComponent`.** The host serves the app
    for every path, so the app must answer for every path. Do not add a catch-all `$.tsx` route file
    (the kebab-case file name rule rejects it, and it is not needed) and do not use `NotFoundRoute`
    (deprecated).
-10. **View state that a link, Back or a reload should keep lives in validated search params.** Sort
-    order, a filter, an open tab of a list. A validator returns every key, with `undefined` for an
-    invalid value and for a default. So a bad value falls back to the default and defaults stay out
-    of the URL.
+10. **View state that a link, Back or a reload should keep lives in validated search params.** A
+    sort order, a filter, which part of a list is showing. A validator returns every key, with
+    `undefined` for an invalid value and for a default. So a bad value falls back to the default
+    and defaults stay out of the URL.
 11. **Write search params through the same validator, and replace the history entry.** A change of
     filter is not a new place: Back must not step through every sort the user tried.
 12. **A URL that ever shipped keeps working.** A moved screen leaves a redirect-only route behind; a
@@ -113,8 +113,9 @@ not need the router's build step.
 The root route has two components, and the difference matters.
 
 - `shellComponent` is the document: `<html>`, `<head>`, `<body>`. It is prerendered.
-- `component` is what goes inside the body. It is also on the render path of the prerender, so it
-  holds only the `ClientOnly` wrapper and what is inside it.
+- `component` is what goes inside the body. It is also on the render path of the prerender, so
+  whatever it does with the browser is either below `ClientOnly` or in an effect, which the
+  prerender does not run.
 
 What the document does, in order, and why each piece is where it is:
 
@@ -152,12 +153,14 @@ The body of the root route, outermost first (`Root` in `reference/src/routes/__r
    that has used the app (see `pwa.md`).
 5. **The routes: `<Outlet />`.**
 
-Two things sit beside the gates and their position is deliberate:
+Three things sit beside the gates and their position is deliberate:
 
 - The toast region is inside the language gate (its labels are translated) and outside the
   first-visit gate.
 - Anything that can appear on its own over the app, like the update prompt, mounts inside the
   first-visit gate, so it can never cover that page or save under it (see `updates.md`).
+- The service worker is registered from the root component, in an effect, outside every gate. It
+  saves nothing, so it may run under the first-visit page (see `pwa.md`).
 
 A hook that reads the browser at render time, like `useMediaQuery`
 (`reference/src/ui/use-media-query.ts`), has no server snapshot on purpose. It only works below
@@ -203,12 +206,12 @@ export const Route = createFileRoute('/_app/items_/new')({
 ```
 
 The flag is typed once, in `reference/src/router.tsx`, by extending the router's
-`StaticDataRouteOption` interface. One hook reads it, `useFullScreenTask`
-(`reference/src/ui/use-full-screen.ts`), with `useMatches`. The shell uses the hook to draw no
-header and no bottom bar; anything that must not interrupt a task (the update prompt) uses the same
-hook.
+`StaticDataRouteOption` interface. One file reads it, `reference/src/ui/use-full-screen.ts`:
+`useFullScreenTask` during a render, with `useMatches`, and a second hook beside it for code that
+asks later. The shell uses the first to draw no header and no bottom bar. Anything that must not
+interrupt a task, like the update prompt, asks the same file.
 
-Load-bearing: there is one reader. If you find yourself writing a list of paths, or
+Load-bearing: one place reads the flag. If you find yourself writing a list of paths, or
 `pathname.startsWith(...)`, to decide how the shell looks, add a flag to `staticData` instead. The
 shell does derive two things from the path, the section a screen belongs to and whether the screen
 is below a section, in `reference/src/ui/util/sections.ts`. Both come from the sections table, not
@@ -327,7 +330,7 @@ entry to go back to. `screens.md` covers the screens that use it.
 | `src/routes/_app.tsx` | The pathless layout |
 | `src/routes/_app/` | One file of each kind: hub, search params, param in the path, full-screen task, guard, redirect only |
 | `src/ui/app.tsx` | The shell: header, `<main>`, bottom bar, the saves |
-| `src/ui/use-full-screen.ts` | The one reader of `staticData.fullScreen` |
+| `src/ui/use-full-screen.ts` | The one place that reads `staticData.fullScreen` |
 | `src/ui/use-leave.ts` | The way out of a screen |
 | `src/ui/util/search.ts`, `src/ui/types/search.ts` | The validator and the renamed param |
 | `src/ui/util/require-dev-tools.ts` | A `beforeLoad` guard that reads a save |
@@ -345,7 +348,7 @@ entry to go back to. `screens.md` covers the screens that use it.
 | "Missing getServerSnapshot" from a media query hook under `vite preview` | The preview server rendered the app in Node | Rule 3, and do not use `vite preview` to judge the static site |
 | React error #418 on a direct load of a route other than `/` (lembrar) | One shell, prerendered for `/`, hydrated on every route, and it rendered navigation that depended on the location | Rule 3. If you ever prerender chrome, its first render must not depend on the location or the browser |
 | After the move to Start, any path other than a known route showed the router's default not-found page | The old app rendered for every path; the router does not | Rule 9 |
-| `?rarity=shiny` crashed a screen | The validator returned only valid keys, and the router merged the raw value back in | Rule 10: return every key |
+| A filter param with an unknown value crashed a screen | The validator returned only valid keys, and the router merged the raw value back in | Rule 10: return every key |
 | A link with a renamed param opened the default view | The validator dropped the old key before `beforeLoad` could redirect it | Rule 12: the old key stays in the validator |
 | The app would not start where storage is blocked | Reading `localStorage` throws there | The storage gate |
 | Scroll position lost, or restored and then lost again, in a section | The section was its own scroller and its content laid out after the router restored | Rule 13 |
@@ -364,7 +367,7 @@ TanStack Start and Router release often. Last verified here: `@tanstack/react-st
   ```
 
 - **The SPA mode options.** The option names (`spa.enabled`, `prerender.outputPath`) and the default
-  shell name have changed before. Read the current page:
+  shell name are the framework's to change. Read the current page:
 
   ```sh
   gh api repos/TanStack/router/contents/docs/start/framework/react/guide/spa-mode.md \
