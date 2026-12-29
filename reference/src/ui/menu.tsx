@@ -1,7 +1,7 @@
 import { BellRingIcon, GlobeIcon, InfoIcon, PaletteIcon, WrenchIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AVAILABLE_LANGUAGES } from '../i18n/available';
-import { APP_VERSION } from './const/app-version';
+import { APP_VERSION } from '../update/const';
 import { DESKTOP } from './const/media';
 import { HubLink, HubLinks } from './rows';
 import { useApp } from './use-app';

@@ -6,7 +6,7 @@ import { slotNames, tags } from '../slots.ts';
 import { syncLocale } from '../sync-locale.ts';
 
 /** The groups of `ui.json`, one per area; src/i18n/README.md lists them. */
-const GROUPS = 'common nav home items menu confirm install landing'.split(' ');
+const GROUPS = 'common nav home items menu confirm update install landing'.split(' ');
 
 const english = Object.fromEntries(namespaces().map((name) => [name, readLocale(ENGLISH, name)]));
 

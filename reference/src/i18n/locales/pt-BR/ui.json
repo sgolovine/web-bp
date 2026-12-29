@@ -142,9 +142,16 @@
     },
     "info": {
       "title": "Informações",
-      "app": "Este app",
+      "updates": "Atualizações",
       "version": "Versão {{version}}",
-      "versionLabel": "Versão",
+      "whatsNew": "Ver as novidades",
+      "notesFailed": "Não deu para carregar as notas. Verifique sua conexão.",
+      "check": "Buscar atualizações",
+      "checkNote": "O {{app}} também busca sozinho",
+      "checking": "Buscando…",
+      "current": "Você tem a versão mais recente",
+      "ready": "Há uma atualização pronta",
+      "checkFailed": "Não deu para buscar. Verifique sua conexão.",
       "advanced": "Avançado",
       "devTools": {
         "note": "Para testes: itens de exemplo, começar do zero",
@@ -153,14 +160,15 @@
         "confirm": "Ativar"
       },
       "rules": {
-        "title": "Como funciona esta tela",
-        "version": "A versão mostra qual lançamento do app você tem.",
+        "title": "Como funcionam as atualizações e as ferramentas de dev",
+        "download": "As novas versões são baixadas sozinhas. Você escolhe quando atualizar.",
+        "closed": "A que você adiar entra quando você fechar o app.",
         "devTools": "As ferramentas de dev mudam o que você salvou, e não dá para desfazer."
       }
     },
     "devTools": {
       "title": "Ferramentas de dev",
-      "status": "Itens de exemplo e camadas"
+      "status": "Itens de exemplo, camadas e a tela de atualização"
     }
   },
   "confirm": {
@@ -180,6 +188,25 @@
       "label": "Ferramentas de dev",
       "note": "Antes de ativar as ferramentas de dev"
     }
+  },
+  "update": {
+    "title": "Atualização pronta",
+    "whatsNew": "Novidades",
+    "updated": "O {{app}} foi atualizado",
+    "updatedTo": "O {{app}} foi atualizado para a versão {{version}}",
+    "noNotes": "Pequenas correções e melhorias.",
+    "noNews": "Uma nova versão do {{app}} está pronta.",
+    "new": "Novo",
+    "improved": "Melhorado",
+    "fixed": "Corrigido",
+    "have": "<words>Você tem a</words> {{version}}",
+    "had": "<words>Você tinha a</words> {{version}}",
+    "next": "<words>a atualização é a</words> {{version}}",
+    "now": "<words>agora você tem a</words> {{version}}",
+    "updating": "Atualizando…",
+    "start": "Atualizar agora",
+    "later": "Depois",
+    "gotIt": "Entendi"
   },
   "install": {
     "hint": {

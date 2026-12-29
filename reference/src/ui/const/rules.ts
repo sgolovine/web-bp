@@ -27,6 +27,7 @@ export const LANGUAGE_RULES = [
 ] as const satisfies readonly ParseKeys[];
 
 export const INFO_RULES = [
-  'menu.info.rules.version',
+  'menu.info.rules.download',
+  'menu.info.rules.closed',
   'menu.info.rules.devTools',
 ] as const satisfies readonly ParseKeys[];

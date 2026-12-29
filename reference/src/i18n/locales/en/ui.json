@@ -142,9 +142,16 @@
     },
     "info": {
       "title": "Info",
-      "app": "This app",
+      "updates": "Updates",
       "version": "Version {{version}}",
-      "versionLabel": "Version",
+      "whatsNew": "See what’s new",
+      "notesFailed": "Couldn’t load the notes. Check your connection.",
+      "check": "Check for updates",
+      "checkNote": "{{app}} also checks by itself",
+      "checking": "Checking…",
+      "current": "You have the latest version",
+      "ready": "An update is ready",
+      "checkFailed": "Couldn’t check. Check your connection.",
       "advanced": "Advanced",
       "devTools": {
         "note": "For testing: sample items, a fresh start",
@@ -153,14 +160,15 @@
         "confirm": "Turn on"
       },
       "rules": {
-        "title": "How this screen works",
-        "version": "The version tells you which release of the app you have.",
+        "title": "How updates and dev tools work",
+        "download": "New versions download by themselves. You choose when to update.",
+        "closed": "One you put off goes in once you close the app.",
         "devTools": "Dev tools change your own save, and there is no undo."
       }
     },
     "devTools": {
       "title": "Dev tools",
-      "status": "Sample items and layers"
+      "status": "Sample items, layers and the update sheet"
     }
   },
   "confirm": {
@@ -180,6 +188,25 @@
       "label": "Dev tools",
       "note": "Before the dev tools are turned on"
     }
+  },
+  "update": {
+    "title": "Update ready",
+    "whatsNew": "What’s new",
+    "updated": "{{app}} was updated",
+    "updatedTo": "{{app}} was updated to {{version}}",
+    "noNotes": "Small fixes and improvements.",
+    "noNews": "A new version of {{app}} is ready.",
+    "new": "New",
+    "improved": "Improved",
+    "fixed": "Fixed",
+    "have": "<words>You have</words> {{version}}",
+    "had": "<words>You had</words> {{version}}",
+    "next": "<words>the update is</words> {{version}}",
+    "now": "<words>you now have</words> {{version}}",
+    "updating": "Updating…",
+    "start": "Update now",
+    "later": "Later",
+    "gotIt": "Got it"
   },
   "install": {
     "hint": {

@@ -7,8 +7,9 @@ import {
   Scripts,
 } from '@tanstack/react-router';
 import { Preferences } from '@ui-sdk/react/preferences';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Toaster } from '@/components/ui/toast';
+import { registerServiceWorker } from '@/pwa';
 import { APPEARANCE_PREFERENCES } from '@/store/appearance';
 import { ensureStorage } from '@/store/util/ensure-storage';
 import { DEFAULT_THEME_ID, THEMES } from '@/themes/registry';
@@ -18,12 +19,19 @@ import { APP_NAME } from '@/ui/const/app-name';
 import { FirstVisit } from '@/ui/first-visit';
 import { ThemeColorMeta } from '@/ui/theme-color-meta';
 import { Translated } from '@/ui/translated';
+import { OfferUpdateContext } from '@/ui/update-context';
+import { UpdatePrompt } from '@/ui/update-prompt';
+import { WhatsNew } from '@/ui/whats-new';
+import type { PendingUpdate } from '@/update/types';
 import appCss from '../css/index.css?url';
 
 // before anything reads a save; the build renders the shell in Node, which has no storage
 if (typeof window !== 'undefined') {
   ensureStorage(window);
 }
+
+/** The update for a page without a service worker: a reload gets the new version. */
+const RELOAD: PendingUpdate = { accept: () => window.location.reload() };
 
 /** Every theme's colors, inlined in the head so they are there at the first paint. */
 const THEMES_CSS = themesCss(THEMES, DEFAULT_THEME_ID);
@@ -69,6 +77,26 @@ export const Route = createRootRoute({
 });
 
 function Root() {
+  // A new object for each new version that has downloaded, never the same one changed: the
+  // prompt looks again when the object changes, and a second deploy must look new to it.
+  const [update, setUpdate] = useState<PendingUpdate | null>(null);
+  // how often the user looked for an update and got one: each opens the sheet at once
+  const [asked, setAsked] = useState(0);
+  const offered = update ?? (asked > 0 ? RELOAD : null);
+  // the news of the version that is in comes before the offer of the next one
+  const [caughtUp, setCaughtUp] = useState(false);
+  // Browser only, once: the root route never unmounts, and the dev server (where StrictMode
+  // runs effects twice) registers no worker. It saves nothing, so it may run under the
+  // first-visit page: a version found there waits for the app.
+  useEffect(() => {
+    const controller = new AbortController();
+    void registerServiceWorker({
+      signal: controller.signal,
+      onUpdate: (accept) => setUpdate({ accept }),
+    });
+    return () => controller.abort();
+  }, []);
+
   return (
     <>
       {/* The routes render in the browser only, after hydration: they read the saves from
@@ -78,10 +106,14 @@ function Root() {
       <ClientOnly>
         <Translated>
           <FirstVisit>
-            <Outlet />
-            {/* PLACE(updates), prompt: the update prompt and the "what's new" notice mount
-                here, inside the first-visit gate: they must not cover that page, or save
-                anything under it. */}
+            <OfferUpdateContext value={() => setAsked((times) => times + 1)}>
+              <Outlet />
+            </OfferUpdateContext>
+            {/* Both inside the first-visit gate: they must not cover that page, and WhatsNew
+                saves a key, which under that page would make this a browser that has used
+                the app. Both wait for a quiet moment before they open anything. */}
+            <WhatsNew onDone={() => setCaughtUp(true)} />
+            {offered && caughtUp && <UpdatePrompt update={offered} asked={asked} />}
           </FirstVisit>
           {/* on phones, above the bottom bar */}
           <Toaster className="bottom-[calc(var(--bottom-nav-space)+0.75rem)] md:bottom-4" />

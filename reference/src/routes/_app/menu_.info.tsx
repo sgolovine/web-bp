@@ -4,7 +4,7 @@ import { INFO_RULES } from '@/ui/const/rules';
 import { Info } from '@/ui/info';
 import { SubScreen } from '@/ui/sub-screen';
 
-/** The app itself, below the Menu: its version and the dev tools' switch. */
+/** The app itself, below the Menu: its version, its updates and the dev tools' switch. */
 export const Route = createFileRoute('/_app/menu_/info')({ component: InfoRoute });
 
 function InfoRoute() {
