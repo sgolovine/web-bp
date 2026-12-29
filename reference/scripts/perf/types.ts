@@ -48,6 +48,8 @@ export interface Row {
   readonly delta: number;
   /** How far the paired changes are from their middle: the noise. */
   readonly spread: number;
+  /** Whether a change in it can be a warning. The rest is shown for reading only. */
+  readonly judged: boolean;
   readonly warning: boolean;
 }
 

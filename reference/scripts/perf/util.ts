@@ -1,4 +1,11 @@
-import { METRICS, SLOW_FRAME, WARN_MS, WARN_SHARE, WARN_SLOW_POINTS } from './const.ts';
+import {
+  METRICS,
+  SLOW_FRAME,
+  SLOW_FRAMES_MIN,
+  WARN_MS,
+  WARN_SHARE,
+  WARN_SLOW_POINTS,
+} from './const.ts';
 import type { Frames, Pair, Row, Sample, Status } from './types.ts';
 
 /**
@@ -43,6 +50,10 @@ export function summarize({ ms, gaps, longTasks }: Frames, cadence: number): Sam
  * Every metric of every step, base against candidate. The change is the middle of the paired
  * differences, not the difference of the middles: each pair ran back to back, so what the
  * machine was doing at that moment cancels out, and one odd pair doesn't decide.
+ *
+ * Two metrics are judged: the time, and the slow frames where the step has enough frames to
+ * count them. The longest gap and the long tasks are for reading a report, since one stray
+ * frame moves them.
  */
 export function compare(pairs: readonly Pair[]): Row[] {
   if (pairs.length === 0) {
@@ -62,15 +73,22 @@ export function compare(pairs: readonly Pair[]): Row[] {
   if (!sameSteps) {
     throw new Error('Mismatched measurement windows');
   }
-  return phases.flatMap((phase) =>
-    METRICS.map((metric) => {
+  return phases.flatMap((phase) => {
+    // the shorter side decides whether slow frames can be counted: see `SLOW_FRAMES_MIN`
+    const frames = Math.min(
+      median(pairs.map((pair) => pair.base.phases[phase].gaps.length)),
+      median(pairs.map((pair) => pair.candidate.phases[phase].gaps.length)),
+    );
+    return METRICS.map((metric) => {
       const base = pairs.map((pair) => pair.base.phases[phase][metric]);
       const candidate = pairs.map((pair) => pair.candidate.phases[phase][metric]);
       const changes = candidate.map((value, index) => value - base[index]);
       const delta = median(changes);
-      const warning =
-        (metric === 'ms' && delta >= Math.max(WARN_MS, median(base) * WARN_SHARE)) ||
-        (metric === 'slowPercent' && delta >= WARN_SLOW_POINTS);
+      const judged = metric === 'ms' || (metric === 'slowPercent' && frames >= SLOW_FRAMES_MIN);
+      const slower =
+        metric === 'ms'
+          ? delta >= Math.max(WARN_MS, median(base) * WARN_SHARE)
+          : delta >= WARN_SLOW_POINTS;
       return {
         phase,
         metric,
@@ -78,10 +96,11 @@ export function compare(pairs: readonly Pair[]): Row[] {
         candidate: median(candidate),
         delta,
         spread: median(changes.map((change) => Math.abs(change - delta))),
-        warning,
+        judged,
+        warning: judged && slower,
       };
-    }),
-  );
+    });
+  });
 }
 
 /**
@@ -106,7 +125,7 @@ function statusOf(row: Row, again: boolean): Status {
   if (row.warning || again) {
     return 'inconclusive';
   }
-  return row.metric === 'longTasks' || row.metric === 'worst' ? 'info' : 'pass';
+  return row.judged ? 'pass' : 'info';
 }
 
 /** Runs `task` for each item, one after the other, and gives the results in order. */

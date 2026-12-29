@@ -51,15 +51,39 @@ it('rejects mismatched phases and invalid frame samples', () => {
   expect(() => summarize(frames(30, [16]), 0)).toThrow();
 });
 
+/** A step of 40 frames, `slow` of them twice as long as the idle frame. */
+const longStep = (ms: number, slow: number): Trial => ({
+  cadence: 16,
+  resources: {},
+  phases: {
+    start: summarize(frames(ms, [...Array(40 - slow).fill(16), ...Array(slow).fill(32)], 1), 16),
+  },
+});
+
 it('distinguishes a repeated stall from extra time on a long interaction', () => {
-  const baseline = trial(1000);
-  const candidate = {
-    ...trial(1050),
-    phases: { start: summarize(frames(1050, [16, 32, 32], 1), 16) },
-  };
-  const rows = compare([{ base: baseline, candidate }]);
+  const rows = compare([{ base: longStep(1000, 2), candidate: longStep(1050, 6) }]);
   expect(rows.find((row) => row.metric === 'ms')?.warning).toBe(false);
-  expect(rows.find((row) => row.metric === 'slowPercent')?.warning).toBe(true);
+  expect(rows.find((row) => row.metric === 'slowPercent')).toMatchObject({
+    delta: 10,
+    judged: true,
+    warning: true,
+  });
+});
+
+it('does not judge slow frames in a step too short to count them', () => {
+  // 6 frames: one slow frame more is 17 points, which two runs of the same build differ by
+  const short = (slow: number[]) => ({
+    ...trial(100),
+    phases: { start: summarize(frames(100, [16, 16, 16, 16, ...slow]), 16) },
+  });
+  const rows = compare([{ base: short([16, 16]), candidate: short([16, 32]) }]);
+  expect(rows.find((row) => row.metric === 'slowPercent')).toMatchObject({
+    judged: false,
+    warning: false,
+  });
+  expect(judge(rows).find((row) => row.metric === 'slowPercent')?.status).toBe('info');
+  // the time of a short step is still judged
+  expect(rows.find((row) => row.metric === 'ms')?.judged).toBe(true);
 });
 
 it('calls a warning only what both batches saw', () => {
@@ -70,6 +94,7 @@ it('calls a warning only what both batches saw', () => {
     candidate: 150,
     delta: 50,
     spread: 0,
+    judged: metric === 'ms' || metric === 'slowPercent',
     warning,
   });
   const first = [row('ms', true), row('slowPercent', true), row('worst', false)];

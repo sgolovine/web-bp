@@ -67,10 +67,10 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
         await page.locator('a[href="/items/new"]').click();
         await name.waitFor();
       });
-      await measure('type', async () => {
-        await name.pressSequentially('Measured item');
-        await save.and(page.locator(':not([data-disabled])')).waitFor();
-      });
+      // Not measured: typing is the script's own speed, a frame or two for each key, and it
+      // came out at 130 ms or 260 ms on the same build.
+      await name.pressSequentially('Measured item');
+      await save.and(page.locator(':not([data-disabled])')).waitFor();
       await measure('save', async () => {
         await save.click();
         await page.getByRole('link', { name: /^Measured item/ }).waitFor();

@@ -187,7 +187,7 @@ The deploy workflow needs these once, outside the repository. Do them before the
 
 - **Run it before you call a change to the app done,** and report the base, any warning, and the path of `report.md`. `pnpm perf:full` runs every journey with more pairs: use it for changes to shared rendering, navigation or storage.
 - **It is not in CI.** It needs a quiet machine. It takes a lock for the whole machine, so a second run waits for the first; don't run builds or tests beside it.
-- **A warning is advice, a failure is not.** A step is a warning when it is slower by both 30 ms and 10%, or has 3 points more slow frames, in two batches in a row; once is `inconclusive`. Reproduce a warning (`pnpm perf --scenario <id> --trace`), then fix it or say why it is worth it. A journey that breaks exits non-zero: repair it before trusting any timing.
+- **A warning is advice, a failure is not.** A step is a warning when it is slower by both 30 ms and 10%, or has 3 points more slow frames, in two batches in a row; once is `inconclusive`. Slow frames are counted only in a step of 34 frames or more, where one frame weighs less than 3 points; in a shorter step the row says `info`. Reproduce a warning (`pnpm perf --scenario <id> --trace`), then fix it or say why it is worth it. A journey that breaks exits non-zero: repair it before trusting any timing.
 - **Add a journey with the feature** when it brings a new interaction or a costly path: the comment at the top of `scenarios.ts` says how. A journey for a screen the base doesn't have names that screen's file in `featureFile`.
 - **`pnpm perf:verify` checks the checker**: it blocks a page for 200 ms and expects a warning. Run it after changing the probe, the scoring or the browser.
 

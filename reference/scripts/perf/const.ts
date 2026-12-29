@@ -27,6 +27,12 @@ export const WARN_MS = 30;
 export const WARN_SHARE = 0.1;
 /** Or this many percentage points more slow frames. */
 export const WARN_SLOW_POINTS = 3;
+/**
+ * Slow frames are judged only in a step with at least this many frames, so that one frame
+ * weighs less than the threshold. In a shorter step a single frame is 5 to 25 points: two
+ * builds of the same code then differ by more than the threshold, run after run.
+ */
+export const SLOW_FRAMES_MIN = Math.ceil(100 / WARN_SLOW_POINTS);
 
 /** A frame is slow when it took this many times the idle frame. */
 export const SLOW_FRAME = 1.5;
