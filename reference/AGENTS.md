@@ -142,5 +142,5 @@ Then look at it. `dist/client` is a static site, served with a fallback to `inde
 The app runs without these; the platform work adds them and takes this section out:
 
 - **The service worker.** `build` in `package.json` is `tsc -b && vite build`; the service worker step goes at its end. Until then the app does not work offline.
-- **Updates.** `PLACE(updates)` marks where they go: the version row and the "Check for updates" row in `src/ui/info.tsx`, the update sheet's previews in `src/ui/dev-tools.tsx`. The update prompt mounts in `src/routes/__root.tsx`, where a comment says so. It must wait until nothing is open over the page (see Building UI on sheets mounted apart) and never interrupt a full-screen task (`useFullScreenTask`).
+- **Updates.** `PLACE(updates)` marks where they go: the version row and the "Check for updates" row in `src/ui/info.tsx`, the update sheet's previews in `src/ui/dev-tools.tsx`, and the update prompt in `src/routes/__root.tsx`. The prompt must wait until nothing is open over the page (see Building UI on sheets mounted apart) and never interrupt a full-screen task (`useFullScreenTask`).
 - **Releases, the workflows and the performance checks**, with their sections here.

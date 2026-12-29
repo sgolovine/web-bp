@@ -79,8 +79,9 @@ function Root() {
         <Translated>
           <FirstVisit>
             <Outlet />
-            {/* Phase B: the update prompt and the "what's new" notice mount here, inside the
-                first-visit gate so they never cover the first-visit page. */}
+            {/* PLACE(updates), prompt: the update prompt and the "what's new" notice mount
+                here, inside the first-visit gate: they must not cover that page, or save
+                anything under it. */}
           </FirstVisit>
           {/* on phones, above the bottom bar */}
           <Toaster className="bottom-[calc(var(--bottom-nav-space)+0.75rem)] md:bottom-4" />
