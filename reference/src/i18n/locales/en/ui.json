@@ -1,0 +1,214 @@
+{
+  "common": {
+    "back": "Back",
+    "close": "Close",
+    "closeToast": "Close message",
+    "cancel": "Cancel",
+    "done": "Done",
+    "delete": "Delete",
+    "keepIt": "Keep it",
+    "keepThem": "Keep them",
+    "rules": "How it works, in short",
+    "options": "What this screen can do",
+    "needsYou": ", needs you"
+  },
+  "nav": {
+    "sections": "Sections",
+    "choose": "Go to a section",
+    "home": "Home",
+    "items": "Items",
+    "menu": "Menu",
+    "settings": "Settings",
+    "itemsOpen_one": ", {{count}} to do",
+    "itemsOpen_other": ", {{count}} to do"
+  },
+  "home": {
+    "empty": "Nothing to do yet. Add your first item.",
+    "status_zero": "All done. Nothing left to do.",
+    "status_one": "{{count}} item to do",
+    "status_other": "{{count}} items to do",
+    "links": "Your items and settings",
+    "open": "To do",
+    "openStatus_zero": "Nothing waiting",
+    "openStatus_one": "{{count}} waiting",
+    "openStatus_other": "{{count}} waiting",
+    "done": "Done",
+    "doneStatus_zero": "None yet",
+    "doneStatus_one": "{{count}} finished",
+    "doneStatus_other": "{{count}} finished"
+  },
+  "items": {
+    "count_zero": "{{count}} items",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "open": "To do",
+    "done": "Done",
+    "empty": "No items yet. Add your first one.",
+    "emptyFilter": "Nothing to show here. Show all to see the rest.",
+    "options": "List options",
+    "sort": {
+      "label": "Sort",
+      "newest": "Newest first",
+      "name": "By name"
+    },
+    "show": {
+      "label": "Show",
+      "all": "All items",
+      "open": "To do",
+      "done": "Done",
+      "clear": "Show all"
+    },
+    "deleteDone": {
+      "action": "Delete done items",
+      "none": "No done items",
+      "ask_one": "Delete {{count}} done item?",
+      "ask_other": "Delete {{count}} done items?",
+      "note": "They will be gone for good."
+    },
+    "delete": {
+      "action": "Delete item",
+      "ask": "Delete this item?",
+      "note": "“{{name}}” will be gone for good."
+    },
+    "detail": {
+      "title": "Item",
+      "added": "Added {{date}}",
+      "markDone": "Mark done",
+      "markOpen": "Mark not done",
+      "marked": "Marked done",
+      "back": "Back to Items"
+    },
+    "new": {
+      "title": "New item",
+      "close": "Close new item",
+      "name": "Name",
+      "note": "Note (optional)",
+      "save": "Save item",
+      "nameFirst": "Name it first",
+      "discard": {
+        "ask": "Discard this item?",
+        "note": "What you typed won’t be saved.",
+        "keep": "Keep writing",
+        "act": "Discard"
+      }
+    },
+    "rules": {
+      "title": "How items work",
+      "saved": "Items are saved on this device, in this browser.",
+      "done": "Mark an item done when you finish it. You can mark it not done again.",
+      "delete": "A deleted item is gone for good."
+    }
+  },
+  "menu": {
+    "appearance": {
+      "title": "Appearance",
+      "mode": "Mode",
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "theme": "Theme",
+      "rules": {
+        "title": "How appearance works",
+        "mode": "System follows the light or dark mode of your device.",
+        "theme": "A theme changes the colors in both modes.",
+        "saved": "Your choice is kept on this device."
+      }
+    },
+    "confirmations": {
+      "title": "Confirmations",
+      "group": "Ask before",
+      "allOn": "All on",
+      "allOff": "All off",
+      "someOn": "{{on}} of {{of}} on",
+      "rules": {
+        "title": "How confirmations work",
+        "asks": "An action that can’t be undone asks first.",
+        "off": "With a confirmation off, the button acts right away."
+      }
+    },
+    "language": {
+      "title": "Language",
+      "system": "System",
+      "following": "System · {{language}}",
+      "loading": "Loading",
+      "failed": "{{language}} didn’t load",
+      "failedNote": "Check your connection and try again.",
+      "retry": "Retry",
+      "rules": {
+        "title": "How languages work",
+        "system": "System follows the language of your phone or browser.",
+        "saved": "Your choice is kept on this device."
+      }
+    },
+    "info": {
+      "title": "Info",
+      "app": "This app",
+      "version": "Version {{version}}",
+      "versionLabel": "Version",
+      "advanced": "Advanced",
+      "devTools": {
+        "note": "For testing: sample items, a fresh start",
+        "ask": "Turn on the dev tools?",
+        "warning": "They change and delete what you saved at a tap. There is no undo.",
+        "confirm": "Turn on"
+      },
+      "rules": {
+        "title": "How this screen works",
+        "version": "The version tells you which release of the app you have.",
+        "devTools": "Dev tools change your own save, and there is no undo."
+      }
+    },
+    "devTools": {
+      "title": "Dev tools",
+      "status": "Sample items and layers"
+    }
+  },
+  "confirm": {
+    "deleteItem": {
+      "label": "Deleting an item",
+      "note": "Before an item is deleted"
+    },
+    "deleteDone": {
+      "label": "Deleting done items",
+      "note": "Before every done item is deleted"
+    },
+    "discardDraft": {
+      "label": "Leaving a new item",
+      "note": "Before what you typed is thrown away"
+    },
+    "devTools": {
+      "label": "Dev tools",
+      "note": "Before the dev tools are turned on"
+    }
+  },
+  "install": {
+    "hint": {
+      "title": "Install {{app}}",
+      "steps": "Tap Share, then <strong>Add to Home Screen</strong>. The installed app keeps what you save more safely than Safari does.",
+      "close": "Close this tip"
+    }
+  },
+  "landing": {
+    "lead": "A short list of things to do, kept on your own device.",
+    "start": "Start",
+    "note": "Free. No sign-up. Saved on this device.",
+    "install": {
+      "title": "Install it as an app",
+      "lead": "Get an icon of its own and use it without browser tabs.",
+      "action": "Install",
+      "ios": {
+        "name": "iPhone or iPad · Safari",
+        "steps": "Tap <share>Share</share> → <strong>Add to Home Screen</strong>. Turn on <strong>Open as Web App</strong>, then tap <strong>Add</strong>.",
+        "first": "<strong>Install first, then start using the app.</strong> What you save in Safari won’t carry over."
+      },
+      "android": {
+        "name": "Android · Chrome",
+        "steps": "Tap <strong>⋮</strong> → <strong>Install and create shortcut</strong> → <strong>Install</strong>."
+      },
+      "desktop": {
+        "name": "Computer · Chrome or Edge",
+        "steps": "Click the install icon in the address bar, then <strong>Install</strong>."
+      }
+    }
+  }
+}

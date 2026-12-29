@@ -1,0 +1,214 @@
+{
+  "common": {
+    "back": "Voltar",
+    "close": "Fechar",
+    "closeToast": "Fechar aviso",
+    "cancel": "Cancelar",
+    "done": "Pronto",
+    "delete": "Excluir",
+    "keepIt": "Manter",
+    "keepThem": "Manter",
+    "rules": "Como funciona, em resumo",
+    "options": "O que esta tela pode fazer",
+    "needsYou": ", precisa de você"
+  },
+  "nav": {
+    "sections": "Seções",
+    "choose": "Ir para uma seção",
+    "home": "Início",
+    "items": "Itens",
+    "menu": "Menu",
+    "settings": "Ajustes",
+    "itemsOpen_one": ", {{count}} a fazer",
+    "itemsOpen_other": ", {{count}} a fazer"
+  },
+  "home": {
+    "empty": "Nada a fazer ainda. Adicione seu primeiro item.",
+    "status_zero": "Tudo pronto. Não falta nada.",
+    "status_one": "{{count}} item a fazer",
+    "status_other": "{{count}} itens a fazer",
+    "links": "Seus itens e ajustes",
+    "open": "A fazer",
+    "openStatus_zero": "Nada esperando",
+    "openStatus_one": "{{count}} esperando",
+    "openStatus_other": "{{count}} esperando",
+    "done": "Concluídos",
+    "doneStatus_zero": "Nenhum ainda",
+    "doneStatus_one": "{{count}} concluído",
+    "doneStatus_other": "{{count}} concluídos"
+  },
+  "items": {
+    "count_zero": "{{count}} itens",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} itens",
+    "open": "A fazer",
+    "done": "Concluído",
+    "empty": "Nenhum item ainda. Adicione o primeiro.",
+    "emptyFilter": "Nada para mostrar aqui. Mostre todos para ver o resto.",
+    "options": "Opções da lista",
+    "sort": {
+      "label": "Ordenar",
+      "newest": "Mais recentes primeiro",
+      "name": "Por nome"
+    },
+    "show": {
+      "label": "Mostrar",
+      "all": "Todos os itens",
+      "open": "A fazer",
+      "done": "Concluídos",
+      "clear": "Mostrar todos"
+    },
+    "deleteDone": {
+      "action": "Excluir os concluídos",
+      "none": "Nenhum item concluído",
+      "ask_one": "Excluir {{count}} item concluído?",
+      "ask_other": "Excluir {{count}} itens concluídos?",
+      "note": "Eles somem de vez."
+    },
+    "delete": {
+      "action": "Excluir item",
+      "ask": "Excluir este item?",
+      "note": "“{{name}}” some de vez."
+    },
+    "detail": {
+      "title": "Item",
+      "added": "Adicionado em {{date}}",
+      "markDone": "Marcar como concluído",
+      "markOpen": "Marcar como a fazer",
+      "marked": "Concluído",
+      "back": "Voltar para Itens"
+    },
+    "new": {
+      "title": "Novo item",
+      "close": "Fechar novo item",
+      "name": "Nome",
+      "note": "Nota (opcional)",
+      "save": "Salvar item",
+      "nameFirst": "Dê um nome primeiro",
+      "discard": {
+        "ask": "Descartar este item?",
+        "note": "O que você digitou não será salvo.",
+        "keep": "Continuar escrevendo",
+        "act": "Descartar"
+      }
+    },
+    "rules": {
+      "title": "Como funcionam os itens",
+      "saved": "Os itens ficam salvos neste aparelho, neste navegador.",
+      "done": "Marque um item como concluído quando terminar. Dá para desmarcar depois.",
+      "delete": "Um item excluído some de vez."
+    }
+  },
+  "menu": {
+    "appearance": {
+      "title": "Aparência",
+      "mode": "Modo",
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Escuro",
+      "theme": "Tema",
+      "rules": {
+        "title": "Como funciona a aparência",
+        "mode": "A opção Sistema segue o modo claro ou escuro do seu aparelho.",
+        "theme": "Um tema muda as cores nos dois modos.",
+        "saved": "Sua escolha fica salva neste aparelho."
+      }
+    },
+    "confirmations": {
+      "title": "Confirmações",
+      "group": "Perguntar antes de",
+      "allOn": "Todas ativadas",
+      "allOff": "Todas desativadas",
+      "someOn": "{{on}} de {{of}} ativadas",
+      "rules": {
+        "title": "Como funcionam as confirmações",
+        "asks": "Uma ação que não dá para desfazer pergunta antes.",
+        "off": "Com a confirmação desativada, o botão age na hora."
+      }
+    },
+    "language": {
+      "title": "Idioma",
+      "system": "Sistema",
+      "following": "Sistema · {{language}}",
+      "loading": "Carregando",
+      "failed": "Não deu para carregar: {{language}}",
+      "failedNote": "Confira sua conexão e tente de novo.",
+      "retry": "Tentar de novo",
+      "rules": {
+        "title": "Como funcionam os idiomas",
+        "system": "A opção Sistema segue o idioma do seu celular ou navegador.",
+        "saved": "Sua escolha fica salva neste aparelho."
+      }
+    },
+    "info": {
+      "title": "Informações",
+      "app": "Este app",
+      "version": "Versão {{version}}",
+      "versionLabel": "Versão",
+      "advanced": "Avançado",
+      "devTools": {
+        "note": "Para testes: itens de exemplo, começar do zero",
+        "ask": "Ativar as ferramentas de dev?",
+        "warning": "Elas mudam e apagam o que você salvou com um toque. Não dá para desfazer.",
+        "confirm": "Ativar"
+      },
+      "rules": {
+        "title": "Como funciona esta tela",
+        "version": "A versão mostra qual lançamento do app você tem.",
+        "devTools": "As ferramentas de dev mudam o que você salvou, e não dá para desfazer."
+      }
+    },
+    "devTools": {
+      "title": "Ferramentas de dev",
+      "status": "Itens de exemplo e camadas"
+    }
+  },
+  "confirm": {
+    "deleteItem": {
+      "label": "Excluir um item",
+      "note": "Antes de excluir um item"
+    },
+    "deleteDone": {
+      "label": "Excluir os concluídos",
+      "note": "Antes de excluir todos os itens concluídos"
+    },
+    "discardDraft": {
+      "label": "Sair de um novo item",
+      "note": "Antes de descartar o que você digitou"
+    },
+    "devTools": {
+      "label": "Ferramentas de dev",
+      "note": "Antes de ativar as ferramentas de dev"
+    }
+  },
+  "install": {
+    "hint": {
+      "title": "Instale o {{app}}",
+      "steps": "Toque em Compartilhar e depois em <strong>Adicionar à Tela de Início</strong>. O app instalado guarda o que você salva com mais segurança do que o Safari.",
+      "close": "Fechar esta dica"
+    }
+  },
+  "landing": {
+    "lead": "Uma lista curta de coisas a fazer, guardada no seu próprio aparelho.",
+    "start": "Começar",
+    "note": "De graça. Sem cadastro. Tudo salvo neste aparelho.",
+    "install": {
+      "title": "Instale como app",
+      "lead": "Tenha um ícone só dele e use sem as abas do navegador.",
+      "action": "Instalar",
+      "ios": {
+        "name": "iPhone ou iPad · Safari",
+        "steps": "Toque em <share>Compartilhar</share> → <strong>Adicionar à Tela de Início</strong>. Ative <strong>Abrir como App da Web</strong> e toque em <strong>Adicionar</strong>.",
+        "first": "<strong>Instale primeiro e comece a usar pelo app.</strong> O que você salvar no Safari não vai para o app."
+      },
+      "android": {
+        "name": "Android · Chrome",
+        "steps": "Toque em <strong>⋮</strong> → <strong>Instalar e criar atalho</strong> → <strong>Instalar</strong>."
+      },
+      "desktop": {
+        "name": "Computador · Chrome ou Edge",
+        "steps": "Clique no ícone de instalação na barra de endereços e depois em <strong>Instalar</strong>."
+      }
+    }
+  }
+}
