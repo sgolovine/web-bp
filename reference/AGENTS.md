@@ -122,6 +122,77 @@ Every text a user can read is translated: `t('items.empty')`, with the English i
 
 pnpm, with the version pinned in `packageManager`; Node 24 (`.node-version`). pnpm refuses an install script that has no decision under `allowBuilds` in `pnpm-workspace.yaml`: decide each one there, with a word on why. If pnpm refuses a version as too new, take the newest one it allows; don't turn the rule off. `@biomejs/biome` is pinned exactly, since its version is also in `biome.json`'s `$schema`.
 
+## Offline and the service worker
+
+The app works without a network after one visit. `pnpm build` ends with `scripts/build-sw/build-sw.ts`, which writes `dist/client/sw.js` with Workbox over the finished site. It is a step after `vite build`, not a Vite plugin: the prerendered `index.html` is written last, so only then is the whole site there to list. The options are in `scripts/build-sw/const.ts`, each with its reason.
+
+- **The whole site is precached**: the shell, every route's chunk, the fonts and icons. A file type the build starts to emit must be added to `globPatterns`, or that file is missing offline. A Workbox warning fails the build for the same reason.
+- **Three things stay out**, and the build checks the first two after writing the worker: `releases.json` (the running app is the old version, so the next one's notes must come from the network), the first-visit page's chunk (whoever is past that page never needs it), and the chunks of languages this build doesn't offer.
+- **`skipWaiting` is off.** A new worker waits until the user presses "Update now", so the page never changes under them. `clientsClaim` is on, so the page of the very first visit comes under the worker too.
+- **The host must not cache `/sw.js` or `/releases.json`** (`infra/pages/_headers`). `/assets/*` is cached for a year, since those names hold a content hash. Keep the rules from overlapping: Cloudflare Pages joins the values of every rule that matches a path.
+
+After changing the build, the worker's options or `src/pwa.ts`, run `pnpm check:updates` (see Updates). It also opens every screen with the server stopped.
+
+## Updates
+
+A new version downloads by itself and the user chooses when it goes in. There are three places a user meets a version, all drawn by one component, `UpdateSheet` (`src/ui/update-sheet.tsx`):
+
+- **"Update ready"** (`UpdatePrompt`), when a version has downloaded: the notes of every release since theirs, with "Update now" and "Later".
+- **"Starter was updated"** (`WhatsNew`), after a version went in by itself, which happens when the app was closed: the same notes with "Got it", or a toast when that version has none.
+- **Info in the Menu** (`UpdateRows`): the Version row opens that version's notes, and "Check for updates" looks for a new one now and opens the sheet at once.
+
+`src/pwa.ts` finds new versions and `src/update/` holds the rules, without React; the root route (`src/routes/__root.tsx`) owns the state and mounts the two sheets. Every rule below came from a bug, and has a comment where it lives. Don't simplify one away:
+
+- **The app does its own checks**: when it comes back to the foreground, when the device comes online, and every five minutes on screen, with a retry after a failure. A browser alone checks on navigation, and an installed app can stay open for days.
+- **It listens to the browser's own events, not `workbox-window`,** which stops after the first update it finds in a long-open page.
+- **Each downloaded worker is announced once, and every later one too.** The root route stores a fresh object for each, because the prompt looks again only when that object changes.
+- **"Update now" activates whatever is waiting at that moment,** not the worker the sheet was opened for, and reloads when the new worker takes the page, or after five seconds anyway.
+- **The notes come from the network, never the cache,** with a five-second limit, and never hold the update back: without them the sheet says a new version is ready.
+- **The sheet waits for a quiet moment** (`src/update/quiet-moment.ts`): the app on screen, nothing open over the page, not in a full-screen task, and no touch for two seconds. A sheet mounted at the root would be inert under an open dialog anyway. A full-screen task is whatever `useFullScreenTask` says it is; there is no second list.
+- **"Later" puts off that one version until the next day.** A newer version is offered at once. "Check for updates" skips both the wait and "Later", because the user asked.
+- **Nothing is saved under the first-visit page.** Both sheets mount inside the `FirstVisit` gate: `WhatsNew` saves the last version seen, and any saved key would end the first visit.
+
+`pnpm check:updates` proves all of it in Chromium against the production build in `dist/client`: it puts new versions live under an open app and looks for the sheets (`scripts/check-updates/`). Run `pnpm build` first, and run it after any change to these files or to the service worker; the unit tests can't see how a real browser finds and activates a worker. The dev tools page shows every state of the sheet without an update, for looking at it on a phone.
+
+The notes are written in English only, so the sheet marks them `lang="en"`.
+
+## Releases and deploys
+
+Every merge to `main` that changes the app becomes a release, and only a release is deployed. Read [`changelog/README.md`](changelog/README.md) before you open a pull request: a branch that changes the app adds `changelog/pending/<branch>.md` with its notes for users, or the one line `Internal`. `pnpm release:check` fails without it.
+
+- **Nobody sets a version by hand.** `.github/workflows/deploy.yml` runs `scripts/release/release.ts`, which picks the version (a "New" note is a minor, any other change to the app a patch, nothing in `APP_PATHS` no release), writes `public/releases.json` from the notes and `CHANGELOG.md` from the commit messages, and sets `package.json`. The workflow commits that as `chore(release): v<version>`, tags it and pushes both together.
+- **`APP_PATHS` in `scripts/release/const.ts` is what counts as the app.** Add a path there when the build starts to read a new one, or changes to it will never be released.
+- **Deploy only on a release.** Every build differs, so every deploy offers all users an update. A push that changes no app path deploys nothing; run the Deploy workflow by hand to deploy anyway.
+- **Use Conventional Commits and merge with a merge commit.** The technical changelog is made from the commit subjects, one line each.
+- **The scripts use git.** `scripts/release/__tests__/` runs them, and each shell step of the deploy workflow, in scratch repositories in the temp folder. When you change a step's script in the workflow, keep it free of `${{ }}` (it reads its values from `env`), and run `pnpm test`.
+
+`.github/workflows/ci.yml` runs the checks below up to the build on every pull request and on `main`. The browser checks (`check:updates`, `perf`) are not in CI: run them yourself.
+
+### Before the first deploy
+
+The deploy workflow needs these once, outside the repository. Do them before the workflow file reaches `main`: its first step fails, before any release is made, while a secret or the variable is missing.
+
+1. **A Cloudflare Pages project.** `pnpm exec wrangler login`, then `pnpm exec wrangler pages project create <name> --production-branch main`. The workflow does not create it.
+2. **A Cloudflare API token** with the permission Account, Cloudflare Pages, Edit, saved as the repository secret `CLOUDFLARE_API_TOKEN`.
+3. **The account's id** as the repository secret `CLOUDFLARE_ACCOUNT_ID`.
+4. **The project's name** as the repository variable `CLOUDFLARE_PROJECT_NAME`.
+5. **The first release tag**, on the commit whose `package.json` has that version: `git tag v0.1.0`, then `git push origin v0.1.0`. `public/releases.json` and `CHANGELOG.md` already hold that version.
+6. **`main` must accept the workflow's push.** The release commit is pushed with the workflow's own token, so a rule that protects `main` needs an exception for GitHub Actions.
+
+`wrangler` is a dev dependency on purpose: the deploy action uses the one it finds and otherwise installs its own, which pnpm refuses. That is also why `workerd` has an entry under `allowBuilds`.
+
+## Performance
+
+`pnpm perf` compares the speed of your checkout with its base. It builds both for production, serves them side by side, and runs the journeys in `scripts/perf/scenarios.ts` on each in Chromium, in pairs, on a phone-sized screen with a save of a known size. The base is where your branch left `origin/main`; fetch it first, and pass `--base <ref>` for a stacked branch.
+
+- **Run it before you call a change to the app done,** and report the base, any warning, and the path of `report.md`. `pnpm perf:full` runs every journey with more pairs: use it for changes to shared rendering, navigation or storage.
+- **It is not in CI.** It needs a quiet machine. It takes a lock for the whole machine, so a second run waits for the first; don't run builds or tests beside it.
+- **A warning is advice, a failure is not.** A step is a warning when it is slower by both 30 ms and 10%, or has 3 points more slow frames, in two batches in a row; once is `inconclusive`. Reproduce a warning (`pnpm perf --scenario <id> --trace`), then fix it or say why it is worth it. A journey that breaks exits non-zero: repair it before trusting any timing.
+- **Add a journey with the feature** when it brings a new interaction or a costly path: the comment at the top of `scenarios.ts` says how. A journey for a screen the base doesn't have names that screen's file in `featureFile`.
+- **`pnpm perf:verify` checks the checker**: it blocks a page for 200 ms and expects a warning. Run it after changing the probe, the scoring or the browser.
+
+The base is built in a clone in the temp folder with its own dependencies, so choose a base you trust. Reports stay in `perf-results/`, which git ignores. Headless Chromium on a desktop is not a phone: compare runs only within one machine, and try what matters on a real device.
+
 ## Checks
 
 ```sh
@@ -131,16 +202,12 @@ pnpm typecheck
 pnpm i18n:check
 pnpm test
 pnpm build
+pnpm check:updates
+pnpm perf
 ```
 
 Run every check before you call the work done. `pnpm format` fixes the formatting, also of Markdown and JSON. `pnpm dev` serves on port 5273 and `pnpm preview` on 4273.
 
-Then look at it. `dist/client` is a static site, served with a fallback to `index.html` for every path; open it at 375px and 1280px, in light and in dark.
+The last two drive Chromium (`pnpm exec playwright install chromium`, once). `check:updates` needs the build before it. `perf` needs a git history with the base in it, and takes a few minutes; on a change that touches no app path it has nothing to find.
 
-## Not built yet
-
-The app runs without these; the platform work adds them and takes this section out:
-
-- **The service worker.** `build` in `package.json` is `tsc -b && vite build`; the service worker step goes at its end. Until then the app does not work offline.
-- **Updates.** `PLACE(updates)` marks where they go: the version row and the "Check for updates" row in `src/ui/info.tsx`, the update sheet's previews in `src/ui/dev-tools.tsx`, and the update prompt in `src/routes/__root.tsx`. The prompt must wait until nothing is open over the page (see Building UI on sheets mounted apart) and never interrupt a full-screen task (`useFullScreenTask`).
-- **Releases, the workflows and the performance checks**, with their sections here.
+Then look at it. `dist/client` is a static site, served with a fallback to `index.html` for every path; open it at 375px and 1280px, in light and in dark. The dev server registers no service worker, so anything about offline or updates is checked on the build.
