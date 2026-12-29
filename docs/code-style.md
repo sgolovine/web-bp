@@ -88,8 +88,8 @@ it), or **`AGENTS.md`** (only you hold it).
   else. `shadcn init` creates exactly such a file; `"utils": "cn"` in `components.json` stops it.
 - **Import what you use; do not pass it in so a test can swap it.** No `deps` object, no context, no
   factory whose only reason is testing. A test that must not reach a real module replaces it with
-  `vi.mock`. *`AGENTS.md`.* The owner removed such a layer as "too complicated": it doubles every
-  signature to serve the tests.
+  `vi.mock`. *`AGENTS.md`.* The owner had such a layer removed as more complicated than it was
+  worth: it doubles every signature to serve the tests.
 
 ### Writing
 
@@ -380,7 +380,7 @@ off; how areas under `src/` are named.
   `__tests__`. A minute later: all CSS in `src/css`, and the order Tailwind, CSS modules, plain CSS.
   The day before: no re-export files. xcats PR #35 built the lint setup.
 - The owner dictated braces, the `__tests__` folder, the three folders and "import dependencies
-  directly" for lembrar on 1 December, "so I can apply it to other code later".
+  directly" for lembrar on 1 December, and said they meant them for their other code too.
 - Where the two differ, xcats' form was taken: the folder names `util`, `types`, `const` (lembrar:
   `utils`, `constants`).
 - Taken from lembrar and added to xcats' lint: braces as a lint error. xcats had no such rule and
