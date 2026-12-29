@@ -1,0 +1,384 @@
+# Sheets and dialogs
+
+## What it is and when you need it
+
+This guide covers everything that opens over a screen: bottom sheets, the drawer from the side,
+dialogs, confirmations and toasts.
+
+Read this when you add a sheet or a confirmation, decide between a toast and a sheet, choose a
+drawer library, or see one of these: a drawer that opens behind a dialog, a sheet that cannot be
+pressed, a press outside a confirmation that does nothing, a dialog that opens in the wrong place
+on an iPhone.
+
+The short version: one responsive sheet for content, one confirmation for questions, both a bottom
+sheet on phones and a centered dialog from `md` up. Drawers are vaul, behind a wrapper. Everything
+else is the UI SDK.
+
+## The rules
+
+1. **One sheet.** Anything that opens over a screen to be read or chosen from is a
+   `ResponsiveSheet`: a drawer that rises from the bottom on phones, a centered dialog from `md`
+   (48rem) up. "A sheet on phones, a modal on desktop" was asked for or reused four times in
+   xcats; it is the default, not a per-feature decision.
+2. **Drawers and bottom sheets use vaul, through the wrapper in `components/ui/drawer.tsx`.** The
+   owner asked for vaul by name four times. Use the wrapper for every drawer; never import `vaul`
+   anywhere else.
+3. **Everything else that pops up is a UI SDK component**: dialog, alert dialog, toast, select,
+   menu. Never hand-roll one. A `div` with `role="dialog"` is a bug here.
+4. **What a drawer opens renders inside that drawer's content, and a drawer opened from a dialog
+   renders inside that dialog's content.** Mounted apart they stack in the right order and do not
+   work: one of the two cannot be pressed. This rule exists because the app has two overlay
+   systems; see below.
+5. **Nothing else portals into `<body>` and relies on `z-index` to be on top.** UI SDK popups live
+   in the browser's top layer, and no `z-index` reaches above it.
+6. **Never render a dialog, drawer or toast inside an element that has `backdrop-filter`,
+   `transform`, `perspective` or `filter`.** iOS Safari positions a top-layer popup against that
+   ancestor instead of the screen. Keep the trigger inside such an element if you must, and the
+   popup's content outside it.
+7. **An action that cannot be undone asks first, in a `Confirm`.** Never `window.confirm()` or
+   `alert()`: they cannot be styled, they block the page, and an installed iOS app shows them with
+   the site's address.
+8. **A confirmation is a bottom sheet with big buttons on phones and a centered dialog from `md`
+   up.** It stays an alert dialog in both: same role, same focus trap. In lembrar an agent built a
+   centered popup, and the owner had it replaced with the app's bottom sheet four days later. On a
+   phone there is one kind of overlay, and it comes from the bottom, where the thumb is.
+9. **The safe answer comes first, gets the focus, and is what pressing outside means.** The
+   answers are named for what they do: "Keep it" and "Delete", not "Cancel" and "OK".
+10. **Every confirmation can be turned off, one switch each, and a new one starts on.** A user who
+    deletes items all day should not be asked every time.
+11. **No question when there is nothing to lose.** The cross on an empty form just leaves.
+12. **Focus moves into a sheet when it opens, onto the sheet itself.** Not onto its first button:
+    the user reads before choosing. And not left on the page: a keyboard or screen reader user
+    would still be under the sheet.
+13. **A sheet has a visible way to close.** A "Done" button at the bottom. Dragging down and
+    pressing outside work too, but neither is plain to see.
+14. **A toast is for news that has no place on the screen.** It does not confirm a tap (the screen
+    shows that itself; see "Nothing moves" in `screens.md`), and it never carries a decision. The
+    update prompt in xcats started as a toast and was replaced by a sheet.
+15. **After any change to a dialog or the drawer, open both Layers benches** on the dev tools page.
+    Stacking breaks without any error.
+
+## How it works
+
+### Two overlay systems
+
+The UI SDK's dialogs, alert dialogs and popups are shown in the browser's **top layer**. The top
+layer is above the whole page, whatever the `z-index`, and its members stack in the order they
+were opened.
+
+vaul is built on Radix's dialog. It portals its drawer into the page and relies on `z-index`.
+
+Put the two in one app and a drawer opened from a dialog appears **under** it. That happened in
+xcats the day vaul went in.
+
+### The wrapper
+
+`reference/src/components/ui/drawer.tsx`. Its header comment is the short form of this section.
+
+1. Each `Drawer` renders an empty `<div popover="manual">` beside itself. `manual` means the
+   browser never opens or closes it on its own, and opening it does not close other popovers.
+2. The `div` has no box of its own:
+   `inset-auto m-0 size-0 overflow-visible border-0 bg-transparent p-0`. The drawer inside keeps
+   its own `position: fixed` and lays out against the screen as before.
+3. vaul is told to portal into it: `container={layer}`.
+4. An effect shows the `div` in the top layer (`showPopover()`) while the drawer is open **or the
+   `div` still has children**, and hides it when it is empty. A `MutationObserver` on `childList`
+   tells it when the children change.
+5. The top layer does the rest. The drawer is above whatever was open before it, and a UI SDK popup
+   opened from inside it is above it in turn.
+
+Load-bearing:
+
+| Detail | Why |
+| --- | --- |
+| Shown while it has children, not while `open` | vaul's `onAnimationEnd` does not fire when the parent closes the drawer by changing `open`. Hiding at once cuts the slide-out. Radix unmounts the drawer when the slide-out ends, which empties the wrapper. |
+| `popover="manual"` | `auto` would close other popovers and be closed by an outside press. |
+| The box-stripping classes | A popover has default margins, a border and a centered position. |
+| `useLayoutEffect` | The wrapper must be in the top layer before the drawer paints. |
+| The wrapper tracks `open` itself, controlled or not | It has to know, and vaul does not tell it. |
+| `autoFocus = true` by default | vaul leaves focus on the trigger by default, so that an input in the drawer does not raise the iOS keyboard. Without focus in the drawer, a keyboard user is still on the page under it. |
+| The grab handle is drawn in `DrawerContent`, for bottom drawers only | So no caller forgets it. |
+| `max-h-[calc(100dvh-6rem)]` on a bottom drawer | In `dvh`, so the sheet does not hide under the browser's bars; 6rem short of the top, so the page behind stays visible. |
+
+Free to change: the overlay's tint, the radius, the handle's look, the side drawer's width
+(`w-3/4`, `sm:max-w-xs`).
+
+**Why not `bindPersistentLayer`.** The UI SDK documents a way to lift another package's overlay
+into the top layer: a `popover="manual"` element bound with `bindPersistentLayer` from
+`@ui-sdk/core`. It was tried here first. It is meant for things that stay usable under everything,
+like a toaster or a chat widget: a press inside a persistent layer never dismisses anything. A
+confirmation opened from a drawer sits inside the drawer's DOM, so pressing outside the
+confirmation no longer gave the safe answer. Do not switch to it for drawers.
+
+### The render-inside rule
+
+The wrapper fixes the order. It cannot fix this:
+
+| How they are mounted | What happens |
+| --- | --- |
+| A drawer mounted outside an open modal dialog | The dialog makes everything outside itself inert. The drawer shows and cannot be used. |
+| A dialog mounted outside an open drawer | Radix turns pointer events off for everything outside the drawer (`pointer-events` on `body`). The dialog shows and cannot be pressed. |
+| Each rendered inside the content of the one that opened it | Both work, in either order, three levels deep. |
+
+So the rule is about where the JSX sits, not where the trigger is:
+
+```tsx
+<DrawerContent>
+  ...
+  <Confirm open={asking} onOpenChange={setAsking}>
+    <ConfirmSheet ... />
+  </Confirm>
+</DrawerContent>
+```
+
+The reference app's example is the "Delete done" command in the Items menu: `ScreenActions`
+renders the command's confirmation inside the drawer's content
+(`reference/src/ui/screen-actions.tsx`). The Layers bench shows both orders:
+`reference/src/ui/dev-layers.tsx`.
+
+What follows for anything that opens on its own, like the update prompt: it is mounted apart from
+whatever is open, so it must wait until nothing is open over the page (see `updates.md`).
+
+**Escape.** Radix takes the key first. In a drawer, Escape closes the drawer, even when focus is
+in a confirmation opened from it. In the order drawer, dialog, drawer, the first Escape closes the
+top drawer and the second closes the first drawer and its dialog together. This is known and
+accepted. One Escape that did nothing was seen once in the bench at 1280px and not again in twenty
+runs; if you see it, that is the place to look.
+
+### The responsive sheet
+
+`reference/src/ui/responsive-sheet.tsx`. Props: `open`, `onOpenChange`, `title`, `description`,
+`children`. It is controlled: the caller owns the state and renders its own trigger.
+
+| | Phones | From `md` up |
+| --- | --- | --- |
+| Component | The vaul wrapper | The UI SDK dialog |
+| Focus on open | The sheet itself: `onOpenAutoFocus={focusContent}` | The dialog itself: `initialFocus="content"` |
+| Height | `max-h-[calc(100dvh-6rem)]`, from `DrawerContent` | `max-h-[calc(100dvh-4rem)]` |
+| Body | `min-h-0 flex-1 overflow-y-auto` | `min-h-0 overflow-y-auto` |
+| Close | "Done" big button in the footer, a drag, a press outside, Escape | The dialog's close button, a press outside, Escape |
+| Bottom padding | `pb-[max(1rem,env(safe-area-inset-bottom))]` on the footer | none needed |
+
+Load-bearing:
+
+- **`title` and `description` are required props.** Both components need them for screen readers.
+  When a description would only repeat the title on screen, hide it with `sr-only`; do not leave
+  it out.
+- **The title stays put and the body scrolls.** The header is `shrink-0`, the body has `min-h-0`
+  and the overflow. A sheet with long content must not push its own "Done" button off the screen.
+- **`useMediaQuery(DESKTOP)` picks the component**, because a drawer and a dialog are different
+  components. It only works below `ClientOnly` (see `app-shell.md`).
+- **`focusContent`** (`reference/src/ui/util/focus-content.ts`) prevents the default and focuses
+  the drawer's content element. Use it on every bottom sheet that is read before it is used.
+
+The info button is its smallest user (`reference/src/ui/info-button.tsx`).
+
+### A drawer of your own
+
+When the responsive sheet does not fit (a drawer from the left, a menu of rows), build from the
+wrapper's parts: `Drawer`, `DrawerTrigger asChild`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`,
+`DrawerDescription`, `DrawerFooter`, `DrawerClose asChild`. `direction="left"` and the others are
+vaul's. Two examples: `SectionMenu` in `reference/src/ui/section-nav.tsx` and `ActionsMenu` in
+`reference/src/ui/screen-actions.tsx`.
+
+- Always give it a `DrawerTitle` and a `DrawerDescription` (`sr-only` is fine).
+- Put **`data-vaul-no-drag`** on anything inside that takes its own drags: a slider, a carousel, a
+  map. Without it vaul drags the sheet.
+- A drawer with a text field: keep `onOpenAutoFocus={focusContent}`, so the sheet takes the focus
+  and the keyboard does not come up by itself. Or pass `autoFocus={false}` to get vaul's own
+  behavior back.
+- Pad the bottom with `pb-[max(1rem,env(safe-area-inset-bottom))]`.
+
+### Confirmations
+
+Three parts, in `reference/src/ui/confirm.tsx` and `reference/src/ui/confirm-trigger.tsx`:
+
+- **`Confirm`** holds the state and the alert dialog. It can be controlled (`open`,
+  `onOpenChange`) or not.
+- **`ConfirmSheet`** is what it shows: `title` (the question), `description` (what happens, one
+  sentence), `keepLabel` (the safe answer), `actLabel`, `destructive`, `onAct`.
+- **`ConfirmTrigger`** is the button. It takes a `ConfirmId` and `onAct`. With that confirmation
+  turned on it opens the question; turned off, it calls `onAct` at once.
+
+Three ways to ask, each with an example:
+
+| Who asks | How | Reference |
+| --- | --- | --- |
+| A button | `Confirm` around a `ConfirmTrigger` and a `ConfirmSheet` | Delete in `src/ui/item-detail.tsx` |
+| Something that is not a button: a switch, the cross of a task | Controlled `Confirm` with no trigger; read `useAsksFirst(id)` and open it or act | `src/ui/new-item.tsx`, `src/ui/dev-tools-switch.tsx` |
+| An entry in a screen's action list | `confirm` on the command | `src/ui/items.tsx` |
+
+With a trigger, `onAct` is written twice: on the `ConfirmTrigger` (for when the question is off)
+and on the `ConfirmSheet` (for when it is on). Both must do the same thing.
+
+How it is a sheet on phones and still one alert dialog: the placement is in the generated
+component, as a local change (`reference/src/components/ui/alert-dialog.tsx`):
+
+```
+max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:max-w-none max-md:rounded-t-xl max-md:border-t
+max-md:pb-[max(1rem,env(safe-area-inset-bottom))]
+motion-safe:max-md:data-open:slide-in-from-bottom motion-safe:max-md:data-closed:slide-out-to-bottom
+motion-reduce:data-open:fade-in-0 motion-reduce:data-closed:fade-out-0
+```
+
+with the `md:` classes of the centered dialog beside them. Only the placement differs. The footer
+puts the two answers side by side at equal width on phones
+(`flex gap-2 *:min-w-0 *:flex-1 md:justify-end md:*:flex-none`), and `ConfirmSheet` renders each
+answer as a `BigButton` on phones and a normal `Button` from `md` up, through the `render` prop.
+
+Load-bearing:
+
+- **The safe answer is first in the footer.** The alert dialog focuses the first close part, so
+  Enter on a freshly opened question keeps things as they are.
+- **Pressing outside gives the safe answer.** A UI SDK alert dialog stays open on an outside press
+  by design. `Confirm` listens to `onDismissAttempt` and closes when
+  `details.reason === 'outside-press'`. Escape already closes it.
+- **It is not a drawer.** A confirmation built on the vaul drawer would lose the alert dialog role
+  and could be dragged away. Keep the alert dialog and place it with classes.
+- **`motion-safe:` on the slide, `motion-reduce:` on the fade.** See `mobile-and-ios.md`.
+
+Free to change: the words, the radius, whether the acting answer is styled `destructive`.
+
+### The switch for each confirmation
+
+A confirmation is identified by a `ConfirmId`. Adding one touches five places, and the types point
+at each one you miss:
+
+1. The `ConfirmId` union in `reference/src/store/types/settings.ts`.
+2. `CONFIRM_IDS` in `reference/src/store/const/settings.ts`: the order of the switches.
+3. `DEFAULT_SETTINGS.confirm` in the same file: `true`.
+4. `CONFIRM_WORDS` in `reference/src/ui/const/confirm.ts`: the keys of the switch's name and note.
+   It is checked with `satisfies Record<ConfirmId, …>`, so a missing id is a type error.
+5. The texts in the English locale file (see `i18n.md`).
+
+The Confirmations screen (`reference/src/ui/confirmations.tsx`) maps `CONFIRM_IDS` to switch rows
+and needs no change. The settings loader treats a confirmation as off only when the save says
+`false`, so an existing user gets a new one turned on (see `state-and-storage.md`).
+
+`useAsksFirst(id)` (`reference/src/ui/use-asks-first.ts`) reads the switch. Outside the app shell,
+where there are no settings, it answers `true`: when in doubt, ask.
+
+### Toasts
+
+`reference/src/components/ui/toast.tsx` is the shadcn component on the UI SDK's toast region. One
+`<Toaster>` is mounted in the root route, inside the language gate (its close label is
+translated):
+
+```tsx
+<Toaster className="bottom-[calc(var(--bottom-nav-space)+0.75rem)] md:bottom-4" />
+```
+
+Load-bearing: the position uses `--bottom-nav-space`, the same variable the content is padded by
+(see `navigation.md`), so a toast sits above the bottom bar and drops to the edge where there is
+no bar. xcats repeated the bar's height by hand in this class; that is the thing not to do.
+
+Calling one: `toast('…')`, `toast.success('…')`, `toast.error(title, { id, description, action })`,
+`toast.dismiss(id)`. The reference app has three uses, and they show what a toast is for:
+
+- A language that failed to load, with a Retry action
+  (`reference/src/ui/use-language-switch.ts`). The failure has no place on the screen the user is
+  on.
+- "Updated to version X" after an update that went in without a prompt.
+- A result on the dev tools page.
+
+What a toast is not for: confirming an action the screen already shows, anything the user must
+answer, anything they need to read at their own pace. Those are a status in place, a confirmation
+and a sheet.
+
+## Reference files
+
+| Path under `reference/` | What to read it for |
+| --- | --- |
+| `src/components/ui/drawer.tsx` | The vaul wrapper; its comment is the rule in short |
+| `src/ui/responsive-sheet.tsx` | The one sheet |
+| `src/ui/util/focus-content.ts` | Focus on the sheet itself |
+| `src/ui/confirm.tsx`, `src/ui/confirm-trigger.tsx` | The confirmation and its button |
+| `src/components/ui/alert-dialog.tsx` | The bottom-sheet placement on phones |
+| `src/ui/use-asks-first.ts`, `src/ui/const/confirm.ts` | Reading a switch; the words of each switch |
+| `src/store/types/settings.ts`, `src/store/const/settings.ts` | `ConfirmId`, `CONFIRM_IDS`, the defaults |
+| `src/ui/confirmations.tsx` | The screen of switches |
+| `src/ui/info-button.tsx` | A responsive sheet in use |
+| `src/ui/screen-actions.tsx` | A drawer of rows, with a confirmation rendered inside it |
+| `src/ui/section-nav.tsx` | A drawer from the left |
+| `src/ui/dev-layers.tsx` | The Layers bench: both stacking orders |
+| `src/components/ui/dialog.tsx`, `src/components/ui/toast.tsx` | The generated dialog and toast |
+| `src/routes/__root.tsx` | Where the toaster is mounted |
+
+## What broke before
+
+| Symptom | Cause | The rule that prevents it |
+| --- | --- | --- |
+| A bottom sheet opened from a dialog appeared behind it | Two overlay systems: top layer and `z-index` | The wrapper (xcats PR #59) |
+| The sheet vanished without its slide-out | The wrapper was hidden when `open` turned false | Shown while it has children |
+| After opening a sheet, Tab moved through the page under it | vaul leaves focus on the trigger | `autoFocus` on in the wrapper |
+| Pressing outside a confirmation opened from a drawer did nothing | The drawer was a persistent layer | The observer wrapper, not `bindPersistentLayer` |
+| A drawer over a dialog showed and could not be used; or the other way round | They were mounted apart | Rule 4 |
+| A dialog opened too high on iPhone, partly under the status bar, its backdrop cut off | It was rendered inside a bar with `backdrop-filter` | Rule 6 (xcats PR #27) |
+| The browser's own "confirm" box in an installed app | `window.confirm()` | Rule 7 |
+| A centered popup for a question on a phone, redone as a bottom sheet four days later | An agent chose a centered dialog where the app already had a bottom sheet | Rule 8 |
+| "A new version is available" as a toast with a button | A decision in a toast | Rule 14 (xcats PR #80) |
+| A toast could cover the bottom bar (noted in lembrar and left open there) | Its position did not know about the bar | `--bottom-nav-space` in the toaster's class |
+
+Where the two apps differed: in xcats every confirmation and every info sheet was a centered
+dialog at all sizes. The reference app follows the owner's later choice in lembrar: on phones both
+rise from the bottom.
+
+## What to re-check because tools change
+
+**vaul is not maintained.** Version 1.1.2 is from December 2024 and is still the latest. The
+repository's README on GitHub says so; the copy of the README inside the npm package does not.
+Check both facts:
+
+```sh
+npm view vaul version time.modified
+gh api repos/emilkowalski/vaul/contents/README.md -H "Accept: application/vnd.github.raw" | head -5
+```
+
+**Before choosing vaul again, compare it with the UI SDK's own drawer on a real iPhone.** This
+comparison has never been made. xcats moved to vaul while on UI SDK 0.1.0-beta.24. Since then
+(beta.25 and beta.26) the UI SDK drawer gained or fixed swipe to dismiss, snap points, nested
+drawers, sides and its feel on iPhone, and it lives in the top layer like the dialogs, so it needs
+no wrapper and no render-inside rule. Read its page for the installed version:
+
+```sh
+less node_modules/@ui-sdk/react/docs/components/drawer.md
+pnpm dlx shadcn@latest docs drawer -b ui-sdk
+```
+
+Build the same bottom sheet with both, install the app on an iPhone, and compare: the drag and the
+release, scrolling a long list inside the sheet, a text field with the keyboard open, a sheet
+opened from a dialog, and reduced motion. The owner likes how vaul's sheets feel under the finger
+and asked for it by name, so the decision is theirs: show them both. If the UI SDK drawer wins, the
+wrapper goes away and `data-vaul-no-drag` becomes that drawer's own attribute.
+
+Other things to check:
+
+- **`shadcn add` overwrites local changes.** `pnpm exec shadcn add drawer` for the UI SDK base
+  installs a drawer built on the UI SDK, not on vaul: it would replace the wrapper. `add
+  alert-dialog` would drop the bottom-sheet placement. Look at `git diff` after any `add`.
+- **The alert dialog's dismissal API.** `onDismissAttempt` and the reason `'outside-press'` are
+  from UI SDK 0.1.0-beta.26, which is still a beta. Read
+  `node_modules/@ui-sdk/react/docs/components/alert-dialog.md`, and after an upgrade press outside
+  a confirmation.
+- **`initialFocus="content"`** on the dialog: `node_modules/@ui-sdk/react/docs/components/dialog.md`.
+- **How the UI SDK treats other packages' overlays:** "Overlays From Other Packages" in
+  `node_modules/@ui-sdk/react/docs/popups.md`. If that section changes, the reason
+  `bindPersistentLayer` failed may be gone.
+- **The Layers bench, after every upgrade of vaul, the UI SDK or React.** Turn the dev tools on
+  under Menu, Info; open Dev tools; press "Dialog first" and "Drawer first". Each opens three
+  layers. Each must come up above the last, take presses, and close alone on its own answer.
+- **On a real iPhone:** the drag to dismiss, the bottom padding of a sheet over the home
+  indicator, and a confirmation opened from a sheet. Nobody has checked the reference app on an
+  iPhone. The wrapper is xcats' code, which ran on the owner's phone. The bottom-sheet placement of
+  the alert dialog is new here and has only been seen in desktop Chromium at 375px.
+
+## Where it came from
+
+- vaul and the top-layer wrapper: xcats PR #59. The `bindPersistentLayer` trial and the
+  render-inside rule: the reference app.
+- Sheet on phones, dialog on desktop: xcats, from its first day.
+- Confirmations as a bottom sheet with big buttons: lembrar. Confirmations with a switch each
+  (`ConfirmId`, `useAsksFirst`, `ConfirmTrigger`): xcats.
+- No native `confirm()`: lembrar.
+- The update prompt as a sheet in place of a toast: xcats PR #80.
+- The `backdrop-filter` rule: xcats PR #27.
