@@ -13,6 +13,8 @@
     "check:updates": "tsx scripts/check-updates/check-updates.ts",
     "i18n:sync": "tsx scripts/i18n/sync.ts",
     "i18n:check": "vitest run scripts/i18n && i18next-cli extract --ci --dry-run && i18next-cli lint",
+    "release": "tsx scripts/release/release.ts",
+    "release:check": "tsx scripts/release/check.ts",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "format:check": "biome format .",
