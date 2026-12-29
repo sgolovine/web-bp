@@ -135,8 +135,8 @@ other open tabs in step.
 
 ### The browser's bars
 
-`theme-color` colors the browser's toolbar and, in an installed app, the status bar. The shell
-renders two tags, one per device scheme:
+`theme-color` colors the browser's toolbar and, where the system uses it, the bar above an installed
+app. The shell renders two tags, one per device scheme:
 
 ```html
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -185,13 +185,13 @@ Change these only with the reason in hand:
 
 | Detail | Why it must stay |
 | --- | --- |
-| `@layer ui-sdk;` as the first line of the stylesheet | Layer order is set by first mention. Later, and UI SDK base styles beat Tailwind classes. |
-| `inline` in `@theme inline` | The utility then refers to `var(--background)` itself, so it follows the theme block that applies. Without it Tailwind copies the value once and themes stop working. |
+| `@layer ui-sdk;` as the first line of the stylesheet | Layers are ordered by first mention. Mention it after Tailwind's, and UI SDK base styles beat Tailwind classes. |
+| `inline` in `@theme inline` | The utility then refers to `var(--background)` itself, so it follows the theme block that applies to its element. Without it the utility reads a variable resolved once on `:root`, and an element with its own `data-theme` (a card in the picker) keeps the page's colors. |
 | The default theme's block comes first, with `:root` added to its selector | `:root` and `[data-theme]` have the same specificity, so the later block wins on `<html>`. `themesCss` sorts for this; a test checks it. |
 | The `@supports not (color: light-dark(white, black))` block at the end of the theme CSS | A browser without `light-dark()` (Safari before 17.5) drops the whole declaration, and every color is gone. The block gives it the light colors. |
 | The theme CSS inlined in `<head>`, not loaded later | The first paint needs the colors. |
 | `<Preferences>` first in `<body>`, and `suppressHydrationWarning` on `<html>` | The script must run before anything paints, and it changes `<html>` before React hydrates. |
-| The two `theme-color` tags written in the shell's `<head>` JSX, not in `head()` | TanStack's `head()` keeps one meta per name, so the second tag would replace the first. |
+| The two `theme-color` tags written in the shell's `<head>` JSX, not in `head()` | TanStack's `head()` keeps one meta per name, so only one of the two would survive. |
 | `theme-color` as hex | The themes are OKLCH and can be outside sRGB. Hex is the form every browser takes for this tag (the reason is inferred; lembrar's code does not give one). |
 | `global: true` on both preferences | The attributes must be on `<html>`: the stylesheet and the theme blocks select from there. |
 | The `@custom-variant dark` block | Makes `dark:` follow the user's choice, not only the device. |
@@ -290,9 +290,10 @@ If you change the default theme, also set `theme_color` and `background_color` i
   If lint fails on `@theme` or `@custom-variant` after an upgrade, look there first.
 - **`light-dark()` support.** The fallback is for Safari before 17.5. When the oldest Safari you
   support is newer, the `@supports` block can go; until then keep it.
-- **Not checked on a phone.** Nobody has verified the status bar color of an installed app on a real
-  iPhone in dark mode, in either source app. Check it on the device when you build an app from this,
-  and say in your report whether you could.
+- **Not checked on a phone.** Nobody has verified the status bar of an installed app on a real
+  iPhone in dark mode, in either source app. There the bar also depends on
+  `apple-mobile-web-app-status-bar-style` (see [mobile-and-ios.md](mobile-and-ios.md)). Check it on
+  the device when you build an app from this, and say in your report whether you could.
 
 ## Where it came from
 

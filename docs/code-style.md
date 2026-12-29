@@ -98,8 +98,9 @@ it), or **`AGENTS.md`** (only you hold it).
   The reference app's code is meant to be read by the next agent; its comments are where the reasons
   in these guides live day to day.
 - **American English** in every text a user reads, in comments and in docs.
-- **Formatting is not a choice.** Two spaces, 100 columns, single quotes, sorted imports. `pnpm
-  format` writes it and `pnpm format:check` fails on a difference.
+- **Formatting is not a choice.** Two spaces, 100 columns, single quotes: `pnpm format` writes it
+  and `pnpm format:check` fails on a difference. Imports are sorted too, by a different command:
+  `pnpm exec biome check --write .` sorts them and `pnpm check` fails when they are not.
 
 ### Breaking a rule
 

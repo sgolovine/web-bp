@@ -126,9 +126,9 @@ two differ, the skills themselves say the repository's rules win. Then this guid
 - **Delete what is not used,** fully: the code, its dependency, its script, its docs, its texts.
   They removed things at least 5 times in xcats and more in lembrar, including whole features days
   after building them. A removed screen leaves a redirect (see [app-shell.md](app-shell.md)).
-- **No structure for one user.** No package, workspace, wrapper or layer with a single consumer (4
-  times in lembrar they moved a thing back inside its only user). No dependency injection for tests.
-  No file that only re-exports. See [code-style.md](code-style.md).
+- **No structure for one consumer.** No package, workspace, wrapper or layer that only one thing
+  uses (4 times in lembrar they moved a thing back inside the one place that used it). No dependency
+  injection for tests. No file that only re-exports. See [code-style.md](code-style.md).
 - **Every routine job is one top-level `pnpm` script,** and a command starts what it needs. They do
   not want to remember a long command or a step to run first (3 times).
 - **Scripts are deterministic. Work that needs judgment goes in agent instructions or a skill.** No
@@ -153,8 +153,8 @@ two differ, the skills themselves say the repository's rules win. Then this guid
   instance. They turned one slow screen into a request for a performance check for the whole app.
 - *Inference:* noise is a defect. A warning on the dev server's start screen was reported as a bug.
   Leave commands quiet when nothing is wrong.
-- *Inference:* they trade care for speed on these personal apps and accept a known risk once told.
-  That is theirs to do. Yours is to tell them, once and clearly.
+- *Inference:* on these personal apps they often choose speed, and accept a known risk once they
+  have been told of it. That choice is theirs. Yours is to tell them, once and clearly.
 
 ### Many agents, one machine
 
@@ -179,7 +179,7 @@ Your final message is what they read. *Inference:* they read the summary and the
 the diff; no thread in the period has a comment on code. So the summary must be complete and true,
 and the checks must be real, because nobody else will look.
 
-**Firm.** Finished work comes with:
+Finished work comes with the following. Each item is firm unless it says inference.
 
 1. **Where the work is.** The branch, whether it is pushed, the pull request's number and link, the
    worktree's path, and whether it is merged. They asked whether work was on `main` or on a branch 3
@@ -189,19 +189,20 @@ and the checks must be real, because nobody else will look.
    it. Say whether it is a draft. Their `autonomous-development` skill opens a draft on purpose, and
    their merge skill skips drafts unless told to include them. *Inference:* when no skill says
    otherwise, open it ready for review.
-3. **What was checked, and what was not.** Each command and its result. For any UI change, say
-   whether it was seen on a real iPhone; no agent has been able to, so the honest line is usually
-   that it was not. A check must be run, not claimed: they asked for one to be confirmed on the
-   built output.
+3. **What was checked, and what was not.** Each command and its result. A check must be run, not
+   claimed: they asked for one to be confirmed on the built output. *Inference:* for any UI change,
+   say whether it was seen on a real iPhone. No agent has been able to, so the honest line is
+   usually that it was not.
 4. **Screenshots of anything visible,** before and after, at 375px and 1280px, in the pull request.
    They asked to be shown changes, and it became a standing rule. If the upload fails, say so and
    say where the images are; it failed in 7 pull requests.
 5. **What you decided on your own,** set apart from what was asked: deviations from the plan, and
-   each default you took for an unanswered question.
+   each default you took for an unanswered question. *Inference,* from one sharp question about an
+   agent's own change, and from a report with such a section that drew no complaint.
 6. **Known gaps,** and what should happen next.
-7. **The next command to run,** if there is one, as a top-level script.
+7. **The next command to run,** if there is one, as a top-level script. *Inference.*
 8. **The user note** for a change to the app, in `changelog/pending/<branch>.md`: what changed for
-   the user, in their words, nothing about work behind the scenes. See
+   the user, in words a user would use, nothing about work behind the scenes. See
    [releases-and-changelogs.md](releases-and-changelogs.md).
 9. **A way to reach it.** A feature the user can't get to in the app is not done. One was built and
    merged with no link to it.
@@ -236,7 +237,7 @@ Each row is a rule the owner returned to. The last column is the guide that show
 | An update is a moment to say what changed: a sheet with the new version, the current one and notes for users. The version is visible, and there is a way to check now | Firm: 4 requests in two weeks | [updates.md](updates.md) |
 | Light, dark and system modes; color themes that are easy to add | Firm | [styling-and-themes.md](styling-and-themes.md) |
 | It feels like an app on an iPhone: no gap under the bottom bar, a tap on the status bar scrolls to the top | Firm: each reported from their phone | [mobile-and-ios.md](mobile-and-ios.md) |
-| A reference screenshot shows structure. Keep the app's own colors and look | Firm: said once, plainly | |
+| A reference screenshot shows structure. Keep the app's own colors and look | Firm: said once, plainly | This guide |
 | The shortest path to the main action. On a focused task, headers and titles give way to content | Inference, from several lembrar corrections | [screens.md](screens.md) |
 
 **Look at it.** Check every UI change in a browser at 375px and 1280px, in light and in dark, before
@@ -255,7 +256,7 @@ If you are about to do one of these, stop.
 | Try a second fix after the first failed | Twice told to investigate first | Find the cause, then plan the fix |
 | Ask a question with no default | 8 or more left unanswered | Recommend, proceed, report |
 | Report without saying where the work is | 6 questions about it | The list under "When you finish" |
-| Add a package, layer or wrapper for one user | 6 or more removals | Put it inside its user |
+| Add a package, layer or wrapper for one consumer | 6 or more removals | Put it inside its consumer |
 | Add a long command or a step to run first | 3 times | One top-level script |
 | Leave something unused in the repo | 8 or more removals | Delete it whole |
 | Put tabs, borders, paragraphs or a fixed height on a phone screen | See the table above | The rules above |
@@ -272,11 +273,11 @@ If you are about to do one of these, stop.
 Each of these took several requests to put right. The guide named at the end holds the fix.
 
 1. **Nobody could test on the phone.** The owner's real test is an iPhone with the app installed.
-   Every agent tested in a desktop browser. Most bugs that came back more than once showed only on
-   the phone and passed there: a gap under the bottom bar (2 reports, and the first diagnosis was
-   wrong), an app that froze, dropped frames. Rule: use the patterns in
-   [mobile-and-ios.md](mobile-and-ios.md) as they are, do not change one you can't test, and say in
-   every report what was not checked on a device.
+   Every agent tested in a desktop browser. The bugs that took longest showed only on the phone and
+   passed there: a gap under the bottom bar (2 reports, and the first diagnosis was wrong), an app
+   that froze, dropped frames. Rule: use the patterns in [mobile-and-ios.md](mobile-and-ios.md) as
+   they are, do not change one you can't test, and say in every report what was not checked on a
+   device.
 2. **Updates that did not arrive.** Four reports in two weeks that an installed app kept running old
    code. Unit tests with a fake service worker passed the whole time. Rule: the update flow in
    [updates.md](updates.md), and its check against real builds.

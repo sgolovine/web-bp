@@ -42,8 +42,9 @@ Decide by who expects it back.
   is gone after a reload; one kept in storage follows the user to places they did not ask for it.
 - **A default stays out of the URL**, and a bad value falls back to the default. Links stay short,
   and a link from an old version can't crash a screen.
-- **Do not save a draft** unless losing it would cost the user real work. A full-screen task asks
-  before it throws a draft away (see [screens.md](screens.md)); that is the protection.
+- **A draft stays in the component.** A full-screen task asks before it throws one away (see
+  [screens.md](screens.md)); that is its protection. Saving drafts across visits is a feature to ask
+  the owner about, not a default.
 
 ### Who owns a save
 
@@ -53,7 +54,7 @@ Decide by who expects it back.
   change.
 - **The owner sits in the layout route**, so the state survives moving between sections.
 - **No state library.** `useState` and one context carry a small app. Add a library when a measured
-  problem asks for one, not before; the owner removes structure that has one user.
+  problem asks for one, not before: the owner removes structure that only one thing uses.
 - **`src/store/` knows nothing about React or about words.** It imports no React and no i18next. It
   returns data (an id, a number, a list); `src/ui/` turns it into screens and sentences. So every
   store function is tested without rendering anything.
@@ -69,8 +70,9 @@ Decide by who expects it back.
   edited by hand, or written by an older or newer version. A loader that throws blanks the app at
   every launch, and the user has no way to fix it.
 - **The default is the safe value.** A confirmation is off only when the save says exactly `false`;
-  the dev tools are on only when it says exactly `true`. Anything missing or wrong then asks first
-  and stays off. A new setting needs no migration: old saves get its default.
+  the dev tools are on only when it says exactly `true`. So with a missing or damaged save the
+  confirmation still asks and the dev tools stay off. A new setting needs no migration: old saves
+  get its default.
 - **A write never throws.** Storage can be full, or blocked in a private window. `writeJson`
   (`src/store/util/storage.ts`) catches and returns `false`, and the app goes on with what it holds
   in memory.
@@ -158,9 +160,10 @@ Two version numbers exist, for two kinds of change.
 - **The object carries `v`** (`{ v: 1, items }`, `Settings.v`). When a shape changes in a way the
   loader can convert, keep the key, read the old `v`, convert each entry as it loads, and save the
   new `v` from then on. xcats did this for one of its lists with no separate migration step.
-- **The key carries `:v<N>`.** When the old data can't be converted, or the meaning of the key
-  changes, add a new key (`starter:items:v2`). The new loader reads the new key and, when it is
-  empty, reads the old key and converts what it can.
+- **The key carries `:v<N>`.** When the shape changes more than a loader can absorb entry by entry,
+  or the meaning of the key changes, add a new key (`starter:items:v2`). The new loader reads the
+  new key and, when nothing is there, reads the old key and converts what it can. If nothing can be
+  converted, the old key is simply never read again; xcats did that once, early.
 
 Why a new key and not a rewrite in place: an old copy of the app may still be running, in another
 tab or on a phone that has not taken the update yet. Old code that meets a new shape under its own
@@ -191,7 +194,7 @@ Every shape change comes with a test that loads a save in the old shape.
 
 ### Tests
 
-Vitest runs the stores in Node, which has no `localStorage`.
+Vitest runs the stores in Node, without a browser's `localStorage`.
 `src/store/__tests__/util/memory-storage.ts` provides one: `installMemoryStorage(saved?)` for a
 working storage whose `setItem` is a `vi.fn`, and `installBlockedStorage()` for one that throws on
 every use. Both use `vi.stubGlobal`; undo it with `vi.unstubAllGlobals()` in `afterEach`.
@@ -286,6 +289,10 @@ Know these before you rely on it:
   installed version; [app-shell.md](app-shell.md) has the detail.
 - **The UI SDK's storage helpers** (`createLocalStorage`) are before 1.0. See the re-check list in
   [styling-and-themes.md](styling-and-themes.md).
+- **Node's own `localStorage`.** Node has been adding one (behind a flag in Node 24). Run `node -e
+  "console.log(typeof localStorage)"` with the project's Node. If it prints `object`, code that asks
+  `typeof localStorage` during the prerender or in a test no longer gets `undefined`; the
+  reference's guards ask `typeof window`, which stays safe.
 - **Vitest.** `vi.stubGlobal` and `vi.unstubAllGlobals` are the API the storage tests use. Vitest 5
   turned `clearMocks` on by default and fails a test with an un-awaited assertion promise; read its
   migration guide when you upgrade.
