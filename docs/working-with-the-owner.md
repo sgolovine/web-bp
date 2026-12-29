@@ -215,7 +215,7 @@ Each row is a rule the owner returned to. The last column is the guide that show
 
 | Rule | Weight | Built in |
 | --- | --- | --- |
-| Phone first, one breakpoint. Design at 375px, then make the desktop layout on purpose | Firm | [app-shell.md](app-shell.md), [mobile-and-ios.md](mobile-and-ios.md) |
+| Phone first, one breakpoint. Design at 375px, then make the desktop layout on purpose | Firm | [navigation.md](navigation.md), [mobile-and-ios.md](mobile-and-ios.md) |
 | Desktop may differ from the phone, and is checked. A phone screen stretched wide is not a desktop layout | Firm: 4 corrections, each found after merge | [navigation.md](navigation.md), [screens.md](screens.md) |
 | A bottom bar on phones: at most five sections, the last is the Menu, an icon over a one-word label | Firm | [navigation.md](navigation.md) |
 | No tabs across the top. Two links side by side at the top are tabs too. A new area is a new screen | Firm: said twice in one day | [screens.md](screens.md) |
@@ -224,13 +224,13 @@ Each row is a rule the owner returned to. The last column is the guide that show
 | Flat surfaces. No border or card around content on a phone | Firm: 3 times in one day | [screens.md](screens.md) |
 | Few words, but always some. No paragraphs on screen. An icon has a label. A dot never stands without words | Firm: several corrections | [screens.md](screens.md) |
 | An empty or finished state says what comes next | Firm | [screens.md](screens.md) |
-| A list fills the space it has. Never a hard-coded height | Firm: 4 times in lembrar | [app-shell.md](app-shell.md) |
+| A list fills the space it has. Never a hard-coded height | Firm: 4 times in lembrar | [screens.md](screens.md) |
 | A bottom sheet on phones, a dialog on desktop, from one component. No centered popup on a phone | Firm: 4 times across both apps | [sheets-and-dialogs.md](sheets-and-dialogs.md) |
 | No browser `confirm()` or `alert()` | Firm | [sheets-and-dialogs.md](sheets-and-dialogs.md) |
 | Nothing moves after an action. A message must not push the buttons | Firm | [screens.md](screens.md) |
 | Secondary actions sit behind one menu on phones and in a toolbar on desktop. Less on screen wins; one more tap is fine | Firm: their pick among five designs | [screens.md](screens.md) |
 | What can't be undone asks first, and every such question can be turned off | Firm | [sheets-and-dialogs.md](sheets-and-dialogs.md), [settings-and-info.md](settings-and-info.md) |
-| A bulk action starts with nothing selected | Firm: said once, plainly | [screens.md](screens.md) |
+| A bulk action starts with nothing selected | Firm: said once, plainly | This guide |
 | A place in the app is a route. Not a query flag, not a dialog | Firm | [app-shell.md](app-shell.md) |
 | View state survives a link, Back and a reload. Old links keep working | Firm | [app-shell.md](app-shell.md), [state-and-storage.md](state-and-storage.md) |
 | Dev tools are in every build behind a switch the user turns on. Never by environment. Nothing dev-only among a user's choices | Firm | [settings-and-info.md](settings-and-info.md) |

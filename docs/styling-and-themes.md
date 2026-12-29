@@ -69,7 +69,7 @@ and taps, [settings-and-info.md](settings-and-info.md) for the Appearance screen
 - **One breakpoint: `md`, 48rem.** Below it is the phone layout, from it up the desktop one. The
   same width is used in Tailwind (`md:`), in CSS (`@media (min-width: 48rem)`) and in JavaScript
   (`DESKTOP` in `src/ui/const/media.ts`). Keep them the same number, or the layout and the code that
-  reads it disagree for a range of widths. See [app-shell.md](app-shell.md).
+  reads it disagree for a range of widths. See [navigation.md](navigation.md).
 - **Fonts are a package import, not a link to a font host.** `@import "@fontsource-variable/geist"`
   in the stylesheet. The font files become build assets with a hash in their name, so they are
   cached for good, the app needs no other server, and it works offline (see [pwa.md](pwa.md)).
