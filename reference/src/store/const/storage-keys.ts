@@ -18,3 +18,7 @@ export const COLOR_SCHEME_KEY = 'starter:color-scheme:v1';
 export const THEME_KEY = 'starter:theme:v1';
 /** Whether the install hint on Home was closed (`install-hint.ts`). */
 export const INSTALL_HINT_KEY = 'starter:install-hint:v1';
+/** The version "Later" was said to and until when (`src/update/snooze.ts`). */
+export const UPDATE_SNOOZE_KEY = 'starter:update-snooze:v1';
+/** The newest version the user has been told about (`src/update/last-version.ts`). */
+export const LAST_VERSION_KEY = 'starter:last-version:v1';
