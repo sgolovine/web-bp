@@ -134,6 +134,7 @@ A `draft` language is in dev builds only: production neither offers nor detects 
 - **Start.** The page shell is prerendered in English with no text. `src/ui/translated.tsx` starts i18next as it loads, in the browser only. English is all in the bundle, so it is ready for the first render and nobody waits. Another language asks for its file right then, and the routes show nothing until it is in, so English never flashes first.
 - **No Suspense.** `useTranslation` never suspends (`useSuspense: false`): React holds what suspended back for 300 ms.
 - **Loading.** Each other language is a chunk of its own, loaded when it is needed. If it fails, the app stays in the language it was in, or starts in English, and a toast offers to try again (`src/ui/use-language-switch.ts`). While one loads, any other choice replaces it. The choice is saved only once it is on screen.
+- **Offline.** A language's chunk is named after it (`assets/locale-pt-BR.ui-….js`, `localeChunkName` in `scripts/build-sw/locale-chunks.ts`), so the service worker can precache the chunks of the languages a build offers, which then work offline even before anyone chose them, and leave out the rest. The chunk of a `draft` language is in the build, but nobody downloads it.
 - **Drafts in a production build.** `VITE_DRAFT_LANGUAGES=1 pnpm build` includes them, to look at a draft in the real build.
 
 ## Brazilian Portuguese

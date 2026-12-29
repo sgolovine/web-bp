@@ -6,7 +6,7 @@
   "packageManager": "pnpm@12.15.0",
   "scripts": {
     "dev": "vite dev --port 5273",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && tsx scripts/build-sw/build-sw.ts",
     "preview": "vite preview --port 4273",
     "typecheck": "tsc -b",
     "test": "vitest run",
