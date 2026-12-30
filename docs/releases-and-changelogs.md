@@ -2,9 +2,9 @@
 
 ## What it is and when you need it
 
-Every merge to `main` that changes the app becomes a numbered release, and only a release is
-deployed. Nobody sets a version by hand. There are two changelogs: one for users, shown in the app
-when it updates, and a technical one made from the commit messages.
+Every merge to `main` that changes the app becomes a numbered release, and a merge that makes no
+release is not deployed. Nobody sets a version by hand. There are two changelogs: one for users,
+shown in the app when it updates, and a technical one made from the commit messages.
 
 Four pieces do it:
 
@@ -21,9 +21,10 @@ have, and when the build starts to read a path it did not read before.
 
 How the app shows a version and its notes is in `updates.md`.
 
-**What is proven and what is not.** The scripts and every shell step of the workflow run in tests,
-in scratch git repositories with a bare remote. Nobody has run the workflow on GitHub for the
-reference app. The same design ran in xcats, which went from 0.1.0 to 0.11.0 in three days.
+**What is proven and what is not.** The scripts and the four multi-line shell steps of the deploy
+workflow run in tests, in scratch git repositories with a bare remote. Nobody has run the workflow
+on GitHub for the reference app. The same design ran in xcats, which went from 0.1.0 to 0.11.0 in
+three days.
 
 Paths in this guide are under `reference/`, the model app. Read the file a section points to, then
 write the pattern fresh in your project with the versions current that day. Do not copy the
@@ -31,9 +32,10 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 
 ## The rules
 
-1. **Every merge to `main` that changes the app is a release, and only a release is deployed.**
-   Every build differs from the last, so every deploy offers every user an update. A deploy with
-   nothing in it for the app must not happen.
+1. **Every merge to `main` that changes the app is a release, and a merge that makes no release is
+   not deployed.** Every build differs from the last, so every deploy offers every user an update.
+   A deploy with nothing in it for the app must not happen by itself. A run by hand and a rerun
+   deploy anyway (see `ci-and-deploy.md`).
 2. **The version is picked on `main`, at merge, by a script.** Never in the pull request, never by
    hand. The owner merges several pull requests a day. If each set a version, they would all claim
    the same number and conflict.
@@ -164,7 +166,7 @@ good. The second is the owner's review.
 
 | Merged since the last release | Version |
 | --- | --- |
-| The workflow was run by hand with "major" ticked | Major: 0.4.2 to 1.0.0 |
+| The workflow was run by hand with "major" checked | Major: 0.4.2 to 1.0.0 |
 | Any "New" note | Minor: 0.4.2 to 0.5.0 |
 | Any other change to the app, direct pushes included, or any "Improved" or "Fixed" note | Patch: 0.4.2 to 0.4.3 |
 | Only docs, CI, tests or tooling | No release and no deploy. The commits go into the next release's changelog |
@@ -188,10 +190,14 @@ export const APP_PATHS: readonly string[] = [
 ];
 ```
 
-**This list is the thing a new app must get right.** It is everything that can change the
+**This list is the thing a new app must get right.** It must hold everything that can change the
 deployed site. A folder of content the build reads, a config folder, a second build script: each
 goes here on the day the build starts to read it. If one is missing, a change to it merges, makes
 no release, and never reaches users, with nothing red anywhere.
+
+The reference's list has one such hole: `tsconfig.json`. Vite reads it for the `@/` alias
+(`resolve.tsconfigPaths` in `vite.config.ts`) and for the compiler options that shape the output,
+so a change to that file alone makes no release there. List it in a new app.
 
 A release can have no notes at all: every file said `Internal`, or someone pushed to `main`
 directly. It still updates every user, and the sheet then says "Small fixes and improvements."

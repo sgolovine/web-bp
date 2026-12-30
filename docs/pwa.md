@@ -18,8 +18,9 @@ make the installed app look right on an iPhone are in `mobile-and-ios.md`. How t
 files is in `ci-and-deploy.md`.
 
 **What is proven and what is not.** The build, the precache and offline use were checked in
-Chromium: `pnpm check:updates` opens every screen with the server stopped, and the same was done
-by hand against a local Cloudflare Pages emulator with the real headers. Nobody has installed the
+Chromium: `pnpm check:updates` opens seven screens with the server stopped (not an item's detail,
+Language or the dev tools page), and the same was done by hand against a local Cloudflare Pages
+emulator with the real headers. Nobody has installed the
 reference app on an iPhone or an Android phone. Install, the icons on a Home Screen and the
 install steps on screen are checked by tests of the files and by reading, not on a device.
 
@@ -38,8 +39,10 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
    offline, and that includes the chunk of every screen the user has not opened yet.
 3. **A Workbox warning fails the build.** Workbox leaves a file over 2 MiB out of the precache and
    only warns. That file would be missing offline with a green build.
-4. **The build reads the worker it wrote and checks it:** the shell must be in it, and the things
-   that must stay out must not be. A wider glob can then never slip one in.
+4. **The build reads the worker it wrote and checks it:** the shell must be in it, and
+   `releases.json` and the first-visit page's chunk must not be. A wider glob can then never slip
+   one in. The third thing that stays out, an unused language's chunks, is held by a unit test of
+   the globs and not by the build.
 5. **Three things stay out of the precache:** `releases.json`, the first-visit page's chunk, and
    the chunks of languages the build does not offer. The first must come from the network (see
    `updates.md`). The other two would cost every user a download they never use.
@@ -123,7 +126,9 @@ build-sw: dist/client/sw.js precaches 50 files, 1119.4 KiB
 ```
 
 That is what every new user downloads on the first visit, in the background, after the page has
-loaded. On an update only the files whose names changed are fetched again.
+loaded. On an update the files whose names changed are fetched again, and so is `index.html` every
+time, because its revision differs in every build. A root file such as an icon is fetched again
+when its content changed.
 
 Not set, and not needed: `cleanupOutdatedCaches`. It removes caches made by old, incompatible
 Workbox versions, and a new app has none. `runtimeCaching` is not set either: the app asks the
@@ -275,8 +280,9 @@ Load-bearing:
   nothing. The appearance preferences are written only when the user picks one. Loaders never
   write. If you add a module that saves when it loads or mounts, and it runs outside the gate, the
   first-visit page silently never shows for anyone. `src/ui/__tests__/first-visit.test.ts` and
-  `src/store/__tests__/started.test.ts` hold the rule, and `check:updates` has a scenario that
-  looks for it in the browser.
+  `src/store/__tests__/started.test.ts` hold what counts as started: any key with the app's
+  prefix. Neither fails when a module saves under the page. Only one scenario of `check:updates`
+  catches that, in the browser, and only for what mounts on the first screen.
 - **The page is a lazy chunk** (`lazy(() => import('./landing/landing'))`), so users who are past
   it never download it, and it is left out of the precache.
 - **A failed load of that chunk starts the app.** The `import()` has a `catch` that gives a
@@ -319,8 +325,9 @@ pnpm exec wrangler pages dev dist/client --port 8790
 
 Open the site, wait for the worker to install (the developer tools, Application, Service Workers),
 stop the command, then reload and open a deep link such as `/menu/info`. Every screen must open.
-The Info screen must say that the notes could not be loaded: that is the one request that needs
-the network. Delete `dist/client/_headers` afterwards, or build again.
+On the Info screen, tap the Version row: it must say "Couldn't load the notes." Tap "Check for
+updates": it must say "Couldn't check." Those are the only requests that need the network. Delete
+`dist/client/_headers` afterward, or build again.
 
 A phone cannot do this against your machine: a service worker needs HTTPS, and `http://localhost`
 is the only exception. A phone on your network gets the app with no worker. Install, offline and
@@ -365,7 +372,7 @@ updates on a phone need the deployed site.
 | No service worker in the build after the move to TanStack Start | `vite-plugin-pwa` writes no `sw.js` there, and the shell is written after the client build | Rule 1: `workbox-build` in a script after `vite build` |
 | A file over 2 MiB was silently left out of the precache (lembrar) | Workbox's size limit only warns | Rule 3: any warning fails the build |
 | One language's chunks were matched by another language's glob | `pt` is a prefix of `pt-BR` | The dot after the code in the chunk name, and a test |
-| The update sheet would show old notes for ever | `releases.json` in the precache is the old version's file | Rule 5, and the build's check of the written worker |
+| The update sheet would show old notes forever | `releases.json` in the precache is the old version's file | Rule 5, and the build's check of the written worker |
 | A blank page where the first-visit page should be, offline or right after a deploy | The lazy chunk could not be loaded | The `catch` on the import: the app starts in its place |
 | An iPhone user installed the app and found it empty | Safari and the installed app have separate storage | Rule 13: the first-visit page says "install first" |
 | Browser checks failed when the first-visit page arrived | The page stood in front of the app | Scripts set `STARTED_KEY` before load |

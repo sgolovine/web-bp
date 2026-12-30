@@ -21,11 +21,14 @@ weeks, each after the owner reported that updates did not arrive or said too lit
 below is the fix for one of those reports. Do not simplify one away because it looks like too much
 for a small app.
 
-**What is proven and what is not.** `pnpm check:updates` runs every path of this guide in Chromium
-against the production build, and passes. Nobody has updated an installed copy of the reference
-app on a phone. No round of the work in xcats was tested on an iPhone or in Safari either: the
-design rests on reasoning about iOS and on Chromium runs. After the last round the owner reported
-no more missed updates, and did not confirm that it works. "What to watch on the first real
+**What is proven and what is not.** `pnpm check:updates` runs 13 scenarios in Chromium against the
+production build, and passes. They cover finding, offering, putting off and applying an update, the
+"was updated" sheet, the first-visit page and offline use. Only unit tests against fakes cover the
+five-minute timer, the check on coming online, the retry of a failed check, the two fallbacks of
+"Update now" (rule 6), rule 7, and notes that fail to load. Nobody has updated an installed copy of
+the reference app on a phone. No round of the work in xcats was tested on an iPhone or in Safari
+either: the design rests on reasoning about iOS and on Chromium runs. After the last round the owner
+reported no more missed updates, and did not confirm that it works. "What to watch on the first real
 update" says what to look for.
 
 Paths in this guide are under `reference/`, the model app. Read the file a section points to, then
@@ -78,15 +81,17 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 13. **Nothing here saves or opens under the first-visit page.** Both sheets mount inside the
     first-visit gate. A saved key would make the browser count as one that has used the app (see
     `pwa.md`).
-14. **Deploy only when there is a release.** Every build differs from the last, so every deploy
-    offers every user an update. A docs-only deploy once prompted everyone with nothing new (see
-    `ci-and-deploy.md`).
+14. **A merge is deployed only when it makes a release.** Every build differs from the last, so
+    every deploy offers every user an update. A docs-only deploy once prompted everyone with
+    nothing new. A run by hand and a rerun still deploy without a release, and every user then
+    gets the sheet with no notes (see `ci-and-deploy.md`).
 15. **Prove it in a real browser against the production build.** Run `pnpm check:updates` after
     any change to these files or to the service worker. Twelve unit tests against a fake passed
     the whole time that updates were broken.
-16. **One sheet for every way a user meets a version, and no toast for an update.** The owner
+16. **One sheet for every way a user meets a version, and no toast to offer an update.** The owner
     asked for the sheet to replace the toast, with the new version, their version and notes written
-    for users. One component draws all three uses so they cannot drift apart.
+    for users. One component draws all three uses so they cannot drift apart. One toast is left: it
+    names a version that went in by itself and has no notes to show.
 
 ## How it works
 
@@ -122,8 +127,9 @@ throws: a failed registration is logged with `console.warn`.
 Load-bearing:
 
 - **It runs only in the production build** (`import.meta.env.PROD`) and where
-  `navigator.serviceWorker` exists. The dev server has no service worker. Nothing about updates
-  can be seen in `pnpm dev`.
+  `navigator.serviceWorker` exists. The dev server has no service worker, so finding and applying
+  a version cannot be seen in `pnpm dev`. The sheet and the Info rows can: see the dev tools
+  previews and the stand-in under "The root route owns the state".
 - **It registers after the window's `load` event,** so the first download of every file does not
   compete with the page.
 - **The `updatefound` listener stays for the life of the page.** Each later deploy fires it again,
@@ -156,9 +162,9 @@ deploy takes about a minute, so an app opened right after a push found nothing a
 again for half an hour. The worker file is a few kilobytes, so a check every five minutes costs
 little.
 
-The function takes `nav`, `doc`, `win`, `loaded` and `reload` as options with real defaults, so
-that `src/__tests__/pwa.test.ts` can drive it without a browser. That is the accepted form for a
-browser object a test must replace, and for nothing else; see "Tests" in `code-style.md`.
+The function takes `isProd`, `nav`, `doc`, `win`, `loaded` and `reload` as options with real
+defaults, so that `src/__tests__/pwa.test.ts` can drive it without a browser. That is the accepted
+form for a browser object a test must replace, and for nothing else; see "Tests" in `code-style.md`.
 
 ### What the service worker does
 
@@ -358,7 +364,7 @@ The 13 scenarios, by what they prove:
 | Scenario | Rule |
 | --- | --- |
 | Offers a deploy on resume, installs it, and does not tell it twice | 2, 6, 11 |
-| Offers a deploy at a cold launch | 2 |
+| Offers a deploy at a cold launch | 4, and the look at `installing` and `waiting` on registering |
 | Offers every later deploy, also after "Later" | 3, 4, 10 |
 | "Later" keeps the same version away | 10 |
 | Offers a deploy at once when asked, also after "Later" | 12 |
@@ -407,7 +413,9 @@ Walk the chain in order. Set `site` to the deployed URL.
    ```
 
    If they match, look at the last run of the Deploy workflow. A run that made no release says
-   "No release, so no deploy." That is correct for a merge that changed no app path.
+   "No release, so no deploy." That is correct for a merge that changed no app path. A run by hand
+   or a rerun is the one case where the versions match and a new worker is still deployed: the
+   sheet then opens with "A new version of Starter is ready." and no notes.
 2. **Is the worker file new, and served fresh?**
 
    ```sh
@@ -432,7 +440,8 @@ Walk the chain in order. Set `site` to the deployed URL.
    - the route has `staticData.fullScreen`;
    - the user keeps touching the screen;
    - "Later" was pressed for this version today. The key is `UPDATE_SNOOZE_KEY`
-     (`src/store/const/storage-keys.ts`); delete it to test;
+     (`src/store/const/storage-keys.ts`). The prompt reads it once, when it mounts, so delete it
+     and reload to test;
    - the "was updated" sheet has not been closed yet.
 
    "Check for updates" skips the quiet moment and "Later". If the sheet opens from there and not
@@ -454,8 +463,9 @@ Two things that are not bugs in the chain:
   device is the old code, and the old code is what runs when the fix arrives. Expect one more
   release, or one reinstall, before you judge a fix. The pull requests of the first three rounds
   each said so.
-- **`pnpm dev` shows none of this.** Build, then run `pnpm check:updates`, or serve `dist/client`
-  as a static site.
+- **`pnpm dev` has no service worker.** It shows the sheet and the Info rows, and nothing of
+  finding or applying a version. Build, then run `pnpm check:updates`, or serve `dist/client` as a
+  static site.
 
 ### What to watch on the first real update
 
@@ -573,8 +583,8 @@ Last verified here: `workbox-build` 7.4.1, Playwright 1.66.1, Chromium only, Dec
   ```
 
   The first is the message "Update now" sends. The second is the text `asVersion` in
-  `scripts/check-updates/util.ts` rewrites to make a new version. If either prints nothing, fix
-  the code that depends on it before you trust a red or green `check:updates`.
+  `scripts/check-updates/util.ts` rewrites to make a new version. If either prints `0`, fix the
+  code that depends on it before you trust a red or green `check:updates`.
 - **Whether `workbox-window` still stops listening.** Only if you think of using it again. Read
   how it decides that an update is "external":
 
@@ -586,8 +596,11 @@ Last verified here: `workbox-build` 7.4.1, Playwright 1.66.1, Chromium only, Dec
 - **The browser APIs in this path, against the oldest Safari you support.** `AbortSignal.any`
   (`src/update/quiet-moment.ts`) needs Safari 17.4, and `AbortSignal.timeout`
   (`src/update/news.ts`) needs Safari 16. The reference has no fallback for either. Where
-  `AbortSignal.any` is missing, the wait throws, and the sheet never opens by itself; "Check for
-  updates" still works. Decide your floor and write the wait to match it.
+  `AbortSignal.any` is missing, the wait throws and the sheet never opens by itself. "Check for
+  updates" opens it only until the first version goes in while the app is closed. From then on
+  `WhatsNew` never finishes at any launch, so the prompt never mounts, and the row says "An update
+  is ready" while nothing opens. New versions still go in when the app is fully closed. Decide your
+  floor and write the wait to match it.
 - **How an installed app on iOS behaves on resume.** Everything here about iOS is reasoning. Run
   "What to watch on the first real update" on a phone after each major iOS version, and after any
   change to `src/pwa.ts`.
