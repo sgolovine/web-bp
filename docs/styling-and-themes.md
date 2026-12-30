@@ -234,7 +234,7 @@ If you change the default theme, also set `theme_color` and `background_color` i
 4. If text sits on it, or it is a fill, add the pair to `TEXT_PAIRS` or the token to `FILLS` in
    `src/themes/__tests__/themes.test.ts`.
 
-## The reference files
+## Reference files
 
 | File | What it holds |
 | --- | --- |

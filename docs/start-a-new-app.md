@@ -39,8 +39,15 @@ Where the line is:
   into `package.json` as its guide gives it.
 - **What the reference is for:** once you have read a pattern's guide, take that pattern's files
   as your model, one pattern at a time, and make them yours: your names, your key prefix, your
-  texts, today's APIs. A small rules file that a guide tells you to take as it is (`biome.json`,
-  the three `.grit` plugins) may be taken as it is, then checked against the tool you installed.
+  texts, today's APIs.
+- **A file with nothing of the app in it is taken as it is.** Some files of a pattern hold no
+  name, no key and no text: `biome.json` and the three `.grit` plugins, the storage gate
+  (`src/store/util/ensure-storage.ts`), `src/ui/use-media-query.ts`, the drawer wrapper
+  (`src/components/ui/drawer.tsx`), the theme helpers. Retyping one in other words adds nothing
+  and can drop a line that is load-bearing. Read its guide, take the file, and check it against
+  the versions you installed. This is still one pattern at a time, for a pattern you are
+  building, and it is not the copy the rule forbids. It is how the rule's two reasons were read
+  for this guide; the owner did not say it in these words.
 
 ## Before you start
 
@@ -49,7 +56,8 @@ Where the line is:
 A new app is structural work, and the owner's rule is a plan before code
 ([working-with-the-owner.md](working-with-the-owner.md)). Reply with a short plan, then stop: no
 command and no code until the owner says go. Silence is not a go-ahead. If they already told you
-to go ahead without a plan, the defaults below stand at once.
+to go ahead without a plan, or the request says that nobody will answer, the defaults below stand
+at once: put the plan at the top of your report.
 
 **If the request does not say what the app is for, ask that first.** It is the one question with
 no default, and the sections and the first screens follow from it.
@@ -60,7 +68,7 @@ The plan holds:
 - the sections and screens of the first version, kept small;
 - how the work lands. A default to propose: steps 1 and 2 are the base on `main`, because there
   is nothing to open a pull request against yet. Every later step is a branch in a worktree and a
-  pull request, each based on the one before while that is unmerged. Sixteen pull requests are
+  pull request, each based on the one before while that is unmerged. Fourteen pull requests are
   many to review, so say which steps you would group. You open them; the owner merges;
 - what you will need from the owner outside the repository, and at which step.
 
@@ -175,6 +183,7 @@ pnpm remove eslint @tanstack/eslint-config prettier prettier-plugin-tailwindcss 
   @tanstack/router-cli
 rm .npmrc eslint.config.js .prettierrc .prettierignore tsr.config.json .cta.json
 rm public/manifest.json public/robots.txt public/favicon.ico src/logo.svg src/lib/utils.ts
+rmdir src/lib
 npm pkg delete scripts.generate-routes scripts.lint scripts.format scripts.check
 
 # real version ranges, and today's compiler
@@ -197,7 +206,7 @@ What each part is for:
 | Remove ESLint and Prettier | Biome does both (step 2). Two formatters fight |
 | Remove the devtools and `@tanstack/router-cli` | The dev tools are the app's own page (step 9). The Start plugin writes the route tree; the CLI and `tsr.config.json` are not needed |
 | Delete `.npmrc` | It sets `legacy-peer-deps=true`. pnpm's settings live in `pnpm-workspace.yaml` |
-| Delete the sample files | The manifest and icons are written in step 10. `src/lib/utils.ts` only re-exports `cn`; nothing imports it |
+| Delete the sample files | The manifest and icons are written in step 10. `src/lib/utils.ts` only re-exports `cn`; nothing imports it, and `src/lib/` is empty without it |
 | `pnpm add …@latest` for the two TanStack packages | The scaffold writes the range `"latest"`, which pins nothing. This writes a caret range |
 | `typescript@latest` | The scaffold installs TypeScript 6. The apps use 7 |
 | `@types/node` at Node's major | Types must not describe an API the runtime lacks |
@@ -208,25 +217,35 @@ What each part is for:
 
 Nothing in the scaffold's code refers to the deleted sample files.
 
-Then seven edits by hand:
+Then eight edits by hand:
 
 1. **`vite.config.ts`**: remove the `devtools` import and its call from `plugins`. Turn on SPA
    mode: `tanstackStart({ spa: { enabled: true, prerender: { outputPath: '/index.html' } } })`.
    The output path is load-bearing: the default name is `_shell.html`, which the host does not
    serve at `/` ([app-shell.md](app-shell.md)).
 2. **`src/routes/__root.tsx`**: remove the two devtools imports and the `<TanStackDevtools />`
-   element, and put the app's name in place of the title "TanStack Start Starter".
+   element, and put the app's name in place of the title "TanStack Start Starter". Type the name
+   for now; step 3 puts `APP_NAME` there.
 3. **`components.json`**: set `"utils": "cn"`, so that components shadcn adds later import `cn`
    from the package.
 4. **`pnpm-workspace.yaml`**: remove the `unrs-resolver` and `msw` lines under `allowBuilds`.
    Nothing asks for them now.
-5. **`tsconfig.json`**: remove `eslint.config.js` and `prettier.config.js` from `include`.
-6. **`package.json`**: give the `dev` script a port of its own in place of 3000, so that two apps
+5. **`tsconfig.json`**: remove `eslint.config.js` and `prettier.config.js` from `include`. Set
+   `target` and `lib` to ES2023 in place of ES2022: the code style uses `toSorted` and `with`,
+   which do not type-check below it ([code-style.md](code-style.md)). Add `"node"` to `types`,
+   beside `"vite/client"`: TypeScript 7 loads no `@types` package by itself, and the scripts and
+   config files of later steps use Node's APIs.
+6. **`src/router.tsx`**: remove `defaultPreload: "intent"` and `defaultPreloadStaleTime: 0`. The
+   reference has neither, and every check of it ran that way. The routes have no loaders to
+   preload.
+7. **`package.json`**: give the `dev` script a port of its own in place of 3000, so that two apps
    can run at once on the owner's machine. Choose one that no tool takes by default (not 3000,
    5173 or 4173; the reference app has 5273), and write it into the app's `AGENTS.md` in step 2.
-7. **`README.md`**: replace the template with a few lines about this app.
+   The `preview` script gets a second port in step 2.
+8. **`README.md`**: replace the template with a few lines about this app.
 
-Now the checks. The scaffold already has a `typecheck` script (`tsc --noEmit`):
+Now the checks. The scaffold already has a `typecheck` script (`tsc --noEmit`), and it stays as
+it is:
 
 ```sh
 pnpm install --frozen-lockfile     # exit 0: this is what CI runs
@@ -238,7 +257,8 @@ ls dist/client/404.html            # must NOT exist: it would turn off the host'
 
 The build log says `Prerendered 1 pages: - /`. Commit, with a Conventional Commit message such as
 `chore: tidy the scaffold`. The scaffold's own commit and this one are the base of the
-repository.
+repository. The scaffold made its commit with the machine's git identity, before you could set
+one: where that is the wrong author, amend it now, before the second commit.
 
 **If an install stops with `ERR_PNPM_IGNORED_BUILDS`, or installs an older version than you
 expected,** that is pnpm working as intended. Read "pnpm 12: three rules that stop a scaffold" in
@@ -274,13 +294,16 @@ pnpm exec biome check --write .   # formats, and sorts imports
 pnpm lint
 ```
 
-On 30 December 2026 the reference rules found two things in a fresh scaffold, and you fix both by
-hand:
+On 30 December 2026 the reference rules found two things in a fresh scaffold. The first command
+fixes one by itself: `src/components/ui/button.tsx` imports React only for its types, and it
+writes `import type`. The other is left for `pnpm lint` to report, and you fix it by hand:
 
 - The stylesheet is `src/styles.css`, and the rule keeps stylesheets in `src/css/`. Move it to
   `src/css/index.css`, and change the import in `src/routes/__root.tsx` and the `"css"` path in
   `components.json`.
-- `src/components/ui/button.tsx` imports React only for its types: write `import type`.
+
+Biome also formats `pnpm-workspace.yaml`, so the quotes pnpm wrote there change. That is only
+noise in the diff.
 
 Add Wrangler now, not on the day of the first deploy. You need it to look at the built site, and
 the decision about its install script is then made on day one:
@@ -304,14 +327,21 @@ pnpm exec wrangler pages dev dist/client --port <a free port>
 
 The command keeps running until you stop it. `/` and any unknown path both answer with the app's
 page. From here on this is how you look at a build. The scaffold's `preview` script runs
-`vite preview`, which is not the host: change the script to this command now, so that nobody
-judges a build with the wrong server. The reference's `preview` script is the model, and
-[ci-and-deploy.md](ci-and-deploy.md), "See it locally the way Pages serves it", says what each
-part of it is for. Its copy of `_headers` comes with step 15, when that file exists.
+`vite preview`, which is not the host: change the script to this command now, with a port of the
+app's own, so that nobody judges a build with the wrong server:
 
-Start the app's `AGENTS.md` now, with the sections that are already true (dependencies, code
-style, checks), and a `CLAUDE.md` that holds the one line `@AGENTS.md`. See
-[The app's own AGENTS.md](#the-apps-own-agentsmd).
+```json
+"preview": "WRANGLER_HIDE_BANNER=true wrangler pages dev dist/client --port <port> --compatibility-date=<today>"
+```
+
+[ci-and-deploy.md](ci-and-deploy.md), "See it locally the way Pages serves it", says what each
+part is for. The reference's script also copies `infra/pages/_headers` into `dist/client` first.
+That file is written in step 10, and the copy joins the script then.
+
+Start the app's `AGENTS.md` now, with the sections that are already true (imports, code style,
+dependencies, checks), and a `CLAUDE.md` that holds the one line `@AGENTS.md`. Leave out every
+pointer to a file the app does not have yet: the reference's Code style section names many, and
+each later step puts its own back. See [The app's own AGENTS.md](#the-apps-own-agentsmd).
 
 Commit (`chore: add Biome and Wrangler`, or one commit for each).
 
@@ -325,50 +355,116 @@ open the pull requests when it does; do not stop to wait.
 Read the guide for the step, then the reference files it names, then write the pattern in your
 project. Port only what the first version needs.
 
+**The reference shows each file finished. A step writes only its own part of it.** Three files
+are touched by many steps: the root route, `src/ui/app.tsx` and `src/css/index.css`. The table
+under [What each step adds](#what-each-step-adds) says which step brings what. At the end of a
+step these files hold that step's part and nothing of a later one. A link to an icon that is not
+there yet, for one, is answered by the host with the app's page.
+
 - **Step 3, the app shell.** The head tags in the root route, routes inside `ClientOnly`, the
-  storage gate, the pathless `_app` layout with the shell around the routes, and unknown paths
-  going home. The language gate arrives in step 6 and the first-visit gate in step 10; leave their
-  places marked. The head tags for iPhone are in [mobile-and-ios.md](mobile-and-ios.md): read its
-  status bar section before you write them, because iOS reads some of them only at install.
+  storage gate (`src/store/util/ensure-storage.ts`), the pathless `_app` layout with the shell
+  around the routes, unknown paths going home, and the error screen set on the router. The
+  language gate arrives in step 6 and the first-visit gate in step 10; leave their places marked.
+  The error screen is written three times: now with a plain `Button` and its three texts typed in
+  English, in step 6 with `errorText`, in step 8 with `BigButton`. The head tags for iPhone are
+  in [mobile-and-ios.md](mobile-and-ios.md): read its status bar section before you write them,
+  because iOS reads some of them only at install.
 - **Step 4, styling and themes.** `src/css/index.css` with the layer order, the token names, one
   theme file, the three modes, the script that sets the mode before the first paint, and
   `theme-color`. One theme is enough for a first version; the system that holds it is not
-  optional.
-- **Step 5, state and storage.** `src/store/` with the key table (your prefix, written once), the
-  guarded read and write, and the settings save. Add Vitest here, with the first tests:
-  `pnpm add -D vitest`, a `vitest.config.ts` after `reference/vitest.config.ts`, and the `test`
-  script. Not earlier: `vitest run` exits 1 when there is no test file.
+  optional. The two appearance keys start the key table, `src/store/const/storage-keys.ts`, one
+  step before the store. The theme tests are written in step 5, when there is a test runner.
+- **Step 5, state and storage.** `src/store/` with the rest of the key table (your prefix, in
+  one file), the guarded read and write, and the settings save with the fields the first version
+  has. Add Vitest here, with the first tests: `pnpm add -D vitest`, the `test` script, and a
+  `vitest.config.ts` after `reference/vitest.config.ts` without its `setupFiles` line, which
+  names a file of step 6. Not earlier: `vitest run` exits 1 when there is no test file. The
+  first tests are the stores', the storage gate's of step 3 and the themes' of step 4
+  (`src/themes/__tests__/`). The toast that tells the user about a failed save needs step 8:
+  write `onSaveFailed` now and `useSaveFailed` then.
 - **Step 6, the i18n foundation.** The language gate, the English texts as the source, the lint
-  that finds a text written straight into a component, and `pnpm i18n:check`. From this step on,
-  no text is typed into a component.
+  that finds a text written straight into a component, and `pnpm i18n:check`.
+  [i18n.md](i18n.md), "The foundation with one language", lists what an English-only app takes
+  and what waits for the second language. `pnpm add -D i18next-cli` stops for the install script
+  of `@swc/core`: answer no, `pnpm approve-builds '!@swc/core'` ([stack.md](stack.md), rule 2).
+  Add the `setupFiles` line to `vitest.config.ts`. From this step on, no text is typed into a
+  component.
 - **Step 7, navigation.** The sections table, the bottom bar, the header, and the drawer from
-  `md`. The drawer needs the vaul wrapper from [sheets-and-dialogs.md](sheets-and-dialogs.md).
-  Add components with `pnpm exec shadcn add <name>`. Look at this step in a browser at 375px,
+  `md`. The drawer is not a shadcn component here: `pnpm add vaul`, take
+  `src/components/ui/drawer.tsx` as it is, and with it the last block of `src/css/index.css`,
+  which is the drawers' answer to Reduce Motion
+  ([sheets-and-dialogs.md](sheets-and-dialogs.md)). Do not run `pnpm exec shadcn add drawer`: it
+  installs the UI SDK's drawer over the wrapper. Every other component comes with
+  `pnpm exec shadcn add <name>`. Each section needs its route file now, since the bar's links
+  are typed against the routes: an empty hub is enough. Look at this step in a browser at 375px,
   320px and 1280px before you go on: the bar is where most iOS layout bugs started.
 - **Step 8, the first screens.** A hub for each section, then the screens below it, each as its
   own route. The responsive sheet and the confirmation come in with the first screen that needs
-  them.
+  them. The `Toaster` goes into the root route with the first toast, and `useSaveFailed` into
+  `App` with it.
 - **Step 9, Menu, settings, Info, dev tools.** The Menu's rows, Appearance, the confirmation
-  switches if the app has confirmations, Info, and the dev tools page behind its switch.
+  switches if the app has confirmations, Info, and the dev tools page behind its switch. Info's
+  Version row and "Check for updates" arrive in step 12, and the dev tools' update sheet bench
+  with them.
 
 After each step: every check so far, and a look at the screen
-([What done means](#what-done-means-for-a-first-version) has the widths).
+([What done means](#what-done-means-for-a-first-version) has the widths). The project has no
+browser of its own until step 12. Before that, look with the browser tool you have, or add
+Playwright early (`pnpm add -D -E playwright`, then `pnpm exec playwright install chromium`):
+step 12 needs it anyway.
 
 ### Steps 10 to 12: installable, versioned, updatable
 
-- **Step 10, installable and offline.** The manifest and icons in `public/`, the service worker
-  build as a script after `vite build`, and the first-visit page with its install steps. Icons
-  are made once and committed. Check offline use on the build, never on the dev server.
+- **Step 10, installable and offline.** The manifest and icons in `public/`, with their links in
+  the root route, the service worker build as a script after `vite build`, the first-visit page
+  with its install steps, and `infra/pages/_headers`, which keeps the host from caching `/sw.js`
+  ([ci-and-deploy.md](ci-and-deploy.md), "The headers"). The `preview` script copies that file
+  into `dist/client` from now on. Icons are made once and committed. Check offline use on the
+  build, never on the dev server.
 - **Step 11, versions and user notes.** `changelog/pending/`, the release script and its tests,
   `public/releases.json` and `CHANGELOG.md` with version 0.1.0 in them, `VITE_APP_VERSION`, and
   `pnpm release:check`. The script's tests run in scratch repositories and need nothing outside.
-  When this step is on `main`, the first release tag goes on that commit ("The first release of a
-  new app" in [releases-and-changelogs.md](releases-and-changelogs.md)): `git tag v0.1.0`, then
+  One of them, `workflow.test.ts`, reads the two workflow files: it waits for steps 13 and 14.
+  `pnpm release:check` compares with `origin/main`; without a remote yet, pass `--base main`.
+  When this step is on `main`, the first release tag goes on its merge commit there, before the
+  next pull request merges ("The first release of a new app" in
+  [releases-and-changelogs.md](releases-and-changelogs.md)): `git tag v0.1.0`, then
   `git push origin v0.1.0`. That is a push: ask the owner first. Releases count from this tag,
   and without it the release script stops.
 - **Step 12, updates.** [updates.md](updates.md) has its own order under "Add it to a new app";
   follow it. `pnpm check:updates` drives Chromium: run `pnpm exec playwright install chromium`
   once first. This is the part that took four rounds to get right in xcats. Do not simplify it.
+
+### What each step adds
+
+No guide prints a whole `package.json`: add each package with `pnpm add` on the day, and type
+each script as this table gives it. The scripts are the reference's, read from its
+`package.json` on 30 December 2026. A script that names a file under `scripts/` comes with that
+file.
+
+| Step | Packages | Scripts in `package.json` |
+| --- | --- | --- |
+| 2 | `-D -E @biomejs/biome`, `-D wrangler` | `lint`, `format`, `format:check`, `check`, `preview` (above) |
+| 5 | `-D vitest` | `"test": "vitest run"` |
+| 6 | `i18next react-i18next`, `-D i18next-cli`; with a second language also `i18next-browser-languagedetector i18next-resources-to-backend` and `-D tsx` | `"i18n:check": "vitest run scripts/i18n && i18next-cli extract --ci --dry-run && i18next-cli lint"`; with a second language `"i18n:sync": "tsx scripts/i18n/sync.ts"` |
+| 7 | `vaul` | |
+| 10 | `-D workbox-build tsx` | `"build": "tsc --noEmit && vite build && tsx scripts/build-sw/build-sw.ts"`; `preview` gains `cp infra/pages/_headers dist/client/_headers && ` at its start |
+| 11 | | `"release": "tsx scripts/release/release.ts"`, `"release:check": "tsx scripts/release/check.ts"` |
+| 12 | `-D -E playwright` | `"check:updates": "tsx scripts/check-updates/check-updates.ts"` |
+| 15 | | `"perf": "tsx scripts/perf/perf.ts"`, `"perf:full": "tsx scripts/perf/perf.ts --full"`, `"perf:verify": "tsx scripts/perf/verify.ts"` |
+
+What each step adds to the three shared files:
+
+| Step | The root route (`src/routes/__root.tsx`) | The shell (`src/ui/app.tsx`) | `src/css/index.css` |
+| --- | --- | --- | --- |
+| 3 | The head tags, the stylesheet link, `ClientOnly` around the routes, the storage gate, unknown paths going home | A header with the app's name, and `<main>` around the routes | |
+| 4 | `Preferences` around the body's content, `suppressHydrationWarning` on `<html>`, the themes' CSS in the head, the two `theme-color` tags, `ThemeColorMeta` | | All of it but the two parts below |
+| 5 | | The saves, their actions and the context that shares them | |
+| 6 | The `Translated` gate | With a second language: the language switch | |
+| 7 | | The bottom bar, the menu button and the section's title in the header, the padding of `<main>` by `--bottom-nav-space` | `--bottom-nav-height` and `--bottom-nav-space`; the drawers' Reduce Motion block |
+| 8 | The `Toaster` | `useFullScreenTask` and the class for a full-height page, when a screen needs them; `useSaveFailed` | |
+| 10 | The icon and manifest links, the `FirstVisit` gate, the service worker's registration | | |
+| 12 | The update state, `WhatsNew` and `UpdatePrompt` | | |
 
 ### Steps 13 and 14: CI, then the owner, then the deploy
 
@@ -494,15 +590,19 @@ It will. This guide records 30 December 2026.
 ## What was run to write this guide
 
 On 29 and 30 December 2026, with Node 24.22.1 and pnpm 12.15.0, in an empty folder under `/tmp`:
-the scaffold command; every command of the tidy-up, in the order given; edits 1 to 5; a clean `pnpm
-install --frozen-lockfile`; `pnpm exec tsc --noEmit` and `pnpm typecheck`; `pnpm build`, with
-`dist/client/index.html` present and no `404.html`; Biome with the reference's `biome.json` and
-plugins and the four scripts, `pnpm exec biome check --write .`, then `pnpm lint`, `pnpm
-format:check` and `pnpm check` green after the two fixes; `pnpm add -D wrangler` with its error,
-`pnpm approve-builds workerd` and a clean install after it; `wrangler pages dev` answering `/` and
-an unknown path with the shell; `pnpm add -D vitest` and `vitest run` exiting 1 with no test file;
-`gh secret list`, `gh variable list` and `git ls-remote --tags origin`.
+the scaffold command; every command of the tidy-up, in the order given; the eight edits; a clean
+`pnpm install --frozen-lockfile`; `pnpm typecheck`; `pnpm build`, with `dist/client/index.html`
+present and no `404.html`; Biome with the reference's `biome.json` and plugins and the four
+scripts, `pnpm exec biome check --write .`, then `pnpm lint`, `pnpm format:check` and
+`pnpm check` green after the stylesheet was moved; `pnpm add -D wrangler` with its error,
+`pnpm approve-builds workerd` and a clean install after it; the `preview` script as step 2 gives
+it, answering `/` and an unknown path with the shell; `pnpm add -D vitest` and `vitest run`
+exiting 1 with no test file; `gh secret list`, `gh variable list` and
+`git ls-remote --tags origin`.
 
-Steps 3 to 16 were not rehearsed as a port into a fresh project. What they describe is the
-reference app, which passes its checks ([stack.md](stack.md), "What was run"). The first agent to
-start a real app is the first to port them: expect to find things, and report them.
+Steps 3 to 16 were not run for this guide as a port into a fresh project. What they describe is
+the reference app, which passes its checks ([stack.md](stack.md), "What was run"). One trial port
+of steps 3 to 7 was made on 30 December 2026, by an agent that had only this repository, and what
+it stumbled on is in the steps above: what a step leaves for a later one, the tables under "What
+each step adds", the drawer wrapper, and the foundation with one language. Steps 8 to 16 are
+still unported: expect to find things, and report them.

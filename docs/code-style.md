@@ -309,9 +309,12 @@ file, where there are no imports to sort.
 1. `pnpm add -D -E @biomejs/biome`. The `-E` pins the exact version: a patch release can add a rule
    to the recommended preset and fail CI on code nobody changed. The same version is in the
    `$schema` line of `biome.json`.
-2. Write `biome.json` after the reference's, and copy the three `.grit` files. Check each option
-   name against `node_modules/@biomejs/biome/configuration_schema.json` for the version you
-   installed.
+2. Take `biome.json` from `reference/biome.json` and the three `.grit` files from
+   `reference/biome-plugins/`, as they are, and set `$schema` to the Biome version you installed.
+   These four are rules files with nothing of the app in them, and
+   [start-a-new-app.md](start-a-new-app.md) names them, under "The one rule", as files to take as
+   they are. Then check each option name against
+   `node_modules/@biomejs/biome/configuration_schema.json` for the version you installed.
 3. Add the four scripts from the table in "The checks" above. Copy the commands exactly:
    `format:check` as plain `biome format .` does not check import order.
 4. Do this **in the first commit, before any feature code.** Then prove each rule fires: write one
@@ -337,7 +340,7 @@ file, where there are no imports to sort.
 Free to change: line width, quote style and indent, if the owner asks; which recommended rules are
 off; how areas under `src/` are named.
 
-## The reference files
+## Reference files
 
 | File | What it holds |
 | --- | --- |

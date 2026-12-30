@@ -288,6 +288,13 @@ The workflow's part is in `ci-and-deploy.md`. What the script guarantees:
    git push origin v0.1.0
    ```
 
+**Which commit, when the work goes through a pull request:** the merge commit on `main`, not the
+commit on the branch. Merge the pull request that brings these files, then `git switch main`,
+`git pull`, and tag there, before the next pull request merges. If another one merged first, name
+the commit: `git tag v0.1.0 <the merge commit of this pull request>`. The script counts every
+change after the tag toward the next release, so a tag placed later would leave those changes out
+of it. Pushing a tag is a push: ask the owner first.
+
 The first automatic release is then 0.1.1 or 0.2.0. Without the tag the script stops with "no
 release tag found". Do not backfill older versions.
 

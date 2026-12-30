@@ -267,7 +267,7 @@ Know these before you rely on it:
 - **`localStorage` is for small data.** Images, audio or thousands of records belong in IndexedDB or
   the Cache API. xcats kept image thumbnails in IndexedDB for this reason.
 
-## The reference files
+## Reference files
 
 | File | What it holds |
 | --- | --- |
