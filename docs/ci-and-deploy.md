@@ -126,7 +126,7 @@ makes a deploy with `--branch=main` the production one. Any other branch name gi
 | `actions/setup-node@v7` with `node-version-file: .node-version` | Installs the Node the repository names | Rule 13 |
 | `pnpm install --frozen-lockfile` | Installs exactly the lockfile | Fails when the lockfile is behind `package.json`, or an install script has no decision in `pnpm-workspace.yaml` |
 | "User notes": `if: github.event_name == 'pull_request'`, `env: BASE: origin/${{ github.base_ref }}`, `pnpm release:check --base "$BASE"` | Fails a pull request that changes the app and adds no user notes | It is the first check. Only on pull requests: on `main` there is no base to compare with |
-| "Lint", "Format", "Typecheck", "Languages", "Test" | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm i18n:check`, `pnpm test` | One named step each, so the run shows which check failed |
+| "Lint", "Format", "Typecheck", "Languages", "Test" | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm i18n:check`, `pnpm test` | One named step each, so the run shows which check failed. "Format" fails on formatting, also of Markdown and JSON, and on imports that are out of order: `pnpm format` fixes both ([code-style.md](code-style.md)) |
 | "Build": `pnpm build` | The production build, with the service worker step | Rule 3. xcats' CI had no build |
 
 Not there on purpose: `check:updates`, `perf`, any deploy, any preview. The owner chose no
