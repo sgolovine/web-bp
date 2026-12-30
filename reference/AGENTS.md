@@ -135,7 +135,7 @@ The app works without a network after one visit. `pnpm build` ends with `scripts
 - **`skipWaiting` is off.** A new worker waits until the user presses "Update now", so the page never changes under them. `clientsClaim` is on, so the page of the very first visit comes under the worker too.
 - **The host must not cache `/sw.js` or `/releases.json`** (`infra/pages/_headers`). `/assets/*` is cached for a year, since those names hold a content hash. Keep the rules from overlapping: Cloudflare Pages joins the values of every rule that matches a path.
 
-After changing the build, the worker's options or `src/pwa.ts`, run `pnpm check:updates` (see Updates). It also opens every screen with the server stopped.
+After changing the build, the worker's options or `src/pwa.ts`, run `pnpm check:updates` (see Updates). It also opens every route with the server stopped, makes an item there and turns the dev tools on. A new route gets a line in that scenario (`scripts/check-updates/check-updates.ts`).
 
 ## Updates
 
@@ -169,7 +169,7 @@ Every merge to `main` that changes the app becomes a release, and only a release
 - **`APP_PATHS` in `scripts/release/const.ts` is what counts as the app.** Add a path there when the build starts to read a new one, or changes to it will never be released.
 - **Deploy only on a release.** Every build differs, so every deploy offers all users an update. A push that changes no app path deploys nothing; run the Deploy workflow by hand to deploy anyway.
 - **Use Conventional Commits and merge with a merge commit.** The technical changelog is made from the commit subjects, one line each.
-- **The scripts use git.** `scripts/release/__tests__/` runs them, and each shell step of the deploy workflow, in scratch repositories in the temp folder. When you change a step's script in the workflow, keep it free of `${{ }}` (it reads its values from `env`), and run `pnpm test`.
+- **The scripts use git.** `scripts/release/__tests__/` runs them in scratch repositories in the temp folder, and with them the four steps of the deploy workflow that have a script of several lines (Check the setup, Release, Decide whether to deploy, Prepare the site). What only GitHub does is not run anywhere: the triggers, the expressions and the actions. When you change a step's script in the workflow, keep it free of `${{ }}` (it reads its values from `env`), and run `pnpm test`.
 
 `.github/workflows/ci.yml` runs the checks below up to the build on every pull request and on `main`. The browser checks (`check:updates`, `perf`) are not in CI: run them yourself.
 
@@ -201,6 +201,7 @@ The base is built in a clone in the temp folder with its own dependencies, so ch
 ## Checks
 
 ```sh
+pnpm release:check
 pnpm lint
 pnpm format:check
 pnpm typecheck
@@ -211,7 +212,7 @@ pnpm check:updates
 pnpm perf
 ```
 
-Run every check before you call the work done. `pnpm format:check` fails on formatting, also of Markdown and JSON, and on imports that are out of order; `pnpm format` fixes both and changes nothing else. `pnpm lint` does not look at either. `pnpm dev` serves on port 5273.
+Run every check before you call the work done. `pnpm release:check` compares the branch with `origin/main`, so fetch first, and pass `--base <ref>` for a stacked branch: it fails when the branch changes the app and adds no notes file (see Releases and deploys). CI runs the list down to the build. `pnpm format:check` fails on formatting, also of Markdown and JSON, and on imports that are out of order; `pnpm format` fixes both and changes nothing else. `pnpm lint` does not look at either. `pnpm dev` serves on port 5273.
 
 The last two drive Chromium (`pnpm exec playwright install chromium`, once). `check:updates` needs the build before it. `perf` needs a git history with the base in it, and takes a few minutes; on a change that touches no app path it has nothing to find.
 

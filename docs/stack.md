@@ -68,7 +68,7 @@ A new app takes the versions current on the day it is scaffolded
 | `tsx` | Runs the TypeScript scripts in `scripts/` | 4.23.16 |
 | Wrangler | Serves the build locally the way Pages does; deploys | `wrangler` 4.177.0 (`workerd` 1.20261217.1). Run locally only: **no real deploy was made** |
 | Cloudflare Pages | The host: static files, and `index.html` for unknown paths | **Not verified**: no project was created |
-| GitHub Actions | CI on pull requests; release and deploy on `main` | `actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, `cloudflare/wrangler-action@v4`. **Never run on GitHub**; each step's script was run locally |
+| GitHub Actions | CI on pull requests; release and deploy on `main` | `actions/checkout@v7`, `actions/setup-node@v7`, `pnpm/action-setup@v6`, `cloudflare/wrangler-action@v4`. **Never run on GitHub**; the four multi-line step scripts were run locally |
 
 Small helpers that came with the scaffold and stayed: `class-variance-authority` 0.7.1 and `cn`
 0.5.2 (class names), `@types/node` 24.19.5, `@types/react` 19.3.4, `@types/react-dom` 19.3.0.
@@ -539,9 +539,10 @@ So that "verified" has a meaning:
   `pnpm i18n:check`, `pnpm test`, `pnpm build`, `pnpm check:updates` (13 of 13 scenarios, in
   Chromium) and `pnpm perf`. All passed. It was looked at in headless Chromium at 375px and 1280px,
   in light and in dark.
-- **The release and deploy steps.** Each shell step of `deploy.yml` and the release script ran in
-  scratch git repositories with a bare origin. The build was served with `wrangler pages dev` and
-  used offline.
+- **The release and deploy steps.** The release script and the four multi-line shell steps of
+  `deploy.yml` ran in scratch git repositories with a bare origin. The one-line steps (the install
+  and the build) and the actions did not run as workflow steps. The build was served with
+  `wrangler pages dev` and used offline.
 - **A fresh scaffold, 29 and 30 December 2026.** The command and the whole tidy-up in
   [start-a-new-app.md](start-a-new-app.md) ran in order in an empty folder: scaffold, removals,
   real version ranges, TypeScript 7, SPA mode, `tsc --noEmit`, `pnpm build`, Biome with the

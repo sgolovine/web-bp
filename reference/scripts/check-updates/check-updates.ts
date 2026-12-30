@@ -277,6 +277,7 @@ const SCENARIOS: readonly Scenario[] = [
         }
       });
       await page.reload();
+      const open = (path: string) => page.goto(new URL(path, site.url).href);
       // a text of each screen: every route is a chunk of its own, and all must be precached
       for (const [path, text] of [
         ['/items', 'No items yet. Add your first one.'],
@@ -285,12 +286,26 @@ const SCENARIOS: readonly Scenario[] = [
         ['/menu', 'Confirmations'],
         ['/menu/appearance', 'Theme'],
         ['/menu/confirmations', 'Ask before'],
+        // this build offers one language, so the Language screen sends the user back to the Menu
+        ['/menu/language', 'Confirmations'],
         ['/menu/info', 'Check for updates'],
       ]) {
-        await page.goto(new URL(path, site.url).href);
+        await open(path);
         await page.getByText(text).first().waitFor();
       }
       await page.getByRole('button', { name: `Version ${BUILT}` }).waitFor();
+      // The two screens that need a save to open. The dev tools first, from Info, which is open:
+      // their page is a chunk that loads only then.
+      await page.getByRole('switch', { name: 'Dev tools' }).click();
+      await page.getByRole('button', { name: 'Turn on' }).click();
+      await open('/menu/dev');
+      await page.getByRole('heading', { name: 'Layers' }).waitFor();
+      // then an item of its own, made without a network
+      await open('/items/new');
+      await page.getByLabel('Name').fill('Made offline');
+      await page.getByRole('button', { name: 'Save item' }).click();
+      await page.getByRole('link', { name: 'Made offline' }).click();
+      await page.getByRole('button', { name: 'Mark done' }).waitFor();
       assert.deepEqual(failed, [], 'not in the precache');
     },
   },

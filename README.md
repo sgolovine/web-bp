@@ -77,7 +77,8 @@ As of 30 December 2026.
 - The reference app, installed clean on Node 24 with pnpm 12: lint, format, type check, the
   language check, the unit tests, the build, a real update and offline use in Chromium, and the
   performance gate.
-- Every shell step of the release and deploy workflow, run locally in scratch git repositories.
+- The release scripts and the four multi-line shell steps of the deploy workflow, run locally in
+  scratch git repositories.
 - The scaffold command and the whole tidy-up in `docs/start-a-new-app.md`, run in an empty
   folder: it ends with a project that installs, type-checks, lints and builds.
 - The reference app was looked at in headless Chromium at 375px and 1280px, in light and in dark.

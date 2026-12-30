@@ -18,9 +18,11 @@ make the installed app look right on an iPhone are in `mobile-and-ios.md`. How t
 files is in `ci-and-deploy.md`.
 
 **What is proven and what is not.** The build, the precache and offline use were checked in
-Chromium: `pnpm check:updates` opens seven screens with the server stopped (not an item's detail,
-Language or the dev tools page), and the same was done by hand against a local Cloudflare Pages
-emulator with the real headers. Nobody has installed the
+Chromium: `pnpm check:updates` opens every route with the server stopped, makes an item there and
+opens it, and turns the dev tools on and opens their page. The Language screen is only passed
+through: the production build offers one language, so that route goes back to the Menu. The same
+was done by hand against a local Cloudflare Pages emulator with the real headers. Nobody has
+installed the
 reference app on an iPhone or an Android phone. Install, the icons on a Home Screen and the
 install steps on screen are checked by tests of the files and by reading, not on a device.
 
@@ -320,10 +322,19 @@ The automatic check:
 pnpm build && pnpm check:updates
 ```
 
-Its last scenario stops the server, reloads the app, and then opens each screen in its list by a
-deep link. It fails if any request failed other than the two for `/sw.js` and `/releases.json`.
-The list is written by hand: when you add a route, add its path there, or its chunk is not
-checked.
+Its last scenario stops the server, reloads the app, and then opens each route in its list by a
+deep link. Two screens need a save to open, so it makes one as a user would: it turns the dev
+tools on at the Info screen and opens their page, then adds an item and opens it. It fails if any
+request failed other than the two for `/sw.js` and `/releases.json`.
+
+Two things to know about it:
+
+- **The list is written by hand.** When you add a route, add its path there, or its chunk is not
+  checked. Removing the dev tools chunk from the precache made the scenario fail; a route that is
+  not in the list would not.
+- **It finds each screen by an English text of that screen,** and the controls by their English
+  names. A changed text breaks the scenario, and nothing is wrong with the precache then: correct
+  the text in the script.
 
 By hand, the way the host serves it:
 

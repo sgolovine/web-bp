@@ -73,8 +73,8 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
     same versions.
 14. **The checks list in `AGENTS.md` names every check that CI runs,** and the two browser checks
     after them. The owner's merge tooling reads the list to decide whether a pull request may
-    land. (The reference's list leaves out `pnpm release:check`, which its CI runs on pull
-    requests. Put it in yours.)
+    land. `pnpm release:check` is on it: CI runs it on pull requests only, and it is the check an
+    agent forgets.
 
 ## How it works
 

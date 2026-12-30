@@ -299,8 +299,8 @@ release tag found". Do not backfill older versions.
   outside the app, a new dependency, several branches in one release, a second run, a release
   written and not committed, `--major`, `--dry-run`, a broken notes file, no tag, and the check's
   own cases.
-- `scripts/release/__tests__/workflow.test.ts`: the shell steps of the deploy workflow, read from
-  the YAML and run with bash against a bare remote (see `ci-and-deploy.md`).
+- `scripts/release/__tests__/workflow.test.ts`: the four multi-line shell steps of the deploy
+  workflow, read from the YAML and run with bash against a bare remote (see `ci-and-deploy.md`).
 
 The scratch repositories are sealed off from your machine
 (`scripts/release/__tests__/util/scratch.ts`): no global git config, a fixed date, and

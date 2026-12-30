@@ -393,9 +393,10 @@ Load-bearing in the check itself:
   finds, installs and activates a worker, and that is where every bug was.
 - **Each scenario has its own server and its own browser context.** Service workers and storage
   belong to an origin, so scenarios on one origin would share them.
-- **The browser is opened with `locale: 'en-US'`,** because the script finds buttons by their
-  English names. For the same reason a change to an English text of the sheet or the Info screen
-  can break a scenario.
+- **The browser is opened with `locale: 'en-US'`,** because the script finds buttons and screens
+  by their English texts. For the same reason a change to an English text that a scenario reads
+  breaks that scenario: the sheet, the Info screen, and one text of every screen in the offline
+  scenario.
 - **The "started" key is set before the page loads,** or the first-visit page stands where the app
   and its sheets should be.
 - **`asVersion` matches the text `url:"index.html",revision:"…"` in Workbox's output.** If a new

@@ -114,6 +114,13 @@ pnpm perf
 The last two drive Chromium. `pnpm perf` needs a quiet machine and takes a lock for the whole
 machine, so do not run builds or tests beside it.
 
+`pnpm release:check` is in the reference's own list and not in this one. Inside web-bp the
+reference app is a folder of a larger repository, so the check has no release history to compare
+with. It runs in the rehearsal: copy the committed `reference/` into a scratch folder under
+`/tmp`, make it a git repository of its own with a bare `origin` and the tag `v0.1.0`, and run
+the whole list there, with a branch that changes the app. `pnpm perf` needs the same: a
+repository whose base holds the app at its root.
+
 Then look at it: serve the build as [pwa.md](pwa.md) says under "Check it offline", and open it
 at 375px and 1280px, in light and in dark. The dev server uses port 5273. Check which ports are
 free before you start a server, and stop only what you started.
@@ -179,7 +186,7 @@ you verify one, write what happened into its guide and remove it here and from t
 
 | What | What is unproven | Who can verify it |
 | --- | --- | --- |
-| The two GitHub workflows | Neither has run on GitHub. Each shell step ran locally in scratch repositories. Unproven: the triggers and `${{ }}` expressions, `pnpm/action-setup@v6` with `cache: true`, `actions/setup-node@v7` reading `.node-version`, `cloudflare/wrangler-action@v4` using the repository's own Wrangler, and the workflow's token pushing the release commit to a protected `main` | The first agent to add them to a real app, by watching the first runs |
+| The two GitHub workflows | Neither has run on GitHub. The four multi-line shell steps of the deploy workflow ran locally in scratch repositories. Unproven: the triggers and `${{ }}` expressions, `pnpm/action-setup@v6` with `cache: true`, `actions/setup-node@v7` reading `.node-version`, `cloudflare/wrangler-action@v4` using the repository's own Wrangler, and the workflow's token pushing the release commit to a protected `main` | The first agent to add them to a real app, by watching the first runs |
 | A deploy to Cloudflare Pages | No project was created and nothing was uploaded. Unproven: `wrangler pages project create`, the token permission, the `_headers` file in production, and the fallback to `index.html` in production. The build was served only with `wrangler pages dev` | The owner, with the first app |
 | A missing asset on the host | Under `wrangler pages dev` a request for an asset that does not exist gets the shell, with the one-year cache header of `/assets/*`. Whether production does the same is not known, and what to do about it is not decided | The owner decides; then an agent |
 | Anything on a real iPhone or Android phone | The reference app was never installed on a device. Unproven there: the status bar and safe areas, the Home Screen icon and splash, the install steps on screen, an update arriving on resume, how a vaul sheet feels, Reduce Motion | The owner |
