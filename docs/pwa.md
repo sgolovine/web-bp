@@ -128,7 +128,7 @@ runs, the others after it returns:
 It ends with one line, which is worth reading after a change. On the day this was written:
 
 ```
-build-sw: dist/client/sw.js precaches 50 files, 1119.4 KiB
+build-sw: dist/client/sw.js precaches 50 files, 1124.2 KiB
 ```
 
 That is what every new user downloads on the first visit, in the background, after the page has

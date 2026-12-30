@@ -283,7 +283,7 @@ first.
 ### The first bundle, and what is in it
 
 The first bundle is the one script the shell loads before anything is drawn: `assets/index-….js`
-in the build's output. In the reference app on 30 December 2026 it was 776.95 kB, 263.19 kB
+in the build's output. In the reference app on 30 December 2026 it was 777.37 kB, 263.37 kB
 gzipped, and `chunkSizeWarningLimit` in `vite.config.ts` is 800. By share of its code before
 minifying:
 
@@ -474,7 +474,7 @@ Last verified here: Playwright 1.66.1 with its Chromium, Vite 8.4.6, Node 24, De
   It must print `200 true`: an unknown path gives the app's shell.
 - **The first bundle's size, after any upgrade of React, the UI SDK, the router or i18next.**
   `pnpm build` prints it. Move `chunkSizeWarningLimit` to just above the new size and correct the
-  comment. Reference: 776.95 kB with the limit at 800.
+  comment. Reference: 777.37 kB with the limit at 800.
 - **The long-task observer.** `longTasks` comes from a `PerformanceObserver` that Chromium has. In
   another browser the column may be empty.
 - **WebKit and `backdrop-filter`.** Rule 12 is what WebKit did in December 2026. If you want a
