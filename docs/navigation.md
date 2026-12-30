@@ -52,7 +52,7 @@ Screens below a section (the back arrow, the cross) are in `screens.md`. Routes 
     `px-1.5` on each and the fifth item was clipped.
 12. **The items are tap targets and say so themselves.** They are links, so the base rule for
     `button` does not reach them. Without their own classes they can be selected, long-pressed into
-    a link preview and dragged.
+    a link preview and dragged. The classes are one constant, `TAP_TARGET`, shared with the rows.
 13. **A full-screen task has no bar and no header.** The task owns the screen; see `screens.md`.
 14. **From `md` (48rem) up there is no bar.** A menu button in the header opens the same links as
     rows in a drawer from the left. There the Menu is called "Settings" and has a gear. The owner's
@@ -271,7 +271,8 @@ breakpoint.
 | --- | --- |
 | `src/ui/const/sections.ts`, `src/ui/types/sections.ts` | The table and its type |
 | `src/ui/util/sections.ts` | Section of a path, below a section, the name on screen |
-| `src/ui/section-nav.tsx` | `SectionNav` (the bar), `SectionMenu` (the drawer), `activeOptions`, the tap classes |
+| `src/ui/section-nav.tsx` | `SectionNav` (the bar), `SectionMenu` (the drawer), `activeOptions` |
+| `src/ui/const/tap-target.ts` | `TAP_TARGET`, the four tap classes |
 | `src/ui/app.tsx` | The header, `<main>` and its padding, where the bar is left out |
 | `src/css/index.css` | `--bottom-nav-height`, `--bottom-nav-space` |
 | `src/ui/const/media.ts`, `src/ui/use-media-query.ts` | The one breakpoint |

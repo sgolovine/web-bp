@@ -8,6 +8,7 @@ import { listItems } from '../store/items';
 import type { ItemFilter, ItemSort } from '../store/types/items';
 import { ActionBar } from './action-bar';
 import { BigButton } from './big-button';
+import { TAP_TARGET } from './const/tap-target';
 import { ScreenActions } from './screen-actions';
 import type { ScreenAction } from './types/screen-actions';
 import { useApp } from './use-app';
@@ -119,7 +120,8 @@ export function Items({
               <Link
                 to="/items/$itemId"
                 params={{ itemId: item.id }}
-                className="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-accent"
+                // a row is a control: a long press must not open the link's preview
+                className={`flex min-h-14 items-center gap-3 px-4 py-2 transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-accent ${TAP_TARGET}`}
               >
                 {item.done ? (
                   <CircleCheckIcon className="size-5 shrink-0 text-success" aria-hidden />

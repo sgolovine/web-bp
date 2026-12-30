@@ -5,6 +5,7 @@ import { ChevronRightIcon, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Switch } from '@/components/ui/switch';
+import { TAP_TARGET } from './const/tap-target';
 
 /**
  * The look of every list in the app: full-width rows with a line between them, from edge to
@@ -13,9 +14,11 @@ import { Switch } from '@/components/ui/switch';
  */
 const ROWS = 'divide-y border-b bg-card md:overflow-hidden md:rounded-xl md:border';
 
-/** What a row that is a link or a button shares: at least 56px tall, the whole row the target. */
-const ROW =
-  'flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-2 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-accent';
+/**
+ * What a row that is a link or a button shares: at least 56px tall, the whole row the target,
+ * and a tap target like any control, so a long press on a link row brings up no preview.
+ */
+const ROW = `flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-2 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-accent ${TAP_TARGET}`;
 
 /** The links from a hub to the screens below it, a row each. */
 export function HubLinks({
@@ -98,7 +101,9 @@ export function SwitchRow({
 }) {
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the Switch inside is the control
-    <label className="flex min-h-16 cursor-pointer items-center gap-3 px-4 py-2 transition-colors hover:bg-accent">
+    <label
+      className={`flex min-h-16 cursor-pointer items-center gap-3 px-4 py-2 transition-colors hover:bg-accent ${TAP_TARGET}`}
+    >
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-semibold">{label}</span>
         <span className="text-xs text-muted-foreground">{note}</span>

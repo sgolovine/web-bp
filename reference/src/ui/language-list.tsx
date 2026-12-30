@@ -5,6 +5,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { AVAILABLE_LANGUAGES, isLanguageChoice, languageName } from '../i18n/available';
 import { systemLanguage } from '../i18n/i18n';
 import type { LanguageChoice } from '../i18n/languages';
+import { TAP_TARGET } from './const/tap-target';
 import { useApp } from './use-app';
 
 /**
@@ -69,7 +70,9 @@ function LanguageRow({
   const { t } = useTranslation();
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the radio inside is the control
-    <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 transition-colors hover:bg-accent">
+    <label
+      className={`flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 transition-colors hover:bg-accent ${TAP_TARGET}`}
+    >
       <span className="flex min-w-0 flex-1 flex-col">
         <span lang={lang} className="font-semibold">
           {label}

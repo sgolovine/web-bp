@@ -24,6 +24,7 @@ import { BigButton } from './big-button';
 import { Confirm, ConfirmSheet } from './confirm';
 import { ConfirmTrigger } from './confirm-trigger';
 import { DESKTOP } from './const/media';
+import { TAP_TARGET } from './const/tap-target';
 import type { ChoiceAction, CommandAction, ScreenAction } from './types/screen-actions';
 import { useMediaQuery } from './use-media-query';
 import { focusContent } from './util/focus-content';
@@ -122,7 +123,7 @@ function ChoiceRows({ action }: { action: ChoiceAction }) {
           // biome-ignore lint/a11y/noLabelWithoutControl: the radio inside is the control
           <label
             key={option.value}
-            className="flex min-h-12 cursor-pointer items-center gap-3 px-4 text-base transition-colors hover:bg-accent"
+            className={`flex min-h-12 cursor-pointer items-center gap-3 px-4 text-base transition-colors hover:bg-accent ${TAP_TARGET}`}
           >
             <span className="min-w-0 flex-1">{option.label}</span>
             <RadioGroupItem value={option.value} />

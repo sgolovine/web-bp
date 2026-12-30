@@ -193,8 +193,9 @@ button {
 }
 ```
 
-And on the section links, which are `<a>` elements and so not covered by the `button` rule
-(`TAP_TARGET` in `reference/src/ui/section-nav.tsx`):
+And on every link or label that is a control, since the `button` rule does not reach an `<a>` or
+a `<label>`. One constant holds the classes, `TAP_TARGET` in
+`reference/src/ui/const/tap-target.ts`:
 
 ```
 touch-manipulation select-none [-webkit-touch-callout:none] [-webkit-user-drag:none]
@@ -212,10 +213,24 @@ Load-bearing: the element that is tapped carries the rules. When xcats replaced 
 links, the rules stayed behind on a `[role="tab"]` selector that no longer matched anything, and
 the bar's items could be selected, previewed and dragged.
 
-When you add a control that is a link (a row, a card), ask whether it should feel like a control
-or like a link. The section links are controls. In the reference app, links used as rows
-(`reference/src/ui/rows.tsx`) do not carry these classes; whether they should is not settled, so
-long-press one on a phone before deciding.
+Who carries `TAP_TARGET` in the reference app:
+
+| Element | File under `reference/src/ui/` |
+| --- | --- |
+| The section links, in the bar and in the desktop drawer | `section-nav.tsx` |
+| Rows that are links or buttons (`ROW`: hub links, action rows) | `rows.tsx` |
+| Rows that are labels (a switch row, a radio row, a theme card) | `rows.tsx`, `appearance.tsx`, `language-list.tsx`, `screen-actions.tsx` |
+| The rows of the Items list | `items.tsx` |
+| `BigButton`, which is an `<a>` wherever it leads to a screen (`render={<Link … />}`) | `big-button.tsx` |
+
+When you add a control that is a link or a label (a row, a card, a button rendered as a link),
+give it `TAP_TARGET`: app chrome is a control. A link inside running text stays a link, and text
+the user may want to copy stays selectable.
+
+Not confirmed on a device. The classes were ported from the section links of xcats; on the rows
+and the big button nobody has long-pressed one on an iPhone. Chromium shows the computed
+`touch-action`, `user-select` and `-webkit-user-drag` on each element and has no
+`-webkit-touch-callout`, so the link preview is the part to try on a phone.
 
 Pressed states: rows have `active:bg-accent`, buttons move down a pixel
 (`active:not-aria-[haspopup]:translate-y-px` in the generated button).
@@ -450,6 +465,7 @@ Offline and updates have their own checks in `pwa.md` and `updates.md`.
 | `src/routes/__root.tsx` | The head tags, each with its comment |
 | `public/manifest.webmanifest` | `display`, `orientation`, colors |
 | `src/css/index.css` | The base layer's tap rules, the body's side padding, `--bottom-nav-space` |
+| `src/ui/const/tap-target.ts` | The tap rules for a link or a label that is a control |
 | `src/ui/section-nav.tsx` | Tap rules on links; safe areas on a fixed bar and a side drawer |
 | `src/ui/app.tsx`, `src/ui/screen-header.tsx` | Top safe area, both idioms |
 | `src/ui/action-bar.tsx` | The keyboard helper; bottom safe area with and without a bar |
@@ -508,7 +524,7 @@ Offline and updates have their own checks in `pwa.md` and `updates.md`.
   | `overscroll-behavior: none` on `html` | Not set | The page scrolls here, and the skill says to drop it for a scrolling document. Sheets and the full-height list use `overscroll-contain` |
   | `interactive-widget=resizes-content` | Not set | Neither app had it; untested |
   | `-webkit-text-size-adjust: 100%` | Not set | Neither app had it; landscape text size is on the checklist to look at |
-  | `touch-action: manipulation` on every `a` | Only on `button` and the section links | Carried from xcats as it was |
+  | `touch-action: manipulation` on every `a` | On `button`, and on each link or label that is a control (`TAP_TARGET`) | A link in running text stays a link |
 
 - **Smoothness of finger-driven motion.** WebKit can cap some animation at 60 frames a second on a
   120 Hz iPhone. This is not part of the baseline. If a drag or a sheet must feel native, the owner

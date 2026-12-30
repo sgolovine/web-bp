@@ -4,6 +4,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { colorScheme, theme } from '../store/appearance';
 import { THEMES } from '../themes/registry';
 import { MODE_ICONS, MODE_WORDS, MODES, type Mode } from './const/appearance';
+import { TAP_TARGET } from './const/tap-target';
 import { SettingsGroup } from './rows';
 
 const isMode = (value: unknown): value is Mode => MODES.some((mode) => mode === value);
@@ -35,7 +36,7 @@ export function Appearance() {
               // biome-ignore lint/a11y/noLabelWithoutControl: the radio inside is the control
               <label
                 key={each}
-                className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 transition-colors hover:bg-accent"
+                className={`flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 transition-colors hover:bg-accent ${TAP_TARGET}`}
               >
                 <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="min-w-0 flex-1 font-semibold">{t(MODE_WORDS[each])}</span>
@@ -68,7 +69,7 @@ export function Appearance() {
             <label
               key={each.id}
               data-theme={each.id}
-              className="flex min-h-20 cursor-pointer flex-col justify-between gap-3 rounded-xl border bg-background p-3 text-foreground transition-shadow has-data-checked:border-primary has-data-checked:ring-2 has-data-checked:ring-ring/50"
+              className={`flex min-h-20 cursor-pointer flex-col justify-between gap-3 rounded-xl border bg-background p-3 text-foreground transition-shadow has-data-checked:border-primary has-data-checked:ring-2 has-data-checked:ring-ring/50 ${TAP_TARGET}`}
             >
               <span className="flex items-center justify-between gap-2">
                 <span aria-hidden className="flex gap-1.5">

@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/drawer';
 import { APP_NAME } from './const/app-name';
 import { SECTIONS } from './const/sections';
+import { TAP_TARGET } from './const/tap-target';
 import type { Section, SectionId } from './types/sections';
 import { sectionTitle } from './util/sections';
 
@@ -25,14 +26,6 @@ type Counts = Partial<Record<SectionId, number>>;
  * match exactly.
  */
 const activeOptions = (section: Section) => ({ exact: section.to === '/', includeSearch: false });
-
-/**
- * A section link is a tap target, not a link to long-press, preview or drag: no double-tap
- * zoom wait, no text selection, no iOS callout. `button` gets the first two from
- * src/css/index.css; these are links, so they say it themselves.
- */
-const TAP_TARGET =
-  'touch-manipulation select-none [-webkit-touch-callout:none] [-webkit-user-drag:none]';
 
 /**
  * The phone's bottom bar of section links. Fixed to the bottom of the screen while the page

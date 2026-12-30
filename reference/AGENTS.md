@@ -68,7 +68,7 @@ These exist for the iPhone and can't be checked in a desktop browser. Each has a
 
 - `apple-mobile-web-app-status-bar-style` stays `default`. `black-translucent` shortens an installed app's viewport and leaves a gap under the bottom bar.
 - Inputs are 16px on phones (`text-base md:text-sm`): Safari zooms the page into a smaller one.
-- Buttons and section links are tap targets: `touch-action: manipulation`, no text selection, no callout, no gray tap flash.
+- Buttons, section links and rows are tap targets: `touch-action: manipulation`, no text selection, no callout, no gray tap flash. `button` gets its part from `src/css/index.css`; a link or a label that is a control carries `TAP_TARGET` (`src/ui/const/tap-target.ts`) itself, as the rows and `BigButton` do. A link in running text stays a link.
 - The bars pad themselves by the safe areas, so their backgrounds reach the screen's edge.
 - Safari on iOS has no install prompt and may delete an unused site's data after 7 days, so Home shows the Add to Home Screen hint there (`src/ui/install-hint.tsx`) and the first-visit page tells iPhone users to install first.
 

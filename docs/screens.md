@@ -153,7 +153,9 @@ xl: h-14 gap-1.5 rounded-xl px-2.5 text-base font-bold ...
 - **It is a variant, not classes that override one.** That is the styling rule of the family (see
   `styling-and-themes.md`), and it is why `BigButton` omits the `size` prop: there is one size.
 - **As a link:** `<BigButton render={<Link to="/items/new" />}>`. The UI SDK's `render` prop puts
-  the button's look and behavior on the element you pass. Do not wrap a button in a link.
+  the button's look and behavior on the element you pass. Do not wrap a button in a link. The
+  element is then an `<a>`, which the base rule for `button` does not reach, so `BigButton` adds
+  `TAP_TARGET` itself.
 - **Disabled:** pass `disabled` and `focusableWhenDisabled`. The button then has `aria-disabled`
   and `data-disabled` and no `disabled` attribute, so a screen reader can still reach it and hear
   the reason. Style the state with `data-disabled:`; `disabled:` never applies. The label becomes
@@ -187,9 +189,12 @@ the bottom.
 
 ```ts
 const ROWS = 'divide-y border-b bg-card md:overflow-hidden md:rounded-xl md:border';
-const ROW =
-  'flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-2 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-accent';
+const ROW = `flex min-h-14 w-full min-w-0 items-center gap-3 px-4 py-2 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-accent ${TAP_TARGET}`;
 ```
+
+`TAP_TARGET` (`reference/src/ui/const/tap-target.ts`) is what makes a link or a label behave as a
+control on a phone: no text selected by a long press, no link preview. Every row that is tapped
+carries it; see "Taps" in `mobile-and-ios.md`.
 
 | Component | What it is | The element that is the row |
 | --- | --- | --- |
