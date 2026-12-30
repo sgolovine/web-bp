@@ -93,7 +93,7 @@ What moves has an answer for Reduce Motion (`prefers-reduced-motion`). A slide, 
 `pnpm lint` enforces most of this with Biome (`biome.json` and the GritQL plugins in `biome-plugins/`):
 
 - **File names are kebab-case**: `app.tsx`, `item-detail.tsx`, `use-leave.ts`. The exceptions are the route files in `src/routes/`, named by TanStack Router's rules (`__root.tsx`, `items_.$itemId.tsx`), and the generated `src/routeTree.gen.ts`, which Biome skips (never edit it by hand; it is committed).
-- **No single-letter names** for variables, parameters or catch bindings: `item`, not `i`; `index`, not `i`; `event`, not `e`. `_` is fine for an unused parameter, and `t` for i18next's translate function. Avoid cryptic abbreviations too.
+- **No single-letter names** for variables, parameters or catch bindings: `item`, not `i`; `index`, not `i`; `event`, not `e`. `_` is fine for an unused parameter, and `t` for i18next's translate function. Avoid cryptic abbreviations too. The linter checks the length of the names it sees, and there are two it does not see: a name taken by shorthand destructuring (`const { x, y } = point`) and a type parameter (`<T>`). Those are on you: rename on the way out (`const { x: left, y: top } = point`) and give a type parameter a word (`<Result>`).
 - **Braces on every `if`, `else` and loop**, also around a single `return`. A line added later can't fall outside the condition.
 
   ```ts
@@ -112,7 +112,9 @@ What moves has an answer for Reduce Motion (`prefers-reduced-motion`). A slide, 
 - **Prefer immutable code.** Never mutate an object key (`object.key = value`) or array element: build a new object or array (`{ ...object, key: value }`, `map`, `filter`, `reduce`, `flatMap`, `toSorted`, `with`). Avoid `push`, `splice`, in-place `sort` and `Object.assign` onto an existing object. The linter catches assignments; mutating methods are on you.
 - **Separate utils, types and constants.** Standalone helper functions, shared types and constant tables go in their own `util/`, `types/` and `const/` folders, as in `src/ui/` and `src/store/`. A file's single main function and a component's own props type can stay with it.
 - **Tests go in a `__tests__` folder** beside the code they test, never next to the file (`src/store/__tests__/items.test.ts` tests `src/store/items.ts`). Biome rejects a test file outside `__tests__`.
+- **Import what the code uses, and mock modules in tests.** Code imports and calls the modules it needs. Don't pass one in through a context, a `deps` object, a factory or an extra parameter only so that a test can swap it: every signature then carries the tests' needs. A test that must not reach a real module replaces it with `vi.mock`. A value is not a module: the time, a new id and chance stay parameters with real defaults (`addItem(items, draft, id = crypto.randomUUID(), now = new Date())`), so that a store function gives the same answer for the same input. No check holds this rule.
 - **Comments say why**, in a line, where the code doesn't. Not what the code does, and not what it used to do.
+- **American English** in every text a user reads, in comments and in docs: `color`, `canceled`, `behavior`. No check holds this either.
 
 Where an API only takes a write (the one flag in `src/store/util/persist.ts`), keep the imperative line and suppress the one rule with the reason: `// biome-ignore lint/plugin/no-reassignment: <why>`.
 

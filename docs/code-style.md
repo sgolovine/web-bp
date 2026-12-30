@@ -32,10 +32,13 @@ it), or **`AGENTS.md`** (only you hold it).
   `items_.$itemId.tsx`); so is the generated `src/routeTree.gen.ts`, which lint skips.
 - **No single-letter names. Names say what the thing is**: `item`, `index`, `event`, not `i`, `e`.
   *Part lint:* `useNamingConvention` checks variables, parameters and catch bindings for length. It
-  does not see a short name taken by destructuring (`const { x, y } = point`) or a one-letter type
-  parameter (`<T>`), and no tool checks that a name is descriptive. The reference names those too
-  (`<Listed>`). The two allowed short names are `_` for an unused parameter and `t` for i18next's
-  translate function.
+  does not see a short name taken by shorthand destructuring (`const { x, y } = point`) or a
+  one-letter type parameter (`<T>`), and no tool checks that a name is descriptive. It does see a
+  renamed property (`{ x: l }`) and an array pattern (`[p, q]`). Name the two it misses too: rename
+  on the way out (`const { x: left, y: top } = point`) and give a type parameter a word (`<Result>`
+  in `scripts/perf/lock.ts`). The app's `AGENTS.md` says this in its naming rule, because lint
+  passing does not. The two allowed short names are `_` for an unused parameter and `t` for
+  i18next's translate function.
 
 ### Statements
 
@@ -125,7 +128,7 @@ it), or **`AGENTS.md`** (only you hold it).
 | Rule | Held by | Not caught |
 | --- | --- | --- |
 | Kebab-case file names | `style/useFilenamingConvention` | Nothing |
-| No single-letter names | `style/useNamingConvention` with `match` patterns | Destructured short names; type parameters; whether a name is descriptive |
+| No single-letter names | `style/useNamingConvention` with `match` patterns | Short names from shorthand destructuring; type parameters; whether a name is descriptive |
 | Braces | `style/useBlockStatements` | Nothing |
 | Only `const` | `style/useConst`, `suspicious/noVar`, `biome-plugins/no-let.grit` | Nothing |
 | No reassignment | `biome-plugins/no-reassignment.grit`, `style/noParameterAssign`, `suspicious/noAssignInExpressions`, `style/noIncrementDecrement` | Nothing |
