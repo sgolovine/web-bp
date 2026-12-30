@@ -35,7 +35,7 @@ export async function requestPersistentStorage(
   }
 }
 
-/** For tests: allows a new request. */
+/** Allows a new request: for the tests, and for Start over on the dev tools page. */
 export function resetPersistentStorageRequest(): void {
   // biome-ignore lint/plugin/no-reassignment: see above
   session.requested = false;
