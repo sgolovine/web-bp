@@ -228,8 +228,10 @@ pnpm add -D -E @biomejs/biome
 
 Write `biome.json` and the three plugin files in `biome-plugins/` after
 `reference/biome.json` and `reference/biome-plugins/`. Set `$schema` in `biome.json` to the Biome
-version you installed. Add the scripts `lint` (`biome lint .`), `format`
-(`biome format --write .`), `format:check` (`biome format .`) and `check` (`biome check .`).
+version you installed. Add the scripts `lint`, `format`, `format:check` and `check` as
+`reference/package.json` has them. One detail in them is load-bearing: `format` and
+`format:check` run `biome check` with the linter off, not `biome format`, because only
+`biome check` looks at import order.
 
 Then bring the scaffold's own files in line, once, while the repository is still small:
 

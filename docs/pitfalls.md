@@ -238,10 +238,15 @@ It took four rounds in xcats before updates arrived. [updates.md](updates.md) ha
 
 | Symptom | Root cause | The rule that prevents it | Guide |
 | --- | --- | --- | --- |
-| Performance warnings that were only noise: timings moved by 85 ms comparing a branch with itself | Other worktrees ran builds and tests on the same machine during the run | The lock is inside the script, for the whole machine, and a warning must repeat to count | [performance.md](performance.md) |
-| Dragging dropped to 7 or 8 frames a second in WebKit and was smooth in Chromium | A full-screen `backdrop-filter` blur over content that kept animating; a CSS variable written each frame that a `box-shadow` depended on; `filter: drop-shadow` on moving elements | No blur over moving content; move with `transform` only; pause what is covered | [performance.md](performance.md); [mobile-and-ios.md](mobile-and-ios.md) |
-| The gate is green and the phone is slow | The gate drives Chromium on a desktop, and Chromium hid the causes above | Compare runs only within one machine, and try what matters on a real device | [performance.md](performance.md) |
-| A cold launch took 11 seconds once the save grew | Every item of a long list was mounted at once | Decide early how a list that can grow is drawn, and seed a large save from the dev tools to see it in the first week | [performance.md](performance.md) |
+| Performance warnings that were only noise: a branch compared with itself came out 85 ms slower | Other worktrees ran builds, tests or a second measuring run on the same machine | The lock is inside the script, for the whole machine | [performance.md](performance.md), rule 3 |
+| A warning that was gone on the next run | Noise | A warning must repeat in a second batch; once is `inconclusive` | [performance.md](performance.md), rule 5 |
+| Slow-frame warnings on short steps, run after run, on the same code | In a short step one frame weighs more than the threshold | Slow frames are judged only in a step of 34 frames or more | [performance.md](performance.md), rule 6 |
+| A real slowdown, the same in every rerun, was reported and never picked up | A warning is advice, and it was one line in a long report | Report a warning where it is seen; the owner decides | [performance.md](performance.md), rule 1 |
+| The journeys broke when unrelated UI changed | They find controls by English names, and the first-visit page stood in front | `en-US`, and the "started" key in the fixture | [performance.md](performance.md) |
+| Dragging dropped to 7 or 8 frames a second on an iPhone and was smooth in Chromium | Animations running under a full-screen `backdrop-filter` blur; a CSS variable written every frame that a `box-shadow` depended on; `filter: drop-shadow` on moving elements | No blur over moving content; move with `transform` only; pause what is covered | [performance.md](performance.md), rules 12 to 15; [mobile-and-ios.md](mobile-and-ios.md) |
+| The gate is green and the phone is slow | The gate drives Chromium on a desktop, and Chromium hid the causes above | Compare runs only within one machine, and try what matters on a real device | [performance.md](performance.md), rule 10 |
+| The app froze on an iPhone and had to be killed | A full-screen state waited for ever on a worker or a chunk, with no way out | A wait has a limit and a way out | [performance.md](performance.md), rules 18 and 19; [screens.md](screens.md), rule 6 |
+| A cold launch took 11 seconds once the save grew | 5,000 items, each mounted at once | A list that can grow is capped or virtualized, and is tried with a large save in the first week | [performance.md](performance.md), rules 16 and 20 |
 | An immutable rewrite of a hot loop ran 25% slower | The style rule was applied where speed mattered | A measured exception: the plain loop, with a suppression that says why | [code-style.md](code-style.md) |
 
 ## Code style and lint
