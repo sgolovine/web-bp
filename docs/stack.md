@@ -297,6 +297,17 @@ date.
   --no-rtl --no-pointer -y`. The preset is `nova` (the style it writes is `ui-sdk-nova`). Never
   pass `-d`: it means the Next.js template on another base. Add a component later with
   `pnpm exec shadcn add <name>`, and look before you overwrite one that has local changes.
+- **Adding a component that needs one you have** (the alert dialog needs the button) stops at a
+  question, "The file button.tsx already exists. Would you like to overwrite?", and `-y` does
+  not answer it. An agent without a terminal waits there for good, or, with the input closed,
+  gets exit 0 and no new file. Answer no through a pipe:
+  `printf 'n\n' | pnpm exec shadcn add <name> -y`. Never `-o`: it overwrites the local changes.
+- **A generated component does not pass the app's lint as it comes.** Run on 30 December 2026:
+  `alert-dialog`, `dialog`, `label` and `toast`, fresh, gave 7 errors (a `let` and five
+  reassignments in `toast.tsx`, `noLabelWithoutControl` in `label.tsx`) and 4 fixable warnings,
+  and the i18n lint finds the English "Close" in two of them. The reference's copies carry the
+  fixes with the other local changes. To find them all for one component: generate it, run
+  `pnpm format`, and `diff` it against the reference's file. The diff is the list.
 - **Set in `components.json`:** `"utils": "cn"`, so components import `cn` from the package and
   no `src/lib/utils.ts` file exists only to re-export it.
 - **Check:** `npm view @ui-sdk/react version dist-tags time.modified`, and
@@ -382,7 +393,11 @@ date.
 - **Why only Chromium:** Playwright supports service workers in Chromium-based browsers only. So
   nothing here proves behavior in Safari; say so in a report.
 - **Setup:** `pnpm exec playwright install chromium`, once per machine and after each Playwright
-  upgrade.
+  upgrade. The browsers go into one cache for the user (`~/.cache/ms-playwright` on Linux), which
+  every project on the machine shares. `pnpm exec playwright install --dry-run chromium` prints
+  what an install would fetch and where, and changes nothing. A trial port saw an install remove
+  two older builds from that cache; if another project's Playwright then cannot start its
+  browser, run that project's own install.
 - **Check:** `gh api repos/microsoft/playwright/contents/docs/src/service-workers-js-python.md -H
   "Accept: application/vnd.github.raw" | head`. Its first lines say whether that is still true.
 

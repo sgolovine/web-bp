@@ -282,7 +282,9 @@ The workflow's part is in `ci-and-deploy.md`. What the script guarantees:
 1. Set `"version": "0.1.0"` in `package.json`.
 2. Write `public/releases.json` with one entry for 0.1.0, and `CHANGELOG.md` with an introduction
    and a `## 0.1.0 (<date>)` section. The reference's two files show the shape.
-3. Create `changelog/pending/.gitkeep`.
+3. Create `changelog/pending/.gitkeep`, and beside it this branch's own notes file with the one
+   line `Internal`: the branch changes the app, so `pnpm release:check` asks for one. Before the
+   repository has a remote the check has no `origin/main` to compare with: pass `--base main`.
 4. Commit, then tag that commit and push the tag:
 
    ```sh

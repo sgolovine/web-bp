@@ -411,6 +411,18 @@ date is set, and any past date does: a site without Functions runs no Worker cod
 keeps running until you stop it, and it writes its state to `.wrangler/`, which `.gitignore`
 lists.
 
+Started in the background, it is a chain: the script's shell, Wrangler, and `workerd`, which
+holds the port. Stop it by Wrangler's command line, then look at the port:
+
+```sh
+pkill -f 'pages dev dist/client --port 4273'
+ss -ltn | grep 4273      # prints nothing when it is gone
+```
+
+Ending what listens on the port is not enough: Wrangler starts another `workerd` (seen on 30
+December 2026). A match on the text `pnpm preview` ends only the shell, and a trial port left a
+server running that way.
+
 ### Limits to know
 
 Cloudflare Pages, Free plan, as its limits page read on 30 December 2026: 20,000 files in a site,

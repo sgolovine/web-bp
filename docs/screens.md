@@ -228,6 +228,10 @@ Load-bearing:
   and makes the status words bold and colored, so the reason for the dot is always readable.
 - **`hover:bg-accent` and `active:bg-accent` together.** Hover only applies where a pointer can
   hover; `active:` is the pressed state a finger gets.
+- **A row does one thing.** The whole row is the target, so it has one action. A row with a
+  second action of its own (tap to count, and a chevron that opens the thing) is not covered by
+  the pattern and not decided: a trial app split such a row into two targets, each 56px tall.
+  Ask the owner before you build one; it is on their list in [maintaining.md](maintaining.md).
 - **`ActionRow` uses the unstyled `Button` from `@ui-sdk/react/button`**, not the styled one. A row
   is not a button with its variants undone. Its note is `aria-live="polite"`, so a change in it,
   like "Up to date", is read out.

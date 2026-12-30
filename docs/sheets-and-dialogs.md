@@ -192,8 +192,11 @@ whatever is open, so it must wait until nothing is open over the page (see `upda
 **Escape.** Radix takes the key first. In a drawer, Escape closes the drawer, even when focus is
 in a confirmation opened from it. In the order drawer, dialog, drawer, the first Escape closes the
 top drawer and the second closes the first drawer and its dialog together. This is known and
-accepted. One Escape that did nothing was seen once in the bench at 1280px and not again in twenty
-runs; if you see it, that is the place to look.
+accepted. One more thing is known and left as it is: at 1280px, in "Dialog first", an Escape
+pressed within about a second of the drawer opening can do nothing, and the next one closes it. A
+port of the bench in a trial app showed it in 3 runs of 5 with 0.8 s between the two, and in none
+with 2.5 s, nor at 375px. So it is a key that lands while the drawer is still settling over a
+centered dialog. If a scripted walk fails there, wait for the drawer before pressing.
 
 ### The responsive sheet
 
@@ -337,6 +340,11 @@ bar, at the edge. On a full-screen task it does not drop: the shell sets the var
 its own element, and the toaster is mounted in the root route, outside it. xcats repeated the
 bar's height by hand in this class; that is the thing not to do.
 
+Not settled: a toast knows about the bottom bar and not about an `ActionBar`. On a screen with a
+big button it sits where that button is, and one that stays until it is closed, like the
+failed-save toast, covers the screen's main action until then. A trial port met this. It is on
+the owner's list in [maintaining.md](maintaining.md): look at it on a phone before changing it.
+
 Calling one: `toast('…')`, `toast.success('…')`, `toast.error(title, { id, description, action })`,
 `toast.dismiss(id)`. The reference app has four uses, and they show what a toast is for:
 
@@ -428,7 +436,9 @@ Other things to check:
 - **`shadcn add` overwrites local changes.** `pnpm exec shadcn add drawer` for the UI SDK base
   installs a drawer built on the UI SDK, not on vaul: it would replace the wrapper. `add
   alert-dialog` would drop the bottom-sheet placement, and `add dialog` the `motion-safe:` on its
-  zoom. Look at `git diff` after any `add`.
+  zoom. Look at `git diff` after any `add`. The local changes are more than those three: a fresh
+  component also fails the app's lint and has English typed into it ([stack.md](stack.md), under
+  shadcn/ui, says how to list them and how to get past the overwrite question).
 - **vaul's own stylesheet, after an upgrade.** The reduced-motion block counts on vaul's selectors
   (four attributes on the panel, two on the overlay) and on its attribute names. Read the CSS at
   the top of `node_modules/vaul/dist/index.mjs`, then close a drawer with reduced motion emulated

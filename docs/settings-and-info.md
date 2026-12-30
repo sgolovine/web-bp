@@ -5,9 +5,11 @@
 The last section of every app is the Menu. It is called "Menu" in the bottom bar on phones and
 "Settings" with a gear from `md` up. It is a hub: one row for each screen that belongs to no other
 section. In the reference app those are Appearance, Confirmations, Language, Info and, once turned
-on, Dev tools. The Language row shows only when a build offers two languages or more. The
-reference's second language is a draft, so its production build has no such row: look at it in
-`pnpm dev`, or build with `VITE_DRAFT_LANGUAGES=1`.
+on, Dev tools. The Language row shows only when a build offers two languages or more. An app with
+one theme has no Theme group either, and its Appearance row says the mode alone: a choice of one is
+no choice. That second rule is a reading of the first; the reference has two themes and never meets
+it. The reference's second language is a draft, so its production build has no such row: look at it
+in `pnpm dev`, or build with `VITE_DRAFT_LANGUAGES=1`.
 
 Read this when you start a new app (the Menu comes with the shell), when you add a setting or a
 row to the Menu, when an action starts to ask before it happens (it needs a switch), when the

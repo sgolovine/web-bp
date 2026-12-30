@@ -398,17 +398,23 @@ there yet, for one, is answered by the host with the app's page.
   which is the drawers' answer to Reduce Motion
   ([sheets-and-dialogs.md](sheets-and-dialogs.md)). Do not run `pnpm exec shadcn add drawer`: it
   installs the UI SDK's drawer over the wrapper. Every other component comes with
-  `pnpm exec shadcn add <name>`. Each section needs its route file now, since the bar's links
-  are typed against the routes: an empty hub is enough. Look at this step in a browser at 375px,
+  `pnpm exec shadcn add <name>`: [stack.md](stack.md), under shadcn/ui, says how to get past its
+  overwrite question and why a fresh component fails lint. Each section needs its route file
+  now, since the bar's links are typed against the routes: an empty hub is enough. Look at this step in a browser at 375px,
   320px and 1280px before you go on: the bar is where most iOS layout bugs started.
 - **Step 8, the first screens.** A hub for each section, then the screens below it, each as its
   own route. The responsive sheet and the confirmation come in with the first screen that needs
   them. The `Toaster` goes into the root route with the first toast, and `useSaveFailed` into
-  `App` with it.
+  `App` with it. After adding a route file, run `pnpm dev` once, or `pnpm exec vite build`,
+  before `pnpm typecheck`: the plugin writes `src/routeTree.gen.ts` then, and until it has, the
+  new route is a type error. From step 10 on `pnpm build` type-checks first, so it fails on
+  the same error and does not get as far as writing the file. If the first section is at `/` and has screens below it, read "Not
+  covered" under "The active state" in [navigation.md](navigation.md) first.
 - **Step 9, Menu, settings, Info, dev tools.** The Menu's rows, Appearance, the confirmation
   switches if the app has confirmations, Info, and the dev tools page behind its switch. Info's
-  Version row and "Check for updates" arrive in step 12, and the dev tools' update sheet bench
-  with them.
+  Version row arrives in step 11, and "Check for updates" in step 12 with the dev tools' update
+  sheet bench. Until then Info holds the dev tools switch alone, and its row in the Menu says
+  whether they are on.
 
 After each step: every check so far, and a look at the screen
 ([What done means](#what-done-means-for-a-first-version) has the widths). The project has no
@@ -422,18 +428,28 @@ step 12 needs it anyway.
   the root route, the service worker build as a script after `vite build`, the first-visit page
   with its install steps, and `infra/pages/_headers`, which keeps the host from caching `/sw.js`
   ([ci-and-deploy.md](ci-and-deploy.md), "The headers"). The `preview` script copies that file
-  into `dist/client` from now on. Icons are made once and committed. Check offline use on the
-  build, never on the dev server.
+  into `dist/client` from now on. Icons are made once and committed; making them takes a
+  Chromium, so this is where Playwright comes in if it has not yet. Take `src/pwa.ts` whole, with
+  its test: it has no form that only registers. Until step 12 pass it an `onUpdate` that does
+  nothing. The step also brings the `accordion` component (the install steps), `REDUCED_MOTION`
+  in `src/ui/const/media.ts`, the two keys `started` and `install-hint`, and the text groups
+  `landing` and `install`. Check offline use on the build, never on the dev server.
 - **Step 11, versions and user notes.** `changelog/pending/`, the release script and its tests,
   `public/releases.json` and `CHANGELOG.md` with version 0.1.0 in them, `VITE_APP_VERSION`, and
   `pnpm release:check`. The script's tests run in scratch repositories and need nothing outside.
   One of them, `workflow.test.ts`, reads the two workflow files: it waits for steps 13 and 14.
-  `pnpm release:check` compares with `origin/main`; without a remote yet, pass `--base main`.
+  The script reads three files of step 12's folder: take `src/update/const.ts`, `types.ts` and
+  `util.ts` now, and their test in step 12. `src/vite-env.d.ts` gets the type of
+  `VITE_APP_VERSION`. `pnpm release:check` compares with `origin/main`; without a remote yet,
+  pass `--base main`, or the branch below this one in a stack. This step's branch changes the
+  app like any other, so it needs its own notes file, with the one line `Internal`.
   When this step is on `main`, the first release tag goes on its merge commit there, before the
   next pull request merges ("The first release of a new app" in
   [releases-and-changelogs.md](releases-and-changelogs.md)): `git tag v0.1.0`, then
   `git push origin v0.1.0`. That is a push: ask the owner first. Releases count from this tag,
-  and without it the release script stops.
+  and without it the release script stops. While the steps are a stack of pull requests with
+  nothing merged, there is no such commit yet: the tag waits for the merge. Nothing before the
+  deploy workflow needs it but `pnpm release --dry-run`.
 - **Step 12, updates.** [updates.md](updates.md) has its own order under "Add it to a new app";
   follow it. `pnpm check:updates` drives Chromium: run `pnpm exec playwright install chromium`
   once first. This is the part that took four rounds to get right in xcats. Do not simplify it.
@@ -497,9 +513,9 @@ so it needs a git history, and it takes a few minutes. Write its journeys for yo
 screens.
 
 One part of that guide does not wait for this step. When `pnpm build` first prints "Some chunks
-are larger than 500 kB", which happens somewhere between the navigation and the updates, read
-rule 22 there and set `build.chunkSizeWarningLimit` in `vite.config.ts`. A build that warns every
-time hides the next warning.
+are larger than 500 kB", read rule 22 there and set `build.chunkSizeWarningLimit` in
+`vite.config.ts`. In a trial port that was at step 11, and step 12 puts the update sheets into the
+first bundle on purpose. A build that warns every time hides the next warning.
 
 ### Step 16: finish the app's own AGENTS.md
 
@@ -600,12 +616,19 @@ scripts, `pnpm exec biome check --write .`, then `pnpm lint`, `pnpm format:check
 `pnpm check` green after the stylesheet was moved; `pnpm add -D wrangler` with its error,
 `pnpm approve-builds workerd` and a clean install after it; the `preview` script as step 2 gives
 it, answering `/` and an unknown path with the shell; `pnpm add -D vitest` and `vitest run`
-exiting 1 with no test file; `gh secret list`, `gh variable list` and
+exiting 1 with no test file; `pnpm exec shadcn add` for four components, with its overwrite
+question and the lint errors of what it wrote; `gh secret list`, `gh variable list` and
 `git ls-remote --tags origin`.
 
 Steps 3 to 16 were not run for this guide as a port into a fresh project. What they describe is
 the reference app, which passes its checks ([stack.md](stack.md), "What was run"). One trial port
-of steps 3 to 7 was made on 30 December 2026, by an agent that had only this repository, and what
-it stumbled on is in the steps above: what a step leaves for a later one, the tables under "What
-each step adds", the drawer wrapper, and the foundation with one language. Steps 8 to 16 are
-still unported: expect to find things, and report them.
+of steps 1 to 12 was made on 30 December 2026, by an agent that had only this repository: an app
+with one list at `/`, one theme and one language. It ended with lint, format, type check, the
+language check, the tests and the build green, `pnpm check:updates` at 13 of 13, and every route
+opening with the server stopped. What it stumbled on is in the steps above and in the guides they
+point to: what a step leaves for a later one, the tables under "What each step adds", the drawer
+wrapper, the foundation with one language, fresh components that fail lint, a new route and the
+type check, the first release's own notes file, and a section at `/` with screens below it, which
+the navigation pattern does not answer yet. About half of that app's lines are the reference's,
+file for file: some hundred files hold nothing of the app. Steps 13 to 16 are still unported, and
+nothing of it was merged, deployed or opened on a phone: expect to find things, and report them.

@@ -190,6 +190,16 @@ lit only while the URL holds the same values. That last part, and that an exact 
 `includeSearch: false` goes dark on `/?x=1`, is read from the router's source
 (`resolveIsActive` in `@tanstack/react-router`), not tried.
 
+**Not covered: a section at `/` with screens below it.** A link is lit on paths under its own, and
+nothing is under `/` in that sense, so on `/counters/abc` a Home at `/` is dark and rule 6 is
+broken. The reference never meets it: its Home has no screen below. A trial app did, and set
+`aria-current` on the section links by hand for that one case, from the section the path belongs
+to (`sectionOfPath` already knows it), which goes against rule 5 in letter. The other ways are a
+first section with a path of its own (`/counters`, with `/` redirecting there, as xcats had) or
+screens below Home that live under another section's path. Which one the pattern should be is not
+decided; it is on the owner's list in [maintaining.md](maintaining.md). Until then say in your
+plan which you take.
+
 ### The space the bar takes
 
 `reference/src/css/index.css`:

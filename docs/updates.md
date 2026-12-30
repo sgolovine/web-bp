@@ -517,14 +517,33 @@ The order that keeps each step checkable:
 
 1. The service worker build, with `skipWaiting` off and `clientsClaim` on (`pwa.md`).
 2. `src/pwa.ts`, registered from the root route, with `onUpdate` logging to the console. Build,
-   serve `dist/client`, change a file, build again, and see the log on resume.
+   serve `dist/client`, change a file, build again, and see the log on resume. In a headless
+   browser a resume is a `visibilitychange` event: `resume` in
+   `scripts/check-updates/check-updates.ts` shows how to send one.
 3. Versions and `releases.json` (`releases-and-changelogs.md`), and `VITE_APP_VERSION`.
-4. `src/update/` and the sheet, mounted in the root route inside the first-visit gate.
-5. `WhatsNew` and the last version seen.
-6. The Info rows.
-7. `scripts/check-updates/`, adapted to the app's own screens: its start path, a full-screen
-   route, a sheet it can open.
+4. `src/update/` and the sheet, mounted in the root route inside the first-visit gate. To see
+   it: a preview on the dev tools page.
+5. `WhatsNew` and the last version seen. To see it: set the key `<prefix>last-version:v1` to an
+   older version and reload.
+6. The Info rows. To see them: press "Check for updates" on the build.
+7. `scripts/check-updates/`, adapted to the app's own screens: its start path (a screen other
+   than `/`, so that every launch is a deep link), a full-screen route, a sheet it can open,
+   and, in the offline scenario, the table of every route with one text of each and the screens
+   that need a save to open.
 8. The headers and the deploy rule (`ci-and-deploy.md`).
+
+Steps 4 to 6 meet in one place: in the root route's final form `WhatsNew` tells `UpdatePrompt`
+when it may open (`caughtUp`). Write them together and look at each as above.
+
+What comes in with these steps and is not in the table of files below: the `badge` component;
+`ActionRow` in `src/ui/rows.tsx` and `useInFullScreenTask` in `src/ui/use-full-screen.ts`, both
+added to files of earlier steps; the two keys `update-snooze` and `last-version`; the six
+previews on the dev tools page; the `update` text group and the texts of `menu.info`; and the
+Updates section of the app's `AGENTS.md`, with `check:updates` in its checks. **Take the texts of
+the `update` group word for word,** typographic apostrophe included: the browser check finds its
+controls by them. The sheets join the first bundle here, so this is where the build starts to
+warn about its size: set `chunkSizeWarningLimit` as [performance.md](performance.md) says under
+"The first bundle, and what is in it".
 
 ## Reference files
 

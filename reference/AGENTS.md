@@ -212,7 +212,7 @@ pnpm check:updates
 pnpm perf
 ```
 
-Run every check before you call the work done. `pnpm release:check` compares the branch with `origin/main`, so fetch first, and pass `--base <ref>` for a stacked branch: it fails when the branch changes the app and adds no notes file (see Releases and deploys). CI runs the list down to the build. `pnpm format:check` fails on formatting, also of Markdown and JSON, and on imports that are out of order; `pnpm format` fixes both and changes nothing else. `pnpm lint` does not look at either. `pnpm dev` serves on port 5273.
+Run every check before you call the work done. `pnpm release:check` compares the branch with `origin/main`, so fetch first, and pass `--base <ref>` for a stacked branch: it fails when the branch changes the app and adds no notes file (see Releases and deploys). CI runs the list down to the build. After adding a route file, `pnpm typecheck` and `pnpm build` both fail ("not assignable to parameter of type 'keyof FileRoutesByPath'") until the plugin has written `src/routeTree.gen.ts` again: run `pnpm dev` once, or `pnpm exec vite build`, and commit the file. `pnpm format:check` fails on formatting, also of Markdown and JSON, and on imports that are out of order; `pnpm format` fixes both and changes nothing else. `pnpm lint` does not look at either. `pnpm dev` serves on port 5273.
 
 The last two drive Chromium (`pnpm exec playwright install chromium`, once). `check:updates` needs the build before it. `perf` needs a git history with the base in it, and takes a few minutes; on a change that touches no app path it has nothing to find.
 
