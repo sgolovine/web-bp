@@ -248,7 +248,11 @@ public/             static files: manifest, icons
 - **Time, ids and chance are parameters with real defaults,** so a test passes fixed values (see
   [state-and-storage.md](state-and-storage.md)).
 - **A module is replaced with `vi.mock`.** The code under test keeps importing it; nothing is
-  passed in.
+  passed in. The example is `src/ui/__tests__/require-dev-tools.test.ts`: the route guard imports
+  the settings store, the test replaces that module with `vi.mock('../../store/settings')` and
+  says what `loadSettings` returns in each case with `vi.mocked(loadSettings).mockReturnValue(…)`.
+  It is the only test in the reference that needs one. The stores are tested through a stubbed
+  `localStorage`, and most other code under test takes values.
 - **A browser object is replaced in one of two ways.** Where many functions read one global, the
   test stubs it: `vi.stubGlobal('localStorage', …)`, restored with `vi.unstubAllGlobals()`. The
   stores are tested this way. Where one function uses a part of `navigator`, `window` or
@@ -347,6 +351,7 @@ off; how areas under `src/` are named.
 | `src/store/util/persist.ts`, `src/install-prompt.ts` | A line-level and a file-level suppression, each with its reason |
 | `src/store/` and `src/ui/` | The folder layout in use |
 | `src/store/__tests__/` | Tests in the house style, with a helper in `__tests__/util/` |
+| `src/ui/__tests__/require-dev-tools.test.ts` | A module replaced with `vi.mock` |
 
 ## What broke before
 
