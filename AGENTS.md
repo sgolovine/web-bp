@@ -20,9 +20,9 @@ change web-bp itself.
 Copying looks faster and costs more:
 
 - A copied project carries its old versions into the new app. The versions in `reference/` are
-  what was verified in December 2026. The component library alone ships a new beta about every
-  week. A copy starts the new app months behind, and the first day goes to upgrades with nothing
-  to say which package broke what.
+  what was current in December 2026, and they are older every day this is read. The component
+  library alone ships a new beta about every week. A copy starts the new app behind, and the
+  first day goes to upgrades with nothing to say which package broke what.
 - A copy also brings a whole sample app that has to be found and deleted, and code that nobody
   working on the new app has read.
 
@@ -39,12 +39,14 @@ What to do instead takes a few minutes:
    the reference files the guide names, then write the pattern in your project with your own
    names and today's APIs.
 
-Reading a file in `reference/` and writing the same idea in your project is what the reference
-is for. Copying the folder, the package file or the lockfile is not.
+Taking one pattern's files as your model, after reading its guide, and making them yours is
+what the reference is for. Starting from a copy of the folder or of a folder inside it, copying
+the package file or the lockfile, or installing a version because the reference has it, is not.
 
 ## How to use it
 
-**You do not need to read this repository.** Read this page, then one guide.
+**You do not need to read this repository.** Read this page, then one guide. For a new app
+that one guide is the order of work, and it sends you to each of the others when its step comes.
 
 1. Find your task in the table below and open that guide.
 2. Read its rules, then the reference files it names. Each rule comes with its reason, and each

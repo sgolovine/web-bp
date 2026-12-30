@@ -84,7 +84,9 @@ The full table is [pitfalls.md](pitfalls.md). The ones that are asked about most
 
 ## How a guide is laid out
 
-Every topic guide has the same sections, so you can go straight to the one you need:
+Each guide about a part of the app has the same sections, so you can go straight to the one you
+need. (Five guides are laid out for their own job instead: `start-a-new-app.md`, `stack.md`,
+`working-with-the-owner.md`, `pitfalls.md` and `maintaining.md`.)
 
 1. **What it is and when you need it.**
 2. **The rules,** each with its reason. If you read one section, read this.

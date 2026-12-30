@@ -159,9 +159,10 @@ How to write it:
 
 ## Adding or changing a guide
 
-- Every topic guide has the same sections, in this order: what it is and when you need it; the
-  rules, each with its reason; how it works, with the load-bearing details called out; the
-  reference files; what broke before; what to re-check because tools change; where it came from.
+- Every guide about a part of the app has the same sections, in this order: what it is and when
+  you need it; the rules, each with its reason; how it works, with the load-bearing details
+  called out; the reference files; what broke before; what to re-check because tools change;
+  where it came from.
 - The file names are fixed, because guides, the index and the skill link to them. Do not rename
   one. A new guide gets a line in this folder's [README.md](README.md) and in the root
   `AGENTS.md`.

@@ -16,40 +16,59 @@ that step. You do not need the other guides before you begin.
 Copying the reference app looks faster. It is not, and it is forbidden:
 
 - **It carries old versions into the new app.** `reference/package.json` and `pnpm-lock.yaml`
-  hold December 2026. The UI SDK alone ships a new beta about every week. A copied lockfile starts
-  the new app months behind, with every bug fixed since, and you would spend the first day on
-  upgrades with nothing to tell you which breakage came from which package.
+  hold what was current in December 2026, and they are older every day this is read. The UI SDK
+  alone ships a new beta about every week. A copied lockfile starts the new app behind, without
+  the fixes made since, and the first day goes to upgrades with nothing to tell you which
+  breakage came from which package.
 - **It carries a whole app you did not ask for.** The reference has an Items feature, two themes,
   two languages, a moved screen with its redirect and a dev tools page with test benches. All of
   it would have to be found and deleted, and what is left behind is what the owner has had to ask
   agents to remove before.
 - **A pattern you port, you have read.** Each guide says which details are load-bearing and what
-  broke before. An agent that pasted the files has not read them and will break them on the first
-  change.
+  broke before. An agent that pasted the files has not read them, and tends to break them on the
+  first change.
 
 The right way is one command and a short tidy-up, both written out below and run on 30 December
-2026. Never copy `package.json`, `pnpm-lock.yaml`, `node_modules`, or the `reference/` folder as
-a whole. Reading a reference file and writing the same pattern in your project, with your names
-and today's APIs, is exactly what the reference is for.
+2026.
+
+Where the line is:
+
+- **Never:** start from a copy of `reference/` or of a folder inside it; copy `package.json`,
+  `pnpm-lock.yaml` or `node_modules`; install a version because the reference has it.
+- **Always:** add a dependency with `pnpm add`, which takes today's version, and type a script
+  into `package.json` as its guide gives it.
+- **What the reference is for:** once you have read a pattern's guide, take that pattern's files
+  as your model, one pattern at a time, and make them yours: your names, your key prefix, your
+  texts, today's APIs. A small rules file that a guide tells you to take as it is (`biome.json`,
+  the three `.grit` plugins) may be taken as it is, then checked against the tool you installed.
 
 ## Before you start
 
 ### Plan first
 
 A new app is structural work, and the owner's rule is a plan before code
-([working-with-the-owner.md](working-with-the-owner.md)). Reply with a short plan and wait for
-the go-ahead. The plan holds:
+([working-with-the-owner.md](working-with-the-owner.md)). Reply with a short plan, then stop: no
+command and no code until the owner says go. Silence is not a go-ahead. If they already told you
+to go ahead without a plan, the defaults below stand at once.
+
+**If the request does not say what the app is for, ask that first.** It is the one question with
+no default, and the sections and the first screens follow from it.
+
+The plan holds:
 
 - your answers to the five questions below, each marked as their answer or your default;
 - the sections and screens of the first version, kept small;
-- how the work lands: steps 1 and 2 as the base on `main`, because there is nothing to open a
-  pull request against yet, and every later step as a branch and a pull request;
+- how the work lands. A default to propose: steps 1 and 2 are the base on `main`, because there
+  is nothing to open a pull request against yet. Every later step is a branch in a worktree and a
+  pull request, each based on the one before while that is unmerged. Sixteen pull requests are
+  many to review, so say which steps you would group. You open them; the owner merges;
 - what you will need from the owner outside the repository, and at which step.
 
 ### Five questions, each with a default
 
-Ask them once, in the plan, with the default. If no answer comes, the default stands: go on, and
-list the defaults you used in your final report.
+Ask them once, in the plan, with the default. The go-ahead is for the plan. A question the owner
+left unanswered when they gave it takes its default: go on with it, and list the defaults you
+used in your final report.
 
 | Question | Default | Why it matters now |
 | --- | --- | --- |
@@ -80,8 +99,9 @@ Say this in the plan, so it does not come as a surprise in the middle. Details a
 [What the owner does outside the repository](#what-the-owner-does-outside-the-repository).
 
 1. A GitHub repository for the app, after step 2.
-2. A Cloudflare Pages project, an API token, two repository secrets and one variable, before
-   step 14.
+2. Before the pull request of step 14 is opened: a Cloudflare Pages project, an API token, two
+   repository secrets, and a `main` that accepts the workflow's push. With their go-ahead you set
+   one repository variable and push the first release tag.
 3. A look at the installed app on their iPhone after the first deploy. No agent can do that.
 
 ## The order of work
@@ -91,20 +111,20 @@ each step, and do not start the next one on a red check.
 
 | Step | What | Guide | Passes when |
 | --- | --- | --- | --- |
-| 1 | Scaffold and tidy | this guide | `pnpm exec tsc --noEmit`, `pnpm build` |
-| 2 | Lint, format, Wrangler | [code-style.md](code-style.md) | plus `pnpm lint`, `pnpm format:check`, `pnpm check` |
+| 1 | Scaffold and tidy | this guide | `pnpm typecheck`, `pnpm build` |
+| 2 | Lint, format, Wrangler | [code-style.md](code-style.md) | plus `pnpm lint`, `pnpm format:check` |
 | 3 | The app shell | [app-shell.md](app-shell.md), [mobile-and-ios.md](mobile-and-ios.md) | the same |
 | 4 | Styling and themes | [styling-and-themes.md](styling-and-themes.md) | the same |
 | 5 | State and storage, and the first tests | [state-and-storage.md](state-and-storage.md) | plus `pnpm test` |
 | 6 | The i18n foundation | [i18n.md](i18n.md) | plus `pnpm i18n:check` |
-| 7 | Navigation | [navigation.md](navigation.md), [sheets-and-dialogs.md](sheets-and-dialogs.md) | the same, and a look at 375px and 1280px |
+| 7 | Navigation | [navigation.md](navigation.md), [sheets-and-dialogs.md](sheets-and-dialogs.md) | the same, and a look at 320px, 375px and 1280px |
 | 8 | The first screens | [screens.md](screens.md), [sheets-and-dialogs.md](sheets-and-dialogs.md) | the same |
 | 9 | Menu, settings, Info, dev tools | [settings-and-info.md](settings-and-info.md) | the same |
 | 10 | Installable and offline | [pwa.md](pwa.md) | the build writes `dist/client/sw.js`; the app opens offline |
 | 11 | Versions and user notes | [releases-and-changelogs.md](releases-and-changelogs.md) | plus `pnpm release:check` |
 | 12 | Updates | [updates.md](updates.md) | plus `pnpm check:updates` |
 | 13 | CI | [ci-and-deploy.md](ci-and-deploy.md) | the CI run is green on a pull request |
-| 14 | The owner's setup, then the deploy workflow | [ci-and-deploy.md](ci-and-deploy.md) | the first Deploy run is green and the site opens |
+| 14 | The deploy workflow, once the owner's setup is confirmed | [ci-and-deploy.md](ci-and-deploy.md) | the first Deploy run is green and the site opens |
 | 15 | The performance gate | [performance.md](performance.md) | plus `pnpm perf` |
 | 16 | The app's own `AGENTS.md`, finished | this guide | a fresh agent can work from it |
 
@@ -123,9 +143,12 @@ node --version
 pnpm --version
 ```
 
+This guide was run with Node 24 and pnpm 12.15.0. If the machine has an older major version of
+either, stop and tell the owner: the pnpm commands below are pnpm 12's.
+
 Run the scaffold from the folder that will hold the project (the owner keeps projects in
-`~/Projects`). It makes a new folder named after the app, which must not exist yet. Replace `foo`
-with the folder name:
+`~/Projects`). It makes a new folder named after the app. If a folder of that name exists, stop
+and ask; do not scaffold over it. Replace `foo` with the folder name:
 
 ```sh
 pnpm dlx shadcn@latest init -t start -b ui-sdk -p nova -n foo --no-monorepo --no-rtl --no-pointer -y
@@ -181,38 +204,41 @@ What each part is for:
 | `pnpm add -D shadcn tailwindcss @tailwindcss/vite` | The scaffold lists these build tools under `dependencies` |
 | `packageManager`, `.node-version` | CI reads both, so it runs what your machine runs |
 | `version=0.1.0` | The scaffold has no version. Releases count from it (step 11) |
-| `pnpm approve '!…'` | Without it every install ends with "Agent skills awaiting approval" ([stack.md](stack.md)) |
+| `pnpm approve '!…'` | Without it every install ends with "Agent skills awaiting approval" ([stack.md](stack.md)). It writes `skills: false` for each package under `permissions:` in `pnpm-workspace.yaml` |
 
-Then five edits by hand:
+Nothing in the scaffold's code refers to the deleted sample files.
+
+Then seven edits by hand:
 
 1. **`vite.config.ts`**: remove the `devtools` import and its call from `plugins`. Turn on SPA
    mode: `tanstackStart({ spa: { enabled: true, prerender: { outputPath: '/index.html' } } })`.
    The output path is load-bearing: the default name is `_shell.html`, which the host does not
    serve at `/` ([app-shell.md](app-shell.md)).
 2. **`src/routes/__root.tsx`**: remove the two devtools imports and the `<TanStackDevtools />`
-   element.
+   element, and put the app's name in place of the title "TanStack Start Starter".
 3. **`components.json`**: set `"utils": "cn"`, so that components shadcn adds later import `cn`
    from the package.
 4. **`pnpm-workspace.yaml`**: remove the `unrs-resolver` and `msw` lines under `allowBuilds`.
    Nothing asks for them now.
 5. **`tsconfig.json`**: remove `eslint.config.js` and `prettier.config.js` from `include`.
+6. **`package.json`**: give the `dev` script a port of its own in place of 3000, so that two apps
+   can run at once on the owner's machine. Choose one that no tool takes by default (not 3000,
+   5173 or 4173; the reference app has 5273), and write it into the app's `AGENTS.md` in step 2.
+7. **`README.md`**: replace the template with a few lines about this app.
 
-Give the `dev` script a port of its own in place of 3000 (the reference app uses 5273), so that
-two apps can run at once on the owner's machine. Replace the template `README.md` with a few
-lines about this app.
-
-Now the checks:
+Now the checks. The scaffold already has a `typecheck` script (`tsc --noEmit`):
 
 ```sh
 pnpm install --frozen-lockfile     # exit 0: this is what CI runs
-pnpm exec tsc --noEmit
+pnpm typecheck
 pnpm build
 ls dist/client/index.html          # the prerendered shell
 ls dist/client/404.html            # must NOT exist: it would turn off the host's fallback
 ```
 
-The build log says `Prerendered 1 pages: - /`. Commit. The scaffold's own commit and this one are
-the base of the repository.
+The build log says `Prerendered 1 pages: - /`. Commit, with a Conventional Commit message such as
+`chore: tidy the scaffold`. The scaffold's own commit and this one are the base of the
+repository.
 
 **If an install stops with `ERR_PNPM_IGNORED_BUILDS`, or installs an older version than you
 expected,** that is pnpm working as intended. Read "pnpm 12: three rules that stop a scaffold" in
@@ -220,18 +246,26 @@ expected,** that is pnpm working as intended. Read "pnpm 12: three rules that st
 
 ### Step 2: lint, format, Wrangler
 
-Read [code-style.md](code-style.md) first. Then:
+Read [code-style.md](code-style.md) first; its "Set it up in a new app" is this step, and it
+says how to prove that each rule fires. In short:
 
 ```sh
 pnpm add -D -E @biomejs/biome
 ```
 
-Write `biome.json` and the three plugin files in `biome-plugins/` after
-`reference/biome.json` and `reference/biome-plugins/`. Set `$schema` in `biome.json` to the Biome
-version you installed. Add the scripts `lint`, `format`, `format:check` and `check` as
-`reference/package.json` has them. One detail in them is load-bearing: `format` and
-`format:check` run `biome check` with the linter off, not `biome format`, because only
-`biome check` looks at import order.
+Take `biome.json` and the three plugin files in `biome-plugins/` from `reference/biome.json` and
+`reference/biome-plugins/`, and set `$schema` in `biome.json` to the Biome version you installed.
+Add four scripts to `package.json`:
+
+```json
+"lint": "biome lint .",
+"format": "biome check --write --linter-enabled=false .",
+"format:check": "biome check --linter-enabled=false .",
+"check": "biome check ."
+```
+
+`format` and `format:check` run `biome check` with the linter off, not `biome format`, because
+only `biome check` looks at import order.
 
 Then bring the scaffold's own files in line, once, while the repository is still small:
 
@@ -266,14 +300,20 @@ pnpm build
 pnpm exec wrangler pages dev dist/client --port <a free port>
 ```
 
-Do not use `vite preview` for that: it is not the host.
+The command keeps running until you stop it. `/` and any unknown path both answer with the app's
+page. From here on this is how you look at a build; do not use `vite preview`, which is not the
+host.
 
 Start the app's `AGENTS.md` now, with the sections that are already true (dependencies, code
 style, checks), and a `CLAUDE.md` that holds the one line `@AGENTS.md`. See
 [The app's own AGENTS.md](#the-apps-own-agentsmd).
 
-**This is the moment for the GitHub repository** (the owner's step 1 below). From here on, each
-step is a branch and a pull request, merged with a merge commit.
+Commit (`chore: add Biome and Wrangler`, or one commit for each).
+
+**This is the moment for the GitHub repository** (the first row of the owner's table below). From
+here on, each step is a branch in a worktree and a pull request, merged by the owner with a merge
+commit. If the repository does not exist yet when step 3 is ready, go on in local branches and
+open the pull requests when it does; do not stop to wait.
 
 ### Steps 3 to 9: the app
 
@@ -316,8 +356,11 @@ After each step: every check so far, and a look at the screen
   are made once and committed. Check offline use on the build, never on the dev server.
 - **Step 11, versions and user notes.** `changelog/pending/`, the release script and its tests,
   `public/releases.json` and `CHANGELOG.md` with version 0.1.0 in them, `VITE_APP_VERSION`, and
-  `pnpm release:check`. Nothing here needs GitHub yet: the script's tests run in scratch
-  repositories.
+  `pnpm release:check`. The script's tests run in scratch repositories and need nothing outside.
+  When this step is on `main`, the first release tag goes on that commit ("The first release of a
+  new app" in [releases-and-changelogs.md](releases-and-changelogs.md)): `git tag v0.1.0`, then
+  `git push origin v0.1.0`. That is a push: ask the owner first. Releases count from this tag,
+  and without it the release script stops.
 - **Step 12, updates.** [updates.md](updates.md) has its own order under "Add it to a new app";
   follow it. `pnpm check:updates` drives Chromium: run `pnpm exec playwright install chromium`
   once first. This is the part that took four rounds to get right in xcats. Do not simplify it.
@@ -329,12 +372,13 @@ request and watch its own run go green: **these workflows have never run on GitH
 first run in your app is the first real test of them. Read each failure before you change
 anything, and report what you had to change so web-bp can be corrected.
 
-Step 14 has a hard order:
+Step 14 is `.github/workflows/deploy.yml`, and it has a hard order:
 
-1. Give the owner the setup list below. Wait until they say it is done.
+1. Give the owner the setup list below. Wait until they say it is done. Work on step 15
+   meanwhile; it does not depend on the deploy.
 2. Confirm what you can see: `gh secret list` and `gh variable list` show the names (not the
    values), and `git ls-remote --tags origin` shows the first tag.
-3. Only then open the pull request that adds `.github/workflows/deploy.yml`.
+3. Only then open the pull request that adds the workflow.
 
 **Do not merge, or ask to merge, the deploy workflow before the setup exists.** In xcats the
 workflow reached `main` first, and the next fourteen runs failed. The reference workflow now
@@ -348,26 +392,32 @@ the tag.
 so it needs a git history, and it takes a few minutes. Write its journeys for your app's own
 screens.
 
+### Step 16: finish the app's own AGENTS.md
+
+By now the file has a section for each pattern, written as its step landed. Read it once from the
+top as an agent that has never seen the app, and fix what is missing or no longer true. See
+[The app's own AGENTS.md](#the-apps-own-agentsmd).
+
 ## What the owner does outside the repository
 
-Give the owner this list in the plan, and again when the step comes. These need their accounts;
-do not try to do them yourself, and never ask for a token in the conversation.
+Give the owner this list in the plan, and again when the step comes. Most of it needs their
+accounts: do not try to do those rows yourself, and never ask for a token in the conversation.
+"Set it up" in [ci-and-deploy.md](ci-and-deploy.md) has each row in full, with the commands.
 
-| When | What the owner does | Why then |
-| --- | --- | --- |
-| After step 2 | Creates the GitHub repository (or tells you to), and pushes `main`. Merges are merge commits, not squashes | Later steps are pull requests. The release script reads each commit |
-| Before step 14 | Creates the Cloudflare Pages project: `pnpm exec wrangler login`, then `pnpm exec wrangler pages project create <name> --production-branch main` | The deploy does not create it |
-| Before step 14 | Makes a Cloudflare API token with the permission Account, Cloudflare Pages, Edit, and saves it as the repository secret `CLOUDFLARE_API_TOKEN` | The deploy uploads with it |
-| Before step 14 | Saves the Cloudflare account id as the repository secret `CLOUDFLARE_ACCOUNT_ID` | The same |
-| Before step 14 | Saves the project's name as the repository variable `CLOUDFLARE_PROJECT_NAME` | The workflow reads the name from it |
-| Before step 14 | If `main` is protected: an exception for GitHub Actions | The release commit is pushed by the workflow's own token |
-| Before step 14 | Pushes the first release tag, or tells you to: `git tag v0.1.0` on the commit whose `package.json` says 0.1.0, then `git push origin v0.1.0` | Releases count from the last tag |
-| After the first deploy | Installs the app on their iPhone and goes through the device checklist in [mobile-and-ios.md](mobile-and-ios.md) | Nobody else can. Chromium at 375px is not an iPhone |
-| After the second deploy | Watches the update arrive in the installed app ("What to watch on the first real update" in [updates.md](updates.md)) | The update path on iOS is reasoning until a phone has shown it |
+| When | What | Who | Why then |
+| --- | --- | --- | --- |
+| After step 2 | A GitHub repository for the app, with `main` pushed. Pull requests merge with a merge commit, not a squash | The owner, or you if they say so | Later steps are pull requests. The release script reads each commit |
+| After step 11 | The first release tag: `git tag v0.1.0` on `main`, then `git push origin v0.1.0` | You, with the owner's go-ahead: it is a push | Releases count from the last tag |
+| Before step 14's pull request | A Cloudflare Pages project: `pnpm exec wrangler login`, then `pnpm exec wrangler pages project create <name> --production-branch main` | The owner: the login opens their browser | The deploy does not create it |
+| Before step 14's pull request | A Cloudflare API token with the permission Account, Cloudflare Pages, Edit, saved as the repository secret `CLOUDFLARE_API_TOKEN` | The owner | The deploy uploads with it |
+| Before step 14's pull request | The Cloudflare account id as the repository secret `CLOUDFLARE_ACCOUNT_ID` | The owner | The same |
+| Before step 14's pull request | The project's name as the repository variable `CLOUDFLARE_PROJECT_NAME` | You, with the owner's go-ahead: it is not a secret | The workflow reads the name from it |
+| Before step 14's pull request | If `main` is protected: an exception for GitHub Actions | The owner | The release commit is pushed by the workflow's own token |
+| After the first deploy | The app installed on their iPhone, and the device checklist in [mobile-and-ios.md](mobile-and-ios.md) | The owner | Nobody else can. Chromium at 375px is not an iPhone |
+| After the second deploy | The update arriving in the installed app ("What to watch on the first real update" in [updates.md](updates.md)) | The owner | The update path on iOS is reasoning until a phone has shown it |
 
 The two `wrangler` commands were not run by anyone for web-bp: they need the owner's account.
 Their arguments were checked against `--help` on 30 December 2026.
-[ci-and-deploy.md](ci-and-deploy.md) has the setup in full.
 
 ## The app's own AGENTS.md
 
@@ -392,8 +442,8 @@ A first version is small: the sections the owner named, working, installable and
 It is done when all of this is true.
 
 1. **A clean install passes:** `pnpm install --frozen-lockfile`.
-2. **Every check in the app's `AGENTS.md` passes,** run, not assumed: `pnpm lint`,
-   `pnpm format:check`, `pnpm check`, `pnpm typecheck`, `pnpm i18n:check`, `pnpm test`,
+2. **Every check in the app's `AGENTS.md` passes,** run, not assumed: `pnpm release:check`,
+   `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm i18n:check`, `pnpm test`,
    `pnpm build`, `pnpm check:updates`, `pnpm perf`.
 3. **You looked at it.** Serve the build with `wrangler pages dev` and open every screen at 375px
    and at 1280px, in light and in dark: the first-visit page, each section, a sheet, a
@@ -434,14 +484,14 @@ It will. This guide records 30 December 2026.
 ## What was run to write this guide
 
 On 29 and 30 December 2026, with Node 24.22.1 and pnpm 12.15.0, in an empty folder under `/tmp`:
-the scaffold command; every command of the tidy-up, in the order given; the five edits; a clean
-`pnpm install --frozen-lockfile`; `pnpm exec tsc --noEmit`; `pnpm build`, with
+the scaffold command; every command of the tidy-up, in the order given; edits 1 to 5; a clean `pnpm
+install --frozen-lockfile`; `pnpm exec tsc --noEmit` and `pnpm typecheck`; `pnpm build`, with
 `dist/client/index.html` present and no `404.html`; Biome with the reference's `biome.json` and
-plugins, `pnpm exec biome check --write .`, then `pnpm lint`, `pnpm format:check` and
-`pnpm check` green after the two fixes; `pnpm add -D wrangler` with its error,
-`pnpm approve-builds workerd` and a clean install after it; `wrangler pages dev` answering `/`
-and an unknown path with the shell; `pnpm add -D vitest` and `vitest run` exiting 1 with no test
-file; `gh secret list`, `gh variable list` and `git ls-remote --tags origin`.
+plugins and the four scripts, `pnpm exec biome check --write .`, then `pnpm lint`, `pnpm
+format:check` and `pnpm check` green after the two fixes; `pnpm add -D wrangler` with its error,
+`pnpm approve-builds workerd` and a clean install after it; `wrangler pages dev` answering `/` and
+an unknown path with the shell; `pnpm add -D vitest` and `vitest run` exiting 1 with no test file;
+`gh secret list`, `gh variable list` and `git ls-remote --tags origin`.
 
 Steps 3 to 16 were not rehearsed as a port into a fresh project. What they describe is the
 reference app, which passes its checks ([stack.md](stack.md), "What was run"). The first agent to
