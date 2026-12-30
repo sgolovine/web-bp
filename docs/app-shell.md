@@ -281,6 +281,7 @@ Five kinds, each with its place.
 | Unknown path | `notFoundComponent: () => <Navigate to="/" replace />` on the root route | `src/routes/__root.tsx` |
 | A screen moved | A route file at the old path with only `beforeLoad: () => { throw redirect({ to, replace: true }) }` | `src/routes/_app/menu_.theme.tsx` |
 | A search param was renamed | The old name stays in the validator; `beforeLoad` redirects to the new one | `src/routes/_app/items.tsx`, `movedItemsSearch` in `src/ui/util/search.ts` |
+| `/`, when the first section has a path of its own | A route file at `/` with only that `beforeLoad` | `navigation.md`, "When the first section has screens below it"; the reference's Home is at `/` and has no such route |
 | A screen that needs a condition | `beforeLoad` checks and throws a redirect | `src/ui/util/require-dev-tools.ts`, `src/routes/_app/menu_.language.tsx` |
 | The thing a URL names is gone | The route component renders `<Navigate to="/items" replace />` | `src/routes/_app/items_.$itemId.tsx` |
 
