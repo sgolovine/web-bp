@@ -71,9 +71,10 @@ The plan holds:
   pull request, each based on the one before while that is unmerged. Fourteen pull requests are
   many to review, so say which steps you would group. You open them; the owner merges;
 - what you will need from the owner outside the repository, and at which step;
-- the date web-bp was last verified, when it is more than two months back. It is under
-  [What was run to write this guide](#what-was-run-to-write-this-guide). The tools have moved since then, so expect more to differ from
-  these guides, and the owner may want web-bp checked first ([maintaining.md](maintaining.md)).
+- the date web-bp was last verified, when it is more than two months back. It is under [What was run
+  to write this guide](#what-was-run-to-write-this-guide). The tools have moved since then, so
+  expect more to differ from these guides, and the owner may want web-bp checked first
+  ([maintaining.md](maintaining.md)).
 
 ### Five questions, each with a default
 
@@ -392,24 +393,23 @@ there yet, for one, is answered by the host with the app's page.
   of `@swc/core`: answer no, `pnpm approve-builds '!@swc/core'` ([stack.md](stack.md), rule 2).
   Add the `setupFiles` line to `vitest.config.ts`. From this step on, no text is typed into a
   component.
-- **Step 7, navigation.** The sections table, the bottom bar, the header, and the drawer from
-  `md`. The drawer is not a shadcn component here: `pnpm add vaul`, take
-  `src/components/ui/drawer.tsx` as it is, and with it the last block of `src/css/index.css`,
-  which is the drawers' answer to Reduce Motion
-  ([sheets-and-dialogs.md](sheets-and-dialogs.md)). Do not run `pnpm exec shadcn add drawer`: it
-  installs the UI SDK's drawer over the wrapper. Every other component comes with
-  `pnpm exec shadcn add <name>`: [stack.md](stack.md), under shadcn/ui, says how to get past its
-  overwrite question and why a fresh component fails lint. Each section needs its route file
-  now, since the bar's links are typed against the routes: an empty hub is enough. Look at this step in a browser at 375px,
-  320px and 1280px before you go on: the bar is where most iOS layout bugs started.
-- **Step 8, the first screens.** A hub for each section, then the screens below it, each as its
-  own route. The responsive sheet and the confirmation come in with the first screen that needs
-  them. The `Toaster` goes into the root route with the first toast, and `useSaveFailed` into
-  `App` with it. After adding a route file, run `pnpm dev` once, or `pnpm exec vite build`,
-  before `pnpm typecheck`: the plugin writes `src/routeTree.gen.ts` then, and until it has, the
-  new route is a type error. From step 10 on `pnpm build` type-checks first, so it fails on
-  the same error and does not get as far as writing the file. If the first section is at `/` and has screens below it, read "Not
-  covered" under "The active state" in [navigation.md](navigation.md) first.
+- **Step 7, navigation.** The sections table, the bottom bar, the header, and the drawer from `md`.
+  The drawer is not a shadcn component here: `pnpm add vaul`, take `src/components/ui/drawer.tsx` as
+  it is, and with it the last block of `src/css/index.css`, which is the drawers' answer to Reduce
+  Motion ([sheets-and-dialogs.md](sheets-and-dialogs.md)). Do not run `pnpm exec shadcn add drawer`:
+  it installs the UI SDK's drawer over the wrapper. Every other component comes with `pnpm exec
+  shadcn add <name>`: [stack.md](stack.md), under shadcn/ui, says how to get past its overwrite
+  question and why a fresh component fails lint. Each section needs its route file now, since the
+  bar's links are typed against the routes: an empty hub is enough. Look at this step in a browser
+  at 375px, 320px and 1280px before you go on: the bar is where most iOS layout bugs started.
+- **Step 8, the first screens.** A hub for each section, then the screens below it, each as its own
+  route. The responsive sheet and the confirmation come in with the first screen that needs them.
+  The `Toaster` goes into the root route with the first toast, and `useSaveFailed` into `App` with
+  it. After adding a route file, run `pnpm dev` once, or `pnpm exec vite build`, before `pnpm
+  typecheck`: the plugin writes `src/routeTree.gen.ts` then, and until it has, the new route is a
+  type error. From step 10 on `pnpm build` type-checks first, so it fails on the same error and does
+  not get as far as writing the file. If the first section is at `/` and has screens below it, read
+  "Not covered" under "The active state" in [navigation.md](navigation.md) first.
 - **Step 9, Menu, settings, Info, dev tools.** The Menu's rows, Appearance, the confirmation
   switches if the app has confirmations, Info, and the dev tools page behind its switch. Info's
   Version row arrives in step 11, and "Check for updates" in step 12 with the dev tools' update

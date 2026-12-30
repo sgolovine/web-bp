@@ -424,10 +424,10 @@ Walk the chain in order. Set `site` to the deployed URL.
    curl -s "$site/releases.json" | head -c 300
    ```
 
-   If they match, look at the last run of the Deploy workflow. A run that made no release says
-   "No release, so no deploy." That is correct for a merge that did not change the app. A run by hand
-   or a rerun is the one case where the versions match and a new worker is still deployed: the
-   sheet then opens with "A new version of Starter is ready." and no notes.
+   If they match, look at the last run of the Deploy workflow. A run that made no release says "No
+   release, so no deploy." That is correct for a merge that did not change the app. A run by hand or
+   a rerun is the one case where the versions match and a new worker is still deployed: the sheet
+   then opens with "A new version of Starter is ready." and no notes.
 2. **Is the worker file new, and served fresh?**
 
    ```sh

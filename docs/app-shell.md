@@ -27,8 +27,8 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
    paths.
 2. **Nothing in the root route's render path touches a browser global.** No `window`, `document`,
    `localStorage`, `navigator` or `matchMedia`, in the component or in anything it imports and runs
-   while rendering. The build renders the shell in Node, where they do not exist: the build fails, or
-   worse, the shell differs from the first client render.
+   while rendering. The build renders the shell in Node, where they do not exist: the build fails,
+   or worse, the shell differs from the first client render.
 3. **Routes render in the browser only.** Wrap `<Outlet />` in `ClientOnly` in the root route.
    Routes read saves from `localStorage` while they render, and the prerendered shell has no route
    content, so the first client render must have none either. Without the wrapper React throws
@@ -36,13 +36,13 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 4. **Code that runs as a file loads and needs the browser sits behind
    `typeof window !== 'undefined'`.** Module-level code runs in Node during the build too.
 5. **Three gates stand before the routes, outermost first: storage, language, first visit.** Each
-   one protects the next: the language gate reads the settings save, and the first-visit gate decides
-   by what is in storage. The order is load-bearing.
-6. **Every screen is a route.** A link, Back and a reload must all land on the same screen. No screen
-   lives in component state.
-7. **A screen below a section is a sibling route file, `_app/<section>_.<screen>.tsx`.** The trailing
-   underscore keeps the URL (`/items/new`) and takes the screen out of the section's component, so
-   the hub does not wrap it and does not need an `<Outlet />`.
+   one protects the next: the language gate reads the settings save, and the first-visit gate
+   decides by what is in storage. The order is load-bearing.
+6. **Every screen is a route.** A link, Back and a reload must all land on the same screen. No
+   screen lives in component state.
+7. **A screen below a section is a sibling route file, `_app/<section>_.<screen>.tsx`.** The
+   trailing underscore keeps the URL (`/items/new`) and takes the screen out of the section's
+   component, so the hub does not wrap it and does not need an `<Outlet />`.
 8. **A route says what it is; no list of paths says it for the route.** A full-screen task sets
    `staticData: { fullScreen: true }` and one module reads it. xcats kept three path lists for
    this, and each new screen had to be added to all three.
@@ -58,9 +58,9 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 12. **A URL that ever shipped keeps working.** A moved screen leaves a redirect-only route behind; a
     renamed search param stays in the validator and is redirected. Both get a test. A bookmark, a
     shared link or an installed app's shortcut may hold the old address for years.
-13. **The page scrolls, not a container.** The header is `sticky`, the bottom bar is `fixed`, and the
-    content is padded by what the bar covers. The router then restores scroll by itself, and on iOS a
-    tap on the status bar scrolls to the top. The owner chose this model over xcats' inner
+13. **The page scrolls, not a container.** The header is `sticky`, the bottom bar is `fixed`, and
+    the content is padded by what the bar covers. The router then restores scroll by itself, and on
+    iOS a tap on the status bar scrolls to the top. The owner chose this model over xcats' inner
     scrollers.
 14. **A route that throws shows one plain error screen, set once on the router.**
     `defaultErrorComponent` in `src/router.tsx`: a few words and one "Reload" button. Without it a
@@ -102,8 +102,8 @@ Three facts about the output that other guides depend on:
   a script that runs after `vite build` (see `pwa.md`).
 - The shell's inline bootstrap script differs on every build, so `index.html` changes on every
   build even when no source changed (see `updates.md`).
-- The host must not find a `404.html` in the output. Cloudflare Pages serves `index.html` for unknown
-  paths only when there is no `404.html` (see `ci-and-deploy.md`).
+- The host must not find a `404.html` in the output. Cloudflare Pages serves `index.html` for
+  unknown paths only when there is no `404.html` (see `ci-and-deploy.md`).
 
 `vite preview` in a Start project starts Start's own Node server, which renders the app on the
 server. That is not what the host does. To look at the build the way users get it, serve

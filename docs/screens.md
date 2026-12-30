@@ -100,8 +100,8 @@ Load-bearing:
 
 - **The inner row is `h-12` and never wraps.** The title is `truncate`. Whatever is added goes in
   the end slot or behind the info button.
-- **The leave button is 44px** (`size="icon-xl"`), with an `aria-label`. With `leave: 'close'` the type
-  requires `closeLabel` ("Close new item"): a cross with no name is the usual miss.
+- **The leave button is 44px** (`size="icon-xl"`), with an `aria-label`. With `leave: 'close'` the
+  type requires `closeLabel` ("Close new item"): a cross with no name is the usual miss.
 - **Focus moves to the leave button when the screen mounts**, with `preventScroll: true`. The link
   that led here is gone, so focus needs a home; and without `preventScroll` a deep link would lose
   its restored scroll position.
