@@ -29,6 +29,8 @@ export const APP_PATHS: readonly string[] = [
   'infra/pages/',
   'scripts/build-sw/',
   'vite.config.ts',
+  // Vite reads it: the `@/` alias (`resolve.tsconfigPaths`) and the options that shape the output
+  'tsconfig.json',
 ];
 
 /** The sections of the technical changelog, by Conventional Commit type. */

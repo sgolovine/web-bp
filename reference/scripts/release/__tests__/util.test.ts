@@ -52,6 +52,7 @@ describe('what counts as the app', () => {
     'infra/pages/_headers',
     'scripts/build-sw/const.ts',
     'vite.config.ts',
+    'tsconfig.json',
   ])('counts %s', (path) => {
     expect(isAppFile(path)).toBe(true);
   });

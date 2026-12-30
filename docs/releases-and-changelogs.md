@@ -187,6 +187,7 @@ export const APP_PATHS: readonly string[] = [
   'infra/pages/',
   'scripts/build-sw/',
   'vite.config.ts',
+  'tsconfig.json',
 ];
 ```
 
@@ -195,9 +196,9 @@ deployed site. A folder of content the build reads, a config folder, a second bu
 goes here on the day the build starts to read it. If one is missing, a change to it merges, makes
 no release, and never reaches users, with nothing red anywhere.
 
-The reference's list has one such hole: `tsconfig.json`. Vite reads it for the `@/` alias
-(`resolve.tsconfigPaths` in `vite.config.ts`) and for the compiler options that shape the output,
-so a change to that file alone makes no release there. List it in a new app.
+`tsconfig.json` is the entry that is easy to miss, because it looks like tooling. Vite reads it
+for the `@/` alias (`resolve.tsconfigPaths` in `vite.config.ts`) and for the compiler options that
+shape the output. The reference's list lacked it until a review asked what the build reads.
 
 A release can have no notes at all: every file said `Internal`, or someone pushed to `main`
 directly. It still updates every user, and the sheet then says "Small fixes and improvements."
