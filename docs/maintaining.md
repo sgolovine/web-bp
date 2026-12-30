@@ -186,7 +186,7 @@ you verify one, write what happened into its guide and remove it here and from t
 | Safari and WebKit | `pnpm check:updates` and `pnpm perf` drive Chromium only, because Playwright runs service workers only there. Nothing was run in WebKit | The owner on a device |
 | The Portuguese texts | Written by an agent, not read by a fluent reader. The language is marked `draft`, so it is not offered to users | The owner |
 | Node 26 | It is the Active LTS. Everything here ran on Node 24 | An agent, when the owner moves |
-| pnpm newer than 12.15.0 | Not tried. Where build decisions are written already changed inside pnpm 12 | An agent, at the next full check |
+| pnpm newer than 12.15.0 | Not tried. 12.15.0 already writes build decisions in two forms (`allowBuilds` and `permissions`); which one a newer pnpm prefers is not known | An agent, at the next full check |
 | The order of work as a port | Steps 1 and 2 of [start-a-new-app.md](start-a-new-app.md) were run in an empty folder. Steps 3 to 16 describe the reference app and were never carried out as a port into a fresh scaffold | The first agent to start a real app |
 | The skill's GitHub fallback | On 30 December 2026 the owner's `web-bp` repository on GitHub existed and was empty: nothing had been pushed. `gh repo clone web-bp <folder>` found it and cloned an empty repository. Until `main` is pushed, the skill works only with the local checkout | The owner, by pushing |
 | The UI SDK drawer against vaul | The owner chose vaul when the UI SDK was at beta.24. Nobody compared today's UI SDK drawer with vaul on an iPhone | The owner, with both built on the dev tools page |

@@ -127,8 +127,8 @@ permissions:
     build: true
 ```
 
-The reference app keeps the older form, which pnpm 12.15.0 also accepts (a clean
-`pnpm install --frozen-lockfile` passed with each form):
+The scaffold and the reference app write the same decision in another form, `allowBuilds`, which
+pnpm 12.15.0 accepts as well (a clean `pnpm install --frozen-lockfile` passed with each form):
 
 ```yaml
 allowBuilds:
@@ -198,8 +198,8 @@ date.
 - **Set aside:** an `.npmrc`. The scaffold writes one with `legacy-peer-deps=true`; delete it.
   Settings live in `pnpm-workspace.yaml`.
 - **Moving:** the pin is 12.15.0 and the latest 12.x on 30 December 2026 was 12.31.0; nobody read
-  what changed between them. pnpm 13 is in alpha. Where a build decision is written changed inside
-  pnpm 12 (rule 2 above), so read what your pnpm writes.
+  what changed between them. pnpm 13 is in alpha. A build decision can be written in two forms
+  (rule 2 above), so read what your pnpm writes.
 - **For a new app:** pin the pnpm on the owner's machine:
   `npm pkg set packageManager="pnpm@$(pnpm --version)"`.
 - **Check:** `npm view pnpm version dist-tags`, then `pnpm approve-builds --help` and
@@ -525,7 +525,7 @@ The short list to look at first when something does not match a guide.
 | Cloudflare | New projects are pointed to Workers static assets | Stay on Pages until the owner decides |
 | vaul | No release since December 2024; marked unmaintained | Keep it behind the one wrapper, so it can be replaced in one file |
 | The scaffold | It ships ESLint, Prettier, devtools, TypeScript 6 and `"latest"` ranges | Tidy it ([start-a-new-app.md](start-a-new-app.md)). Expect the list to change |
-| pnpm | 12.31.0 is out; 12.15.0 is pinned. Build decisions moved under `permissions` | Use the form your pnpm writes |
+| pnpm | 12.31.0 is out; 12.15.0 is pinned. `approve-builds` writes its decisions under `permissions`, the scaffold under `allowBuilds` | Either form works on 12.15.0. Use the one your pnpm writes |
 | The registry | In one day: `lucide-react` 1.97.0, `i18next-cli` 1.100.1, `tsx` 4.23.18 | Expected. Take what pnpm allows |
 
 ## What was run

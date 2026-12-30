@@ -100,8 +100,8 @@ Say this in the plan, so it does not come as a surprise in the middle. Details a
 
 1. A GitHub repository for the app, after step 2.
 2. Before the pull request of step 14 is opened: a Cloudflare Pages project, an API token, two
-   repository secrets, and a `main` that accepts the workflow's push. With their go-ahead you set
-   one repository variable and push the first release tag.
+   repository secrets, and a `main` that accepts the workflow's push. With their go-ahead you
+   push the first release tag after step 11 and set one repository variable.
 3. A look at the installed app on their iPhone after the first deploy. No agent can do that.
 
 ## The order of work
