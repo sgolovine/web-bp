@@ -56,8 +56,11 @@ and taps, [settings-and-info.md](settings-and-info.md) for the Appearance screen
 - **Reach for these in order:** Tailwind classes on the element; a CSS module
   (`src/css/<name>.module.css`) where Tailwind can't express it; plain CSS (`src/css/<name>.css`)
   only for what neither can do, such as global keyframes. The owner dictated this order.
-- **No `!important`,** and no Tailwind `!` suffix of your own. The layer order (below) already lets
-  a utility beat a component's base style. When a class does not win, find out why.
+- **No `!important`,** and no Tailwind `!` suffix, in your code or in a generated component. The
+  layer order (below) already lets a utility beat a component's base style. When a class does not
+  win, find out why. shadcn's badge came with one, `[&>svg]:size-3!`, and it was removed: the
+  selector `.badge > svg` already outweighs an icon's own `size-4`, and an icon in a badge measured
+  12px with and without the `!`. `shadcn add badge` writes it again; take it out again.
 - **Another look is a variant, not a fight.** A component that needs a second size or color gets a
   variant (`size="xl"` on `Button` in `src/components/ui/button.tsx`), not classes that override the
   ones it has.
