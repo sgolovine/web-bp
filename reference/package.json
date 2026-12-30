@@ -6,9 +6,9 @@
   "packageManager": "pnpm@12.15.0",
   "scripts": {
     "dev": "vite dev --port 5273",
-    "build": "tsc -b && vite build && tsx scripts/build-sw/build-sw.ts",
+    "build": "tsc --noEmit && vite build && tsx scripts/build-sw/build-sw.ts",
     "preview": "cp infra/pages/_headers dist/client/_headers && WRANGLER_HIDE_BANNER=true wrangler pages dev dist/client --port 4273 --compatibility-date=2026-12-17",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:updates": "tsx scripts/check-updates/check-updates.ts",
     "perf": "tsx scripts/perf/perf.ts",

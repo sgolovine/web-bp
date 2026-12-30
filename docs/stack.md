@@ -52,7 +52,7 @@ A new app takes the versions current on the day it is scaffolded
 | pnpm | Package manager, pinned in `packageManager` | 12.15.0 |
 | TanStack Start, TanStack Router | The framework, in SPA mode: file routes, one prerendered shell, a static site | `@tanstack/react-start` 1.170.3, `@tanstack/react-router` 1.172.1 |
 | React | UI | `react`, `react-dom` 19.3.1 |
-| TypeScript | Type checks (`tsc -b`); the native compiler | 7.1.2 |
+| TypeScript | Type checks (`tsc --noEmit`); the native compiler | 7.1.2 |
 | Vite | Dev server and build (Rolldown) | `vite` 8.4.6, `@vitejs/plugin-react` 6.4.0 |
 | Tailwind CSS | Styling, with tokens in CSS | `tailwindcss`, `@tailwindcss/vite` 4.3.5; `tw-animate-css` 1.5.0 |
 | shadcn/ui | Adds components as source files, on the `ui-sdk` base | `shadcn` 4.24.1, style `ui-sdk-nova` |
@@ -241,7 +241,8 @@ date.
 
 ### TypeScript
 
-- **For:** `tsc -b` as the type check; Vite does the compiling.
+- **For:** `tsc --noEmit` as the type check, which is the scaffold's `typecheck` script; Vite does
+  the compiling. The build runs it first.
 - **Why 7:** it is the current compiler (the native one). The package is still `typescript` and
   the command still `tsc`.
 - **Moving:** the scaffold installs TypeScript 6. Moving a fresh scaffold to 7.1.2 type-checked

@@ -81,7 +81,7 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 `pnpm build` is three steps, and the last writes the worker:
 
 ```json
-"build": "tsc -b && vite build && tsx scripts/build-sw/build-sw.ts"
+"build": "tsc --noEmit && vite build && tsx scripts/build-sw/build-sw.ts"
 ```
 
 `scripts/build-sw/build-sw.ts` calls `generateSW` from `workbox-build` with the options in
