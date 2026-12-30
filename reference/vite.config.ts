@@ -25,10 +25,13 @@ export default defineConfig({
   },
   // reads `paths` from tsconfig.json, so the `@/` alias is written once
   resolve: { tsconfigPaths: true },
-  // React, the router and the UI SDK make one chunk of about 620 kB (210 kB gzipped). The limit
-  // sits just above it, so that the warning still means something: a dependency got in.
+  // The first bundle is about 777 kB (263 kB gzipped): React, the UI SDK, the router, i18next
+  // with the English texts, and the drawer under the update sheet. The first screen or the offer
+  // of an update needs each of them. The limit sits just above that size, so that the warning
+  // still means something: a dependency got in. Find it before you raise the limit, and after an
+  // upgrade that moves the size, set the limit just above the new one.
   build: {
-    chunkSizeWarningLimit: 700,
+    chunkSizeWarningLimit: 800,
     // translation chunks carry their language in the name, so the service worker build can
     // leave out the ones this build doesn't offer
     rolldownOptions: { output: { chunkFileNames: localeChunkName } },

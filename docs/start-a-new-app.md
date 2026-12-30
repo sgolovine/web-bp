@@ -395,6 +395,11 @@ the tag.
 so it needs a git history, and it takes a few minutes. Write its journeys for your app's own
 screens.
 
+One part of that guide does not wait for this step. When `pnpm build` first prints "Some chunks
+are larger than 500 kB", which happens somewhere between the navigation and the updates, read
+rule 22 there and set `build.chunkSizeWarningLimit` in `vite.config.ts`. A build that warns every
+time hides the next warning.
+
 ### Step 16: finish the app's own AGENTS.md
 
 By now the file has a section for each pattern, written as its step landed. Read it once from the

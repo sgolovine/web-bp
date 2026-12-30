@@ -88,6 +88,14 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 
 Nothing moving after an action is a rule of the same family; it is in `screens.md`.
 
+### The first bundle
+
+22. **The build prints no size warning, and the limit sits just above the first bundle's real
+    size.** Then a warning means one thing: something got into the bundle every user downloads
+    before the first screen. Find what it is before you raise the limit. What the first screen
+    does not need becomes a lazy chunk, except the update sheet and the error screen: both are
+    needed at the moment a chunk may fail to load.
+
 ## How it works
 
 ### What a run does
@@ -268,6 +276,48 @@ items takes about half a second, with one frame gap of about 280 ms. The list is
 it is capped at 500. If your app's list can be longer or its rows heavier, that is where to look
 first.
 
+### The first bundle, and what is in it
+
+The first bundle is the one script the shell loads before anything is drawn: `assets/index-….js`
+in the build's output. In the reference app on 30 December 2026 it was 776.95 kB, 263.19 kB
+gzipped, and `chunkSizeWarningLimit` in `vite.config.ts` is 800. By share of its code before
+minifying:
+
+| What | Share | Why it is there |
+| --- | --- | --- |
+| React and React DOM | 33% | Everything renders with it |
+| The UI SDK | 23% | The button, the toasts, the dialog, the appearance script, the color conversion for `theme-color` |
+| TanStack Router and Start, with the serializer Start brings | 17% | The router, and the code that takes over the prerendered shell |
+| vaul, with the Radix dialog it is built on | 11% | The update sheet is a drawer on phones. From `md` up the section menu is one too |
+| i18next, react-i18next and the language detector | 8% | Every text goes through it, and the English texts are in the bundle |
+| The app's own code | 4% | The root route, the gates, the update rules, the themes, the English texts |
+| The class helper and the icons used at the root | 4% | |
+
+Each screen is a chunk of its own (TanStack Start splits a route's component out by itself), and
+so are the first-visit page, the dev tools and every language but English. The largest of those
+was 55 kB.
+
+**What stays in on purpose.** A phone's first screen opens no drawer, so vaul looks like the thing
+to move: built with a stub in its place, the bundle was 691.61 kB, 236.58 kB gzipped. It stays,
+because the update sheet needs it and the update sheet must not be a lazy chunk. The sheet opens
+when a newer build is on the host. The files of the running build are then no longer there, and a
+chunk asked for at that moment can only come from the service worker's cache. A page without a
+worker would get the shell in place of the script, and the offer would never show. The error
+screen stays in for the same reason ([app-shell.md](app-shell.md), rule 14). That the host no
+longer serves the old files was not tried on Cloudflare; the emulator answers a missing file
+under `/assets/` with the shell ([ci-and-deploy.md](ci-and-deploy.md)).
+
+**To see what a bundle holds,** add a plugin to a copy of the Vite config, outside the
+repository. Its `generateBundle(options, bundle)` hook gets every chunk, and
+`chunk.modules[id].renderedLength` is the size of each module in it before minifying. Sum by
+package. To weigh one library after minifying, build once with `resolve.alias` pointing it at a
+stub and compare the two sizes. Both were done for the numbers above.
+
+**In a new app** Vite's own limit is 500 kB. A trial app with the shell, the themes, i18n and
+the navigation was still under it, at 484 kB; the reference app, with every pattern, is not. Set
+the limit when the build first warns, just above what the build prints, with a comment that says
+what the bundle holds.
+
 ### The rendering lessons, with what happened
 
 **Frame drops on iOS only (xcats PR #86).** Dragging fell to 7 or 8 frames a second in WebKit and
@@ -354,6 +404,7 @@ running at the same time. Rules 3 and 5.
 | `scripts/perf/read-resources.ts` | DOM nodes and JavaScript bytes |
 | `scripts/perf/__tests__/` | Tests of the scoring, the lock and the fixture |
 | `package.json` | The scripts `perf`, `perf:full`, `perf:verify` |
+| `vite.config.ts` | `chunkSizeWarningLimit`, with what the first bundle holds |
 | `AGENTS.md`, "Performance" | What an app tells its agents |
 | `src/ui/first-visit.tsx` | A lazy chunk whose failed load leads somewhere |
 | `src/ui/const/dev-tools.ts`, `src/ui/dev-tools.tsx` | Seeding a large save |
@@ -373,6 +424,7 @@ running at the same time. Rules 3 and 5.
 | An 11-second cold launch with a large save | 5,000 items, each mounted with its own canvas | Rules 16 and 20 |
 | A restored scroll position pointed at other rows | A scrollbar appeared and made the content narrower | Rule 17 |
 | The JavaScript size read 0 | It was read after a reload, when the files came from the cache | `startup.jsBytes`, read right after the launch step |
+| The build warned "Some chunks are larger than 700 kB" and nobody looked | The limit was set when the bundle was 620 kB. i18next, the drawer library and the update sheet came in later, and the comment beside the limit still gave the old size | Rule 22: no warning in the build, and the limit just above the real size |
 | Trap, guarded since a review of the reference app: a step that reloaded the page reported a wrong time, or the run stopped with "Invalid measurement" | The harness knew two step names whose clock starts with the document. A reload under any other name was timed from the old document's clock | The step says it itself with `{ fromLoad: true }`, and a step that loads a document without it stops the run |
 
 ## What to re-check because tools change
@@ -416,6 +468,9 @@ Last verified here: Playwright 1.66.1 with its Chromium, Vite 8.4.6, Node 24, De
   ```
 
   It must print `200 true`: an unknown path gives the app's shell.
+- **The first bundle's size, after any upgrade of React, the UI SDK, the router or i18next.**
+  `pnpm build` prints it. Move `chunkSizeWarningLimit` to just above the new size and correct the
+  comment. Reference: 776.95 kB with the limit at 800.
 - **The long-task observer.** `longTasks` comes from a `PerformanceObserver` that Chromium has. In
   another browser the column may be empty.
 - **WebKit and `backdrop-filter`.** Rule 12 is what WebKit did in December 2026. If you want a

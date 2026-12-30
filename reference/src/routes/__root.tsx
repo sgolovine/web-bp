@@ -111,7 +111,9 @@ function Root() {
             </OfferUpdateContext>
             {/* Both inside the first-visit gate: they must not cover that page, and WhatsNew
                 saves a key, which under that page would make this a browser that has used
-                the app. Both wait for a quiet moment before they open anything. */}
+                the app. Both wait for a quiet moment before they open anything. Neither is a
+                lazy chunk: an update is offered when the host has the next build and no longer
+                this one's files, so a chunk asked for then may not be there. */}
             <WhatsNew onDone={() => setCaughtUp(true)} />
             {offered && caughtUp && <UpdatePrompt update={offered} asked={asked} />}
           </FirstVisit>
