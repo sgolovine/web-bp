@@ -200,6 +200,7 @@ It took four rounds in xcats before updates arrived. [updates.md](updates.md) ha
 | Twelve unit tests passed while updates were broken | They ran against a fake of the library | `pnpm check:updates` runs a real update on the production build in Chromium | [updates.md](updates.md), rule 15 |
 | The update check broke when unrelated UI changed | It finds controls by their English names | `locale: 'en-US'` in the check; run it after changing an English text | [updates.md](updates.md) |
 | A fix to the update code seems not to work | The release that ships the fix arrives through the old code | Wait one more release before judging | [updates.md](updates.md) |
+| Trap: on an older browser the update sheet never opens by itself, and "Check for updates" says an update is ready while nothing opens | The wait for a quiet moment called an API that browser lacks (`AbortSignal.any`, in Safari only from 17.4). It threw inside an effect, where nothing reports it | Nothing in the wait throws; it uses no API newer than the oldest browser the app supports; its test runs with that API missing | [updates.md](updates.md), "The quiet moment" |
 
 ## Releases and user notes
 

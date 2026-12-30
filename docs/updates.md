@@ -268,6 +268,16 @@ Load-bearing:
   it.
 - **Touches are heard in the capture phase, passively:** `pointerdown`, `pointerup`, `keydown`,
   `wheel`, `touchmove`. A component that stops the event still counts as the user being busy.
+- **Nothing in the wait may throw, and it uses no API newer than the app's oldest browser.** Both
+  callers run it in an effect and do not wait for the result, so an error in here is reported
+  nowhere: the sheet stays shut and nobody learns why. The wait once joined two signals with
+  `AbortSignal.any`, which Safari has only from 17.4. On an older one it threw. It now ends its
+  listeners and its timer through one `AbortController` of its own, which the caller's signal
+  aborts. `src/update/__tests__/quiet-moment.test.ts` runs every case with `AbortSignal.any`
+  throwing, as it does where it is missing.
+
+The last two parameters, `win` and `doc`, are the page's own `window` and `document`. They are
+parameters so that the test can pass its own.
 
 One consequence to know: an element that always matches `OPEN_LAYERS` keeps the sheet away for as
 long as it is on screen. A listbox that is part of a page and not a popup would do that. Give such
@@ -570,6 +580,7 @@ Between rounds 1 and 2 the app moved to TanStack Start (PR #36) and `src/pwa.ts`
 | Twelve unit tests passed while updates were broken | They ran against a fake of the library | Rule 15: `pnpm check:updates` on the production build |
 | The browser check broke when unrelated UI changed | It finds controls by English names, and the first-visit page stood in front of the app | `locale: 'en-US'`, and the "started" key set before load |
 | A fix to the update code seemed not to work | The release that ships a fix arrives through the old code | No rule can prevent it. Wait one more release before judging |
+| Found in review of the reference app, before any user met it: in Safari 17.0 to 17.3 the sheet would never open by itself, and after the first version that went in while the app was closed, "Check for updates" would say an update is ready and open nothing | The wait called `AbortSignal.any`, which those versions lack. It threw inside an effect, so `WhatsNew` never finished and the prompt never mounted | "The quiet moment": nothing in the wait throws, no API newer than the oldest browser, and a test that runs without it |
 
 ## What to re-check because tools change
 
@@ -593,14 +604,14 @@ Last verified here: `workbox-build` 7.4.1, Playwright 1.66.1, Chromium only, Dec
     -H "Accept: application/vnd.github.raw" | grep -n -i 'external\|REGISTRATION_TIMEOUT'
   ```
 
-- **The browser APIs in this path, against the oldest Safari you support.** `AbortSignal.any`
-  (`src/update/quiet-moment.ts`) needs Safari 17.4, and `AbortSignal.timeout`
-  (`src/update/news.ts`) needs Safari 16. The reference has no fallback for either. Where
-  `AbortSignal.any` is missing, the wait throws and the sheet never opens by itself. "Check for
-  updates" opens it only until the first version goes in while the app is closed. From then on
-  `WhatsNew` never finishes at any launch, so the prompt never mounts, and the row says "An update
-  is ready" while nothing opens. New versions still go in when the app is fully closed. Decide your
-  floor and write the wait to match it.
+- **The browser APIs in this path, against the oldest Safari you support.** A throw here is
+  silent, so check each API before you use one. What the path needs today: `AbortSignal.timeout`
+  (`src/update/news.ts`) and `toSorted` (`src/update/util.ts`), both in Safari from 16; and, on a
+  phone, the drawer the sheet opens in, whose wrapper needs the Popover API, in Safari from 17
+  (`src/components/ui/drawer.tsx`, which has no fallback). So Safari 17 is the oldest this path
+  was written for, and nothing in it is newer. A missing `AbortSignal.timeout` would only cost
+  the notes: `loadReleases` catches it and the update is offered without them. None of this was
+  run on an old Safari; it is read from the compatibility tables.
 - **How an installed app on iOS behaves on resume.** Everything here about iOS is reasoning. Run
   "What to watch on the first real update" on a phone after each major iOS version, and after any
   change to `src/pwa.ts`.

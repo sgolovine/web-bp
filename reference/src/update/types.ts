@@ -34,6 +34,21 @@ export interface Snooze {
   readonly until: number;
 }
 
+/** The part of `window` that the wait for a quiet moment uses. */
+export interface QuietWindow {
+  addEventListener(
+    type: 'pointerdown' | 'pointerup' | 'keydown' | 'wheel' | 'touchmove',
+    listener: () => void,
+    options: { signal: AbortSignal; passive: boolean; capture: boolean },
+  ): void;
+}
+
+/** The part of `document` that the wait for a quiet moment uses. */
+export interface QuietDocument {
+  readonly visibilityState: string;
+  querySelector(selectors: string): unknown;
+}
+
 /** What decides whether the update sheet can open; times are in epoch milliseconds. */
 export interface Moment {
   readonly now: number;
