@@ -22,8 +22,8 @@ export function InfoButton({
     <>
       <Button
         variant="ghost"
-        size="icon"
-        className="size-11 shrink-0 text-muted-foreground"
+        size="icon-xl"
+        className="shrink-0 text-muted-foreground"
         aria-label={title}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}

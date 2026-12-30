@@ -141,7 +141,7 @@ function ActionsMenu({ label, actions }: { label: string; actions: readonly Scre
   return (
     <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger asChild>
-        <Button variant="outline" size="icon" className="size-11" aria-label={label}>
+        <Button variant="outline" size="icon-xl" aria-label={label}>
           <EllipsisIcon className="size-5" aria-hidden />
         </Button>
       </DrawerTrigger>
@@ -172,7 +172,11 @@ function ActionsMenu({ label, actions }: { label: string; actions: readonly Scre
 /** From md up: every action in a row. */
 function ActionsToolbar({ label, actions }: { label: string; actions: readonly ScreenAction[] }) {
   return (
-    <div role="toolbar" aria-label={label} className="flex items-center gap-2">
+    // A named group, not `role="toolbar"`: that role promises one tab stop with arrow keys
+    // between the controls, which is the UI SDK's `Toolbar`. Two or three controls in a row
+    // need neither.
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset groups the fields of a form; this is a row of controls
+    <div role="group" aria-label={label} className="flex items-center gap-2">
       {actions.map((action) =>
         action.kind === 'choice' ? (
           <Select

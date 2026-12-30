@@ -55,7 +55,7 @@ something works on iOS, either they have seen it on the phone or you say it was 
    look until the next tap elsewhere.
 10. **A bar at the bottom of a screen with a text field lifts itself above the keyboard.** iOS
     keeps the page's layout under the keyboard, so a bar at the bottom would sit behind it.
-11. **Tap targets are at least 44px.** Icon buttons are `size-11`; rows are 56px or more.
+11. **Tap targets are at least 44px.** Icon buttons take `size="icon-xl"` on `Button`, which is 44px; rows are 56px or more.
 12. **Everything that moves has a reduced-motion answer.** Usually no motion or a fade. That
     includes what a generated component or a library animates: the user's setting does not care
     who wrote the animation.

@@ -61,8 +61,8 @@ export function ItemDetail({ item }: { item: Item }) {
           <ConfirmTrigger
             confirm="deleteItem"
             variant="ghost"
-            size="icon"
-            className="size-11 text-muted-foreground"
+            size="icon-xl"
+            className="text-muted-foreground"
             aria-label={t('items.delete.action')}
             onAct={() => {
               removeItem(item.id);

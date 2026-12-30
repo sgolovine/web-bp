@@ -54,8 +54,7 @@ export function ScreenHeader({
         <Button
           ref={leaveRef}
           variant="ghost"
-          size="icon"
-          className="size-11"
+          size="icon-xl"
           onClick={onLeave}
           aria-label={leave === 'back' ? t('common.back') : closeLabel}
         >

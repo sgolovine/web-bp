@@ -26,7 +26,7 @@ export function DevToolsSwitch() {
         <ConfirmSheet
           title={t('menu.info.devTools.ask')}
           description={t('menu.info.devTools.warning')}
-          keepLabel={t('common.cancel')}
+          keepLabel={t('menu.info.devTools.keep')}
           actLabel={t('menu.info.devTools.confirm')}
           onAct={() => setDevTools(true)}
         />

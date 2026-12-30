@@ -3,7 +3,6 @@
     "back": "Back",
     "close": "Close",
     "closeToast": "Close message",
-    "cancel": "Cancel",
     "done": "Done",
     "delete": "Delete",
     "keepIt": "Keep it",
@@ -45,6 +44,7 @@
     "count_other": "{{count}} items",
     "open": "To do",
     "done": "Done",
+    "statusNote": "{{status}} · {{note}}",
     "empty": "No items yet. Add your first one.",
     "emptyFilter": "Nothing to show here. Show all to see the rest.",
     "options": "List options",
@@ -109,6 +109,7 @@
       "light": "Light",
       "dark": "Dark",
       "theme": "Theme",
+      "words": "{{mode}} · {{theme}}",
       "rules": {
         "title": "How appearance works",
         "mode": "System follows the light or dark mode of your device.",
@@ -159,6 +160,7 @@
         "note": "For testing: sample items, a fresh start",
         "ask": "Turn on the dev tools?",
         "warning": "They change and delete what you saved at a tap. There is no undo.",
+        "keep": "Keep them off",
         "confirm": "Turn on"
       },
       "rules": {

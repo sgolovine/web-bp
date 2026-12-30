@@ -10,5 +10,5 @@ export function useAppearanceWords(): string {
   const { value: mode } = usePreference(colorScheme);
   const { value: themeId } = usePreference(theme);
   const label = THEMES.find((each) => each.id === themeId)?.label ?? themeId;
-  return `${t(MODE_WORDS[mode])} · ${label}`;
+  return t('menu.appearance.words', { mode: t(MODE_WORDS[mode]), theme: label });
 }

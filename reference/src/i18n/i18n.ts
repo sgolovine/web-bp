@@ -77,7 +77,7 @@ export const isShown = (choice: LanguageChoice): boolean =>
   wantedLanguage(choice) === i18next.resolvedLanguage;
 
 /** The last switch asked for, so that a slower earlier one doesn't undo it. */
-const latest = new Map<'switch', symbol>();
+const latest: { id: symbol | null } = { id: null };
 
 /**
  * Changes the language once its file is in. `failed` when it couldn't be loaded, and `replaced`
@@ -88,14 +88,15 @@ export async function switchLanguage(
   choice: LanguageChoice,
 ): Promise<'changed' | 'failed' | 'replaced'> {
   const id = Symbol(choice);
-  latest.set('switch', id);
+  // biome-ignore lint/plugin/no-reassignment: this module's one piece of state, the last switch asked for
+  latest.id = id;
   const code = wantedLanguage(choice);
   // `reloadResources` rather than `changeLanguage` alone: that one changes the language even when
   // loading fails, and never tries a failed file again
   if (!i18next.hasResourceBundle(code, NAMESPACE)) {
     await i18next.reloadResources([code]);
   }
-  if (latest.get('switch') !== id) {
+  if (latest.id !== id) {
     return 'replaced';
   }
   if (!i18next.hasResourceBundle(code, NAMESPACE)) {

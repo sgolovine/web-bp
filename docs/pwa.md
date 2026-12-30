@@ -61,9 +61,9 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 10. **The manifest's colors are the default theme's light background.** The install splash is
     drawn before any script runs and cannot follow the theme the user picked. A test ties the two
     together.
-11. **Hold the browser's install offer only while the first-visit page shows.** That page has an
-    Install button that needs it. A user who is past the page keeps the browser's own install
-    banner.
+11. **Hold the browser's install offer only when it comes during the first visit.** That page
+    has an Install button that needs it. A user who is past the page when the app loads keeps
+    the browser's own install banner.
 12. **Say "install it as an app", never "PWA",** and show the steps for the device in hand. iOS has
     no install prompt to catch, so there the app shows the steps in words.
 13. **Tell iPhone users to install before they start.** Safari and the installed app have separate
@@ -239,9 +239,15 @@ Load-bearing:
 
 - **It listens from the moment the module loads,** and `src/ui/first-visit.tsx` imports it for
   that side effect. The event can fire before the first-visit page's own chunk has loaded.
-- **It calls `preventDefault()` and keeps the event only while `isFirstVisit()` is true.** Holding
-  the event hides the browser's own install banner. A user who is in the app has no button of
-  ours, so they must keep the browser's.
+- **It calls `preventDefault()` and keeps the event only when `isFirstVisit()` is true as the
+  event comes.** Holding the event hides the browser's own install banner. A user who is in the
+  app has no button of ours, so they must keep the browser's. An offer that was held stays held
+  until the page is loaded again: in the page load where the user presses Start, the browser's
+  banner does not come back.
+- **It imports `isFirstVisit` and takes the window as a parameter.** The window is a browser
+  object, so a test passes an `EventTarget` of its own; the first-visit check is a module, so
+  the test replaces it with `vi.mock` (`src/__tests__/install-prompt.test.ts`,
+  [code-style.md](code-style.md)).
 - **The offer can be used once.** After `ask()` the button goes away and the written steps take
   its place, whatever the user answered.
 - **It is a store with `subscribe` and `read`,** for React's `useSyncExternalStore`. `appinstalled`
@@ -375,7 +381,7 @@ updates on a phone need the deployed site.
 | `src/__tests__/manifest.test.ts` | The test that stands in for an icon tool |
 | `src/routes/__root.tsx` | The manifest and icon links, the `apple-*` tags, where the worker is registered |
 | `src/pwa.ts` | Registering the worker (the rest of it is in `updates.md`) |
-| `src/install-prompt.ts` | Holding `beforeinstallprompt` for the first-visit page |
+| `src/install-prompt.ts`, `src/__tests__/install-prompt.test.ts` | Holding `beforeinstallprompt` for the first-visit page, and its test |
 | `src/ui/first-visit.tsx`, `src/ui/util/first-visit.ts`, `src/store/started.ts` | The first-visit gate and what counts as a new browser |
 | `src/ui/landing/landing.tsx`, `src/ui/landing/landing-install.tsx`, `src/ui/landing/const/install.ts` | The page and the install steps for each device |
 | `src/ui/install-hint.tsx`, `src/store/install-hint.ts` | The tip on Home for Safari on iOS |

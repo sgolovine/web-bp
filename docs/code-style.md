@@ -204,8 +204,11 @@ listener must read without a re-render), suppress the line with the reason.
 A module that needs one piece of mutable state keeps it in one `const` object and suppresses the
 write (`src/store/util/persist.ts`). A module that is an external store driven by browser events may
 suppress the rule for the whole file with `biome-ignore-all` and a reason (`src/install-prompt.ts`).
-Keep both rare: the reference app has about a dozen suppressions in all, and half of them are for
-one accessibility rule, not for these.
+Keep both rare. The reference app has 21 suppressions in `src/` and `scripts/` (count them with
+`grep -rn biome-ignore src scripts`): twelve for these two rules, four of those in the script
+that runs inside the measured page; seven for two accessibility rules; two for effect
+dependencies. A one-key `Map` that stands in for a variable is the same write without its
+reason: use the object and the suppression.
 
 ### Folder layout
 
@@ -251,8 +254,9 @@ public/             static files: manifest, icons
   passed in. The example is `src/ui/__tests__/require-dev-tools.test.ts`: the route guard imports
   the settings store, the test replaces that module with `vi.mock('../../store/settings')` and
   says what `loadSettings` returns in each case with `vi.mocked(loadSettings).mockReturnValue(…)`.
-  It is the only test in the reference that needs one. The stores are tested through a stubbed
-  `localStorage`, and most other code under test takes values.
+  `src/__tests__/install-prompt.test.ts` does the same with the first-visit check. No other test
+  in the reference needs one: the stores are tested through a stubbed `localStorage`, and most
+  other code under test takes values.
 - **A browser object is replaced in one of two ways.** Where many functions read one global, the
   test stubs it: `vi.stubGlobal('localStorage', …)`, restored with `vi.unstubAllGlobals()`. The
   stores are tested this way. Where one function uses a part of `navigator`, `window` or

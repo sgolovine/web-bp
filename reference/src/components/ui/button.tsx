@@ -35,6 +35,8 @@ const buttonVariants = cva(
         'icon-sm':
           'size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg',
         'icon-lg': 'size-9',
+        // An icon button on a phone: 44px, the smallest target a thumb hits surely.
+        'icon-xl': 'size-11',
       },
     },
     compoundVariants: [

@@ -36,8 +36,8 @@ export function InstallHint() {
       </p>
       <Button
         variant="ghost"
-        size="icon"
-        className="-mt-1.5 -mr-2 size-11 shrink-0"
+        size="icon-xl"
+        className="-mt-1.5 -mr-2 shrink-0"
         aria-label={t('install.hint.close')}
         onClick={() => {
           closeInstallHint();

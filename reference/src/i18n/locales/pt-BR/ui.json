@@ -3,7 +3,6 @@
     "back": "Voltar",
     "close": "Fechar",
     "closeToast": "Fechar aviso",
-    "cancel": "Cancelar",
     "done": "Pronto",
     "delete": "Excluir",
     "keepIt": "Manter",
@@ -45,6 +44,7 @@
     "count_other": "{{count}} itens",
     "open": "A fazer",
     "done": "Concluído",
+    "statusNote": "{{status}} · {{note}}",
     "empty": "Nenhum item ainda. Adicione o primeiro.",
     "emptyFilter": "Nada para mostrar aqui. Mostre todos para ver o resto.",
     "options": "Opções da lista",
@@ -109,6 +109,7 @@
       "light": "Claro",
       "dark": "Escuro",
       "theme": "Tema",
+      "words": "{{mode}} · {{theme}}",
       "rules": {
         "title": "Como funciona a aparência",
         "mode": "A opção Sistema segue o modo claro ou escuro do seu aparelho.",
@@ -159,6 +160,7 @@
         "note": "Para testes: itens de exemplo, começar do zero",
         "ask": "Ativar as ferramentas de dev?",
         "warning": "Elas mudam e apagam o que você salvou com um toque. Não dá para desfazer.",
+        "keep": "Deixar desligadas",
         "confirm": "Ativar"
       },
       "rules": {

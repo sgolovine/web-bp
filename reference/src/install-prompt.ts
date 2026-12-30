@@ -16,10 +16,12 @@ export interface InstallState {
 
 /**
  * Holds the browser's install offer for the first-visit page's button. The offer can come
- * before that page has loaded, so this listens from the start. It is only held while `wanted`:
- * a user who is in the app keeps the browser's own install banner.
+ * before that page has loaded, so this listens from the start. It is only held when it comes
+ * during the first visit: a user who is in the app keeps the browser's own install banner. An
+ * offer that was held stays held until the page is loaded again, also after Start. `target` is
+ * the window, or nothing in the build, which renders the shell in Node.
  */
-export function createInstallPrompt(target: EventTarget | undefined, wanted: () => boolean) {
+export function createInstallPrompt(target: EventTarget | undefined) {
   const listeners = new Set<() => void>();
   const current: { event: InstallPromptEvent | null; state: InstallState } = {
     event: null,
@@ -33,7 +35,7 @@ export function createInstallPrompt(target: EventTarget | undefined, wanted: () 
     }
   };
   target?.addEventListener('beforeinstallprompt', (event) => {
-    if (!wanted()) {
+    if (!isFirstVisit()) {
       return;
     }
     event.preventDefault();
@@ -68,5 +70,4 @@ export function createInstallPrompt(target: EventTarget | undefined, wanted: () 
 
 export const installPrompt = createInstallPrompt(
   typeof window === 'undefined' ? undefined : window,
-  isFirstVisit,
 );

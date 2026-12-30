@@ -115,30 +115,32 @@ export function Items({
           // the gutter is always there: a scrollbar that appears later would narrow the rows
           className="mx-auto min-h-0 w-full max-w-3xl flex-1 divide-y overflow-y-auto overscroll-contain border-y [scrollbar-gutter:stable]"
         >
-          {shown.map((item) => (
-            <li key={item.id}>
-              <Link
-                to="/items/$itemId"
-                params={{ itemId: item.id }}
-                // a row is a control: a long press must not open the link's preview
-                className={`flex min-h-14 items-center gap-3 px-4 py-2 transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-accent ${TAP_TARGET}`}
-              >
-                {item.done ? (
-                  <CircleCheckIcon className="size-5 shrink-0 text-success" aria-hidden />
-                ) : (
-                  <CircleIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
-                )}
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-semibold">{item.name}</span>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {item.done ? t('items.done') : t('items.open')}
-                    {item.note && ` · ${item.note}`}
+          {shown.map((item) => {
+            const status = item.done ? t('items.done') : t('items.open');
+            return (
+              <li key={item.id}>
+                <Link
+                  to="/items/$itemId"
+                  params={{ itemId: item.id }}
+                  // a row is a control: a long press must not open the link's preview
+                  className={`flex min-h-14 items-center gap-3 px-4 py-2 transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:bg-accent ${TAP_TARGET}`}
+                >
+                  {item.done ? (
+                    <CircleCheckIcon className="size-5 shrink-0 text-success" aria-hidden />
+                  ) : (
+                    <CircleIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+                  )}
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-semibold">{item.name}</span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {item.note ? t('items.statusNote', { status, note: item.note }) : status}
+                    </span>
                   </span>
-                </span>
-                <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              </Link>
-            </li>
-          ))}
+                  <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
       <ActionBar>

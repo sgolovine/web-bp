@@ -14,17 +14,16 @@ import { asVersion, builtPath } from './util.ts';
  * is no file gets the shell, as on Cloudflare Pages.
  */
 export async function startSite(built: string, releases: readonly Release[]): Promise<Site> {
-  // What changes while the server runs, kept in collections: the code style has no
-  // reassignment, and these are the server's only state.
-  const live = new Map<'releases', readonly Release[]>([['releases', releases]]);
+  // the server's only state: which version is live, and which paths fail on purpose
+  const live = { releases };
   const broken = new Set<string>();
   const server = createServer((request, response) => {
-    const version = live.get('releases')?.[0]?.version ?? built;
+    const version = live.releases[0]?.version ?? built;
     const { pathname } = new URL(request.url ?? '/', 'http://localhost');
     // never from the build's own file: the notes are what a deploy changes
     if (pathname === '/releases.json') {
       response.writeHead(200, { 'content-type': TYPES['.json'] });
-      response.end(JSON.stringify(live.get('releases')));
+      response.end(JSON.stringify(live.releases));
       return;
     }
     if (broken.has(pathname)) {
@@ -50,7 +49,8 @@ export async function startSite(built: string, releases: readonly Release[]): Pr
     // localhost, not 127.0.0.1: both are secure contexts, and this is what a developer types
     url: `http://localhost:${port}${START_PATH}`,
     deploy: (next) => {
-      live.set('releases', next);
+      // biome-ignore lint/plugin/no-reassignment: the one thing that changes under an open app
+      live.releases = next;
     },
     // the worker's install fetches the shell, so failing it fails the whole download
     breakDownloads: (next) => {
