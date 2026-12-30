@@ -7,9 +7,10 @@ import { APP_NAME } from './const/app-name';
 import { isInstalledApp, isIosSafari } from './util/device';
 
 /**
- * The Add to Home Screen hint, for Safari on an iPhone or iPad only: iOS has no install prompt
- * to catch, and Safari may delete the data of a site that goes unused for 7 days, which an
- * installed app is spared. On Home, until it is closed.
+ * The Add to Home Screen hint: iOS has no install prompt to catch, and Safari may delete the
+ * data of a site that goes unused for 7 days, which an installed app is spared. On Home, until
+ * it is closed. In Safari only, where its words were tried: other iOS browsers may offer the
+ * same since iOS 16.4, see `isIosSafari`.
  */
 export function InstallHint() {
   const { t } = useTranslation();

@@ -24,12 +24,12 @@ describe('deviceOf', () => {
 });
 
 describe('isIosSafari', () => {
-  it('is true for Safari on an iPhone or iPad, the one browser there that can install', () => {
+  it('is true for Safari on an iPhone or iPad, the browser the install hint is written for', () => {
     expect(isIosSafari({ userAgent: IPHONE, maxTouchPoints: 5 })).toBe(true);
     expect(isIosSafari({ userAgent: MAC, maxTouchPoints: 5 })).toBe(true);
   });
 
-  it('is false for another browser on iOS, and for Safari on a Mac', () => {
+  it('is false for another browser on iOS, where the hint was never tried, and for Safari on a Mac', () => {
     expect(isIosSafari({ userAgent: IPHONE_CHROME, maxTouchPoints: 5 })).toBe(false);
     expect(isIosSafari({ userAgent: MAC, maxTouchPoints: 0 })).toBe(false);
   });

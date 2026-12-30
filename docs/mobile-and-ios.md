@@ -364,7 +364,10 @@ Device detection (`reference/src/ui/util/device.ts`), the one place that reads t
 - `deviceOf()`: `'ios'`, `'android'` or `'desktop'`. An iPad reports itself as a Mac, so
   `Macintosh` with `maxTouchPoints > 1` counts as iOS.
 - `isIosSafari()`: iOS, has `Safari/` in the user agent, and is not one of the other iOS browsers
-  by their tokens (`CriOS`, `FxiOS` and so on).
+  by their tokens (`CriOS`, `FxiOS` and so on). The install hint shows where this is true. That is
+  narrower than what iOS allows: since iOS 16.4 another browser can offer "Add to Home Screen" in
+  its own Share menu, and the site opens as an app whichever browser added it. The hint stays in
+  Safari because that is where its words were tried; see "What to re-check".
 - `isInstalledApp()`: `navigator.standalone === true` (iOS) or
   `matchMedia('(display-mode: standalone)').matches`.
 
@@ -474,7 +477,7 @@ Offline and updates have their own checks in `pwa.md` and `updates.md`.
 | `src/components/ui/alert-dialog.tsx` | `motion-safe:` and `motion-reduce:` side by side |
 | `src/css/index.css` (the last block), `src/ui/const/media.ts` | The drawers with Reduce Motion on; the query for script |
 | `src/ui/landing/landing.tsx`, `src/ui/landing/landing-install.tsx` | `svh`; the iPhone install steps and the install-first note |
-| `src/ui/install-hint.tsx`, `src/ui/util/device.ts` | The Safari-only hint; device detection |
+| `src/ui/install-hint.tsx`, `src/ui/util/device.ts` | The hint, shown in Safari only, and why; device detection |
 | `src/store/util/persist.ts` | Asking the browser to keep the data |
 | `src/ui/util/first-visit.ts` | Why the installed app skips the first-visit page |
 | `src/ui/__tests__/device.test.ts` | User agents the detection is tested with |
@@ -502,9 +505,16 @@ Offline and updates have their own checks in `pwa.md` and `updates.md`.
   `black-translucent` without measuring the installed app on a phone. Also look at what color the
   status bar takes with `default` in light and in dark, and whether it follows `theme-color`:
   nobody has recorded it.
-- **Whether other iOS browsers can add to the Home Screen.** `isIosSafari()` assumes only Safari
-  can. Recent iOS versions let other browsers do it too. Check on a phone with Chrome installed;
-  if they can, the hint can show there as well.
+- **The install hint in other iOS browsers.** WebKit's own post on iOS 16.4
+  (webkit.org/blog/13878, February 2023) says a third-party browser can offer "Add to Home
+  Screen" from its Share menu when Apple has granted it the browser entitlement, and that a site
+  whose manifest says `standalone` opens as a web app whichever browser added it. What that post
+  does not say, and nobody checked here: which browsers offer it today (Chrome is reported to,
+  since 2023), where each keeps its Share menu, and what an in-app browser does. So
+  `isIosSafari()` still keeps the hint to Safari. To widen it, install the app from that browser
+  on a phone, then take the browser's token off the list in `device.ts` and reword the hint: its
+  English text ends "…more safely than Safari does", and the first-visit page's iPhone steps are
+  titled "iPhone or iPad · Safari".
 - **The seven-day rule and `navigator.storage.persist()`.** Both are WebKit policy and change
   without notice. Search the WebKit blog for "storage policy" and "Home Screen web apps" before
   you repeat the numbers to a user.
