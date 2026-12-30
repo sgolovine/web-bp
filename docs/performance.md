@@ -301,7 +301,9 @@ The fix is rules 18 and 19: unlock after five seconds, keep a way out on every f
 replace a worker that is silent for ten seconds. In the reference app the first-visit page's
 `import()` has a `catch` that starts the app in its place. Its other lazy chunks are all in the
 service worker's precache, so once the worker is in, a deploy does not take them away from a
-running app. A chunk you leave out of the precache needs its own fallback.
+running app. A route whose chunk still fails to load shows the error screen with a Reload button
+(`src/ui/error-screen.tsx`; see `app-shell.md`). A chunk you leave out of the precache needs its
+own fallback.
 
 **Five thousand tiles (xcats PR #58).** Every item of a collection mounted a component with its
 own canvas. With 5,000 items that was an 11-second cold launch. It was found when the owner's own

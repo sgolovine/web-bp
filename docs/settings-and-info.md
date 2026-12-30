@@ -128,9 +128,9 @@ are used (`src/ui/appearance.tsx`, `src/ui/language-list.tsx`), around the `Radi
 | A screen of its own | `HubLink` | The Menu |
 | A heading over a group of rows | `SettingsGroup` | Confirmations, both groups on Info, the mode on Appearance |
 
-`FactRow`, a row that only shows a fact, is in the file and has no caller today. The version was
-a fact once and became an action when the owner asked for its notes. If nothing in your app needs
-it, leave it out.
+There is no row that only shows a fact. The version was one once, and became an action when the
+owner asked for its notes; the component was then removed. `screens.md` says what such a row is
+made of if your app needs one.
 
 What goes wrong without the pattern: a row where only the small switch takes the tap is hard to
 hit on a phone, and a row with no note leaves the user to guess what the switch covers.

@@ -119,7 +119,7 @@ After `generateSW` returns, the script does three things, and each is load-beari
   precache no navigation works offline.
 - **It throws if `sw.js` names anything in `NEVER_PRECACHED`** (`releases.json`, `assets/landing-`).
 
-It ends with one line, which is worth reading after a change:
+It ends with one line, which is worth reading after a change. On the day this was written:
 
 ```
 build-sw: dist/client/sw.js precaches 50 files, 1119.4 KiB
