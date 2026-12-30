@@ -333,7 +333,9 @@ pnpm build && pnpm check:updates
 Its last scenario stops the server, reloads the app, and then opens each route in its list by a
 deep link. Two screens need a save to open, so it makes one as a user would: it turns the dev
 tools on at the Info screen and opens their page, then adds an item and opens it. It fails if any
-request failed other than the two for `/sw.js` and `/releases.json`.
+request failed other than the two for `/sw.js` and `/releases.json`. A request that the next
+navigation cut off (`net::ERR_ABORTED`) does not count: that is a wait in the script that ended
+too early, and in a trial port it was reported as two files "not in the precache" that were in it.
 
 Two things to know about it:
 
@@ -342,7 +344,8 @@ Two things to know about it:
   not in the list would not.
 - **It finds each screen by an English text of that screen,** and the controls by their English
   names. A changed text breaks the scenario, and nothing is wrong with the precache then: correct
-  the text in the script.
+  the text in the script. Where a name is on two screens, ask for it with `exact: true`, or the
+  wait ends on the screen before.
 
 By hand, the way the host serves it:
 

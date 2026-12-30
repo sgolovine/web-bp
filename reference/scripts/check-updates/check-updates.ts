@@ -272,9 +272,15 @@ const SCENARIOS: readonly Scenario[] = [
       const failed: string[] = [];
       page.on('requestfailed', (request) => {
         const { pathname } = new URL(request.url());
+        const reason = request.failure()?.errorText ?? 'failed';
+        // Cut off by the next `goto`: a wait below that ended too early, not a missing file.
+        // The screen it belongs to is still waited for by its text.
+        if (reason === 'net::ERR_ABORTED') {
+          return;
+        }
         // the two the app asks the network for on purpose, and does without
         if (pathname !== '/sw.js' && pathname !== '/releases.json') {
-          failed.push(pathname);
+          failed.push(`${pathname} (${reason})`);
         }
       });
       await page.reload();
