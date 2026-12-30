@@ -99,14 +99,14 @@ a path belongs to), `isBelowSection` (whether the path is a screen below a hub) 
 
 A test holds rule 2 and rule 3 (`reference/src/ui/__tests__/sections.test.ts`): at most five
 sections, the last one is `menu`, each English name matches `/^\S{1,9}$/`, one word of nine
-characters at most, and each count label says its count. Keep that test, and check other languages by eye at 320px: a translation can be
-longer.
+characters at most, and each count label says its count. Keep that test, and check other languages
+by eye at 320px: a translation can be longer.
 
 **To add a section:** add a row before the Menu, add its id to `SectionId`, add the route file
 `src/routes/_app/<name>.tsx`, add its name under `nav` in the English locale file. If it has a
 count, add its words as a plural under `nav` (`nav.<name>Waiting_one`, `_other`), name that key in
-`countLabel`, and pass the number in `counts` from `App`. Run the tests and look at the bar at 320px. Nothing in the bar or the drawer
-changes.
+`countLabel`, and pass the number in `counts` from `App`. Run the tests and look at the bar at
+320px. Nothing in the bar or the drawer changes.
 
 ### The bottom bar
 
@@ -280,10 +280,11 @@ max-md:data-below:hidden
 button is not rendered on phones at all, so no drawer is mounted there.
 
 - The trigger is a ghost icon button with `MenuIcon` and an `aria-label`, at the start of the
-  header (`-ml-2 self-center`).
+  header (`-ml-2 self-center`). It is drawn at 32px to sit in the header's line, and `TAP_AREA`
+  makes its target 48px for a finger on a tablet (`mobile-and-ios.md`, rule 11).
 - The drawer is the vaul wrapper with `direction="left"` (see `sheets-and-dialogs.md`). It is
-  controlled (`open`, `onOpenChange`), because each link closes it: `onClick={() => setOpen(false)}`.
-  The overlay and Escape close it too, and focus returns to the menu button.
+  controlled (`open`, `onOpenChange`), because each link closes it: `onClick={() =>
+  setOpen(false)}`. The overlay and Escape close it too, and focus returns to the menu button.
 - Inside: the app's name as the `DrawerTitle`, an `sr-only` `DrawerDescription`, then a second
   `<nav aria-label>` with the same `SECTIONS` as rows.
 - A row is 44px tall (`h-11`), fully rounded, icon 20px beside a 15px label. Active: the whole row

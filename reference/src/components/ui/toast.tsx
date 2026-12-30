@@ -98,7 +98,16 @@ function ToastAction({
   ...props
 }: React.ComponentProps<typeof ToastPrimitive.ToastAction>) {
   return (
-    <ToastPrimitive.ToastAction render={render} className={cn('shrink-0', className)} {...props} />
+    <ToastPrimitive.ToastAction
+      render={render}
+      // Drawn 28px tall. Its target is 44px: taller only, since the close button's own grown
+      // target is 12px to its right.
+      className={cn(
+        "relative shrink-0 after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']",
+        className,
+      )}
+      {...props}
+    />
   );
 }
 
