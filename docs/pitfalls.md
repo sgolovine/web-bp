@@ -116,6 +116,7 @@ device.
 | "Missing getServerSnapshot" under `vite preview`; an unknown path answers 404 there | `vite preview` starts the framework's server, which renders in Node. It is not the host | Judge the built site with `pnpm exec wrangler pages dev dist/client` | [app-shell.md](app-shell.md); [pwa.md](pwa.md), "Check it offline" |
 | Trap: the build has `_shell.html`, no `index.html`, and the host shows nothing at `/` | The default name of the prerendered shell | `prerender.outputPath: '/index.html'` | [app-shell.md](app-shell.md), rule 1 |
 | An unknown URL shows the router's default not-found page | The router does not render the app for every path | The root route's `notFoundComponent` sends the user home | [app-shell.md](app-shell.md), rule 9 |
+| A screen that throws, or whose chunk did not load, shows the router's bare error text, in English, with no way on | No error screen was set, so the router had nothing of the app's to show | One plain error screen as the router's `defaultErrorComponent`, with a Reload button, free of app state and lazy chunks | [app-shell.md](app-shell.md), rule 14 |
 | A filter in the URL with an unknown value crashes a screen | The validator returned only the valid keys, and the router merged the raw value back in | A validator returns every key, `undefined` for a bad value | [app-shell.md](app-shell.md), rule 10 |
 | An old link with a renamed search param opens the default view | The validator dropped the old key before the redirect could read it | The old key stays in the validator; a moved screen comes with a redirect and a test | [app-shell.md](app-shell.md), rule 12 |
 | A filter, a sort order and a scroll position are lost on leaving a screen | View state lived in component state, and the screen unmounted | View state that a link, Back or a reload should keep lives in the URL | [state-and-storage.md](state-and-storage.md) |
@@ -139,6 +140,8 @@ device.
 | --- | --- | --- | --- |
 | A blank page where storage is blocked (site data off, some private modes) | Reading `localStorage` throws there | The storage gate: `ensureStorage` runs before anything reads a save | [state-and-storage.md](state-and-storage.md); [app-shell.md](app-shell.md), "The gates" |
 | A failed write blanks the app or leaves every button dead | `localStorage.setItem` unguarded, in places inside a state updater | Every write goes through the guarded writer; store functions run in event handlers, not in updaters | [state-and-storage.md](state-and-storage.md) |
+| A change shows on screen and is gone at the next launch, with no word about it | The write failed (storage full, or blocked in a private window), the guard caught it, and nothing told the user | The one writer tells a listener, and one toast says the change was not saved | [state-and-storage.md](state-and-storage.md), "A save that fails" |
+| After a save that failed, switching the language threw away the settings that were not saved | An action that finished after a wait read the save from storage, which was then older than what the app held | After a wait, act on the state the app holds then, not on storage and not on the render that started the action | [state-and-storage.md](state-and-storage.md) |
 | A saved field could not change its meaning without losing the old value | The saves had no version (lembrar) | A version in every key and every saved object from the first commit | [state-and-storage.md](state-and-storage.md) |
 | A removed feature left data in old saves | Features come and go | Loaders build the next save from the fields they know, field by field; they never reject a whole save | [state-and-storage.md](state-and-storage.md) |
 
@@ -272,6 +275,7 @@ It took four rounds in xcats before updates arrived. [updates.md](updates.md) ha
 | Thirty lint warnings that everyone ignored | Warnings were left standing on `main` | Zero warnings. Fix the cause, or suppress the line with a reason | [code-style.md](code-style.md) |
 | The file name rule fails on route files | `__root.tsx` and `$param` names are the router's | The override for `src/routes/**`; no catch-all `$.tsx` route | [code-style.md](code-style.md) |
 | A style rule written only in `AGENTS.md` was not followed (lembrar) | Nothing checked it | What a linter can check goes in the linter | [code-style.md](code-style.md) |
+| Imports out of order were merged with every check green | Sorting imports was turned on in `biome.json`, but only `biome check` applies it: `biome lint` and `biome format` never look | `format` and `format:check` run `biome check` with the linter off, so they sort and check imports too | [code-style.md](code-style.md) |
 
 ## Working with the owner
 

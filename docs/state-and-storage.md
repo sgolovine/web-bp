@@ -82,9 +82,14 @@ Decide by who expects it back.
   copy, so React state is the only truth while the app runs.
 - **Call a store function from an event handler, never inside a state updater.** React may run an
   updater twice, and a store function writes.
-- **After a wait, load the save again.** An action that finishes after a promise or a timer must not
-  use the save from the render that started it: something may have changed meanwhile. The language
-  switch does this (`setLanguage(loadSettings(), choice)` in `src/ui/app.tsx`).
+- **After a wait, act on the state the app holds then.** An action that finishes after a promise or
+  a timer must not use the save from the render that started it: something may have changed
+  meanwhile. It must not read storage in its place either. After a save that failed, storage is
+  older than what the app holds, and the action would throw those changes away; the language
+  switch did that at first (`setLanguage(loadSettings(), choice)`). What it does now: the async
+  function only puts the result in state, and an effect then calls the save of the render that is
+  current, through `useEffectEvent` (`src/ui/use-language-switch.ts`, and the callback `App` passes
+  it in `src/ui/app.tsx`).
 - **Never mutate a save.** Build the next one (`{ ...settings, devTools: on }`, `map`, `filter`).
   React compares by identity, and the lint rules forbid assignment anyway (see
   [code-style.md](code-style.md)).

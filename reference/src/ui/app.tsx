@@ -39,9 +39,11 @@ export function App() {
   const fullScreen = useFullScreenTask();
   const [settings, setSettings] = useState(loadSettings);
   const [items, setItems] = useState(loadItems);
+  // Called once the language is on screen, with the settings as they are then. Not with what
+  // storage holds (`loadSettings()`): after a save that failed, that is older than what the app
+  // has in memory, and the switch would throw those changes away.
   const language = useLanguageSwitch(settings.language, (choice) =>
-    // the save, not this render's settings: one may have changed while the language loaded
-    setSettings(setLanguage(loadSettings(), choice)),
+    setSettings(setLanguage(settings, choice)),
   );
   useSystemLanguage(settings.language === 'system' && !language.pending);
   useSaveFailed();
