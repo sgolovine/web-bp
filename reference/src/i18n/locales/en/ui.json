@@ -239,5 +239,10 @@
         "steps": "Click the install icon in the address bar, then <strong>Install</strong>."
       }
     }
+  },
+  "error": {
+    "title": "Something went wrong",
+    "note": "Reload the app to try again.",
+    "reload": "Reload"
   }
 }

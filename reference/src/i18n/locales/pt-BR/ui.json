@@ -239,5 +239,10 @@
         "steps": "Clique no ícone de instalação na barra de endereços e depois em <strong>Instalar</strong>."
       }
     }
+  },
+  "error": {
+    "title": "Algo deu errado",
+    "note": "Recarregue o app para tentar de novo.",
+    "reload": "Recarregar"
   }
 }

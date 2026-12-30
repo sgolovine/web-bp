@@ -1,5 +1,6 @@
 import { createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree.gen';
+import { ErrorScreen } from './ui/error-screen';
 
 export function getRouter() {
   return createRouter({
@@ -7,6 +8,10 @@ export function getRouter() {
     // The page scrolls, so the router restores its position by itself on Back and on reload.
     // A list that scrolls on its own names itself with `data-scroll-restoration-id`.
     scrollRestoration: true,
+    // What takes the place of any route that throws, the root route too. Set here and not as a
+    // route's `errorComponent`: this file is in the first bundle, while a route's own components
+    // are in its chunk, and a chunk that didn't load is one of the things this is for.
+    defaultErrorComponent: ErrorScreen,
   });
 }
 

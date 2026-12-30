@@ -63,6 +63,11 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
     content is padded by what the bar covers. The router then restores scroll by itself, and on iOS a
     tap on the status bar scrolls to the top. The owner chose this model over xcats' inner
     scrollers.
+14. **A route that throws shows one plain error screen, set once on the router.**
+    `defaultErrorComponent` in `src/router.tsx`: a few words and one "Reload" button. Without it a
+    route that throws, or whose chunk did not load, leaves the router's own developer text or a
+    blank page. The screen needs nothing that may be what broke: no app state, no route, no
+    context, no lazy chunk, and no started i18next.
 
 ## How it works
 
@@ -284,6 +289,51 @@ Load-bearing:
 - **Each moved address has a test** (`reference/src/ui/__tests__/moved-screens.test.ts`), so nobody
   deletes the redirect as dead code.
 
+### When a route throws
+
+`reference/src/router.tsx` sets `defaultErrorComponent: ErrorScreen`. The router wraps every route
+that has an error component in its own boundary, and a route with none of its own takes the
+default. So one line covers every route, the root route too, and where the screen shows follows
+from what threw:
+
+| What threw | What the user sees |
+| --- | --- |
+| A screen (`/items`), while rendering or because its chunk did not load | The error screen between the app's bars. The header and the section links still work |
+| The shell (`App`, the `_app` layout) | The error screen in place of the whole app. Toasts still show |
+| Something in the root route (a gate, the first-visit page, the update prompt) | The error screen alone in the document. The stylesheet and the theme are still there, because `shellComponent` is outside the boundary |
+
+`ErrorScreen` (`reference/src/ui/error-screen.tsx`) is built for the third row, which is the
+hardest:
+
+- **It is in the first bundle.** `src/router.tsx` imports it, and the entry imports the router. A
+  route's own `errorComponent` would sit in that route's chunk, and a chunk that did not load is
+  one of the failures this screen is for.
+- **It reads nothing from the app.** No `useApp()`, no router hook, no context. A test renders it
+  with nothing around it (`src/ui/__tests__/error-screen.test.ts`), so the first hook someone adds
+  fails there.
+- **Its texts do not need the language gate.** `errorText` (`src/ui/util/error-text.ts`) asks
+  i18next when it has started, and otherwise reads the English file, which is in the first bundle.
+  So a user whose language was still loading reads the screen in English. This is the one
+  component that does not call `useTranslation()`; see [i18n.md](i18n.md).
+- **The button reloads the page** (`window.location.reload()`), not the route. A reload fetches
+  `index.html` again, so after a deploy it gets the new files. The router's own retry
+  (`router.invalidate()`) asks for the same chunk again and fails the same way.
+- **It shows no error text.** The message of an exception is for a developer; the browser's
+  console has it, with the stack.
+
+The boundary resets when the user goes to another screen, so in the first row a tap on a section
+link leaves the error behind.
+
+Load-bearing: the option is on the router, and the component imports only `BigButton` and its
+texts. Free to change: the words, the layout, and adding a second action if an app has somewhere
+better to send the user.
+
+Checked in Chromium at 375px and 1280px, light and dark, by making a list, a media query and an
+effect throw, and in the built app by failing the request for a route's chunk: the three rows
+above, English before the language was in, Portuguese after, and the screen back after Reload once
+the chunk could load. When the root route throws on load, React builds the screen twice (it gives
+up on the prerendered shell and renders again); it looks the same both times.
+
 ### Scroll
 
 `reference/src/router.tsx` creates the router with `scrollRestoration: true`. That is the whole
@@ -325,7 +375,8 @@ entry to go back to. `screens.md` covers the screens that use it.
 | Path under `reference/` | What to read it for |
 | --- | --- |
 | `vite.config.ts` | The SPA mode option and the plugin order |
-| `src/router.tsx` | `scrollRestoration`, the `staticData` type |
+| `src/router.tsx` | `scrollRestoration`, `defaultErrorComponent`, the `staticData` type |
+| `src/ui/error-screen.tsx`, `src/ui/util/error-text.ts`, `src/ui/const/error.ts` | The error screen and its texts, which work before i18next starts |
 | `src/routes/__root.tsx` | The document, `head()`, the gates, `notFoundComponent` |
 | `src/routes/_app.tsx` | The pathless layout |
 | `src/routes/_app/` | One file of each kind: hub, search params, param in the path, full-screen task, guard, redirect only |
@@ -338,7 +389,7 @@ entry to go back to. `screens.md` covers the screens that use it.
 | `src/ui/first-visit.tsx`, `src/ui/util/first-visit.ts` | The first-visit gate |
 | `src/store/util/ensure-storage.ts` | The storage gate |
 | `src/ui/use-media-query.ts` | A browser hook with no server snapshot |
-| `src/ui/__tests__/search.test.ts`, `moved-screens.test.ts`, `require-dev-tools.test.ts`, `first-visit.test.ts` | What each rule's test looks like |
+| `src/ui/__tests__/search.test.ts`, `moved-screens.test.ts`, `require-dev-tools.test.ts`, `first-visit.test.ts`, `error-screen.test.ts` | What each rule's test looks like |
 
 ## What broke before
 
@@ -353,6 +404,7 @@ entry to go back to. `screens.md` covers the screens that use it.
 | The app would not start where storage is blocked | Reading `localStorage` throws there | The storage gate |
 | Scroll position lost, or restored and then lost again, in a section | The section was its own scroller and its content laid out after the router restored | Rule 13 |
 | A new full-screen screen still showed the bottom bar | Its path was missing from one of three lists | Rule 8 |
+| A route that threw had no screen of the app's to show (the reference app, found in review) | No `errorComponent` anywhere, so the router had no boundary for a route | Rule 14 |
 
 ## What to re-check because tools change
 
@@ -393,6 +445,10 @@ TanStack Start and Router release often. Last verified here: `@tanstack/react-st
 
   Open `dist/client/index.html`: the body should hold the inline preferences script and the
   router's scripts, and no screen content.
+- **How the router picks an error component.** In 1.172 a route's boundary uses its own
+  `errorComponent`, else the router's `defaultErrorComponent`, and a route with neither has no
+  boundary. Read `skills/router-core/not-found-and-errors/SKILL.md` under `@tanstack/router-core`
+  for the installed version, then make a screen throw in a browser and look.
 - **Whether a merge still happens between validated and raw search.** If a future router version
   stops merging, returning every key is still correct, only no longer required.
   `reference/src/ui/__tests__/search.test.ts` tests the validator alone; check the behavior in a

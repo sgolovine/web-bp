@@ -21,7 +21,7 @@ Starter uses [i18next](https://www.i18next.com) and `react-i18next`. English is 
 ## Keys
 
 - **Nested by screen, named for what the text does**, not for what it says: `items.empty`, `menu.info.versionLabel`. A key called `noItemsYet` is wrong the day the text changes.
-- The top-level groups are fixed: `common`, `nav`, `home`, `items`, `menu`, `confirm`, `install`, `landing`. A new area adds its group to `GROUPS` in `scripts/i18n/__tests__/locales.test.ts`, so a typo can't start a second group for the same screen.
+- The top-level groups are fixed: `common`, `nav`, `home`, `items`, `menu`, `confirm`, `install`, `landing`, `error`. A new area adds its group to `GROUPS` in `scripts/i18n/__tests__/locales.test.ts`, so a typo can't start a second group for the same screen.
 - `common` is for words several areas use with the same meaning (`common.back`, `close`, `cancel`, `done`, `delete`, `keepIt`, `keepThem`). When unsure, use your own group: the same English word can need two translations.
 - **Never build a key from pieces** (`t('menu.' + id)`): the checks can't see it and the types can't either. Use a table of whole keys (below).
 - `_` is reserved for plurals. Don't use it in a name.
@@ -87,6 +87,7 @@ t(CONFIRM_WORDS[id].label);
 
 - `ParseKeys` (from `i18next`) is any key. `as const` keeps the exact ones, so `t` still knows them.
 - Every component that shows text calls `useTranslation()` itself. That is what renders it again after a change of language.
+- The one exception is the error screen (`src/ui/error-screen.tsx`), which can show before i18next has started, or because it didn't. Its helper `errorText` (`src/ui/util/error-text.ts`) asks i18next once it has started and reads the English file until then, so the `error` group is the one read both ways.
 - `t` is new for each language: list it in the dependencies of a `useMemo` or `useCallback` that uses it.
 - **`src/store/` never imports i18next.** It returns data (an id, a number); `src/ui/` turns it into words. Errors for developers stay in English.
 
