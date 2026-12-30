@@ -12,7 +12,7 @@
     "options": "What this screen can do",
     "needsYou": ", needs you",
     "saveFailed": "That change wasn’t saved",
-    "saveFailedNote": "This device may be out of space. You can keep going, but the change may be gone next time."
+    "saveFailedNote": "This device may be out of space, or the browser may block saving for this site. You can keep going, but the change may be gone next time."
   },
   "nav": {
     "sections": "Sections",

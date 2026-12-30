@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS } from '../const/settings';
 import { addItem, loadItems } from '../items';
 import { loadSettings, setConfirm } from '../settings';
+import { ensureStorage } from '../util/ensure-storage';
 import { onSaveFailed, writeJson } from '../util/storage';
 import { installBlockedStorage, installMemoryStorage } from './util/memory-storage';
 
@@ -24,6 +25,24 @@ afterEach(() => {
   }
   stops.clear();
   vi.unstubAllGlobals();
+});
+
+describe('a save where the browser blocks storage', () => {
+  it('goes to the storage in memory, and is told: it is gone when the page closes', () => {
+    // as in such a browser: reading `window.localStorage` itself throws
+    const view = Object.defineProperty({} as { localStorage: Storage }, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new Error('blocked');
+      },
+    });
+    ensureStorage(view);
+    vi.stubGlobal('localStorage', view.localStorage);
+    listen();
+    const settings = setConfirm(DEFAULT_SETTINGS, 'deleteItem', false);
+    expect(loadSettings()).toEqual(settings);
+    expect(failed).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('a save that fails', () => {

@@ -76,7 +76,9 @@ Decide by who expects it back.
 - **A write never throws, and a failed one is told to the user once.** Storage can be full, or
   blocked in a private window. `writeJson` (`src/store/util/storage.ts`) catches, and the app goes
   on with what it holds in memory. One toast then says, in plain words, that the change was not
-  saved. A user who is not told finds the loss at the next launch, with no way to know why.
+  saved. A user who is not told finds the loss at the next launch, with no way to know why. The
+  same toast comes at the first save in a browser that blocks storage altogether: there the app
+  runs on a storage in memory, the write works, and it is gone when the page closes.
 - **A store function takes the current save, saves the next one and returns it**:
   `setConfirm(settings, id, on): Settings`. The caller puts the result in state. No module keeps a
   copy, so React state is the only truth while the app runs.
@@ -141,10 +143,21 @@ and repair the rest.
 
 With cookies turned off for the site, even reading `window.localStorage` throws.
 `ensureStorage(window)` (`src/store/util/ensure-storage.ts`) then defines an in-memory
-`localStorage`, so the app works until the page closes. The root route calls it at the top of its
-module, in the browser only, before anything reads a save. It is the first of the three gates in
-[app-shell.md](app-shell.md), and that order is load-bearing: the language gate reads the settings
-save.
+`localStorage`, so the app works until the page closes. The root route calls it in the body of
+its module, in the browser only. It is the first of the three gates in
+[app-shell.md](app-shell.md).
+
+- **It runs before anything renders, not before every file loads.** A module's imports load
+  before its own body runs, so the files the root route imports have loaded by then. One of them
+  reads a save as it loads: the language gate calls `loadSettings()`. That is safe only because
+  the read goes through `readJson`, which catches, and gives the defaults that the empty storage
+  in memory would give too. A read of `localStorage` at module load that is not behind `readJson`
+  or a `try` of its own blanks the app in such a browser.
+- **The user is told.** The storage in memory carries a mark, `writeJson` sees it, and the first
+  save raises the one toast of "A save that fails". Without it the app looked as if it saved, and
+  everything was gone at the next launch. Seen in Chromium with `localStorage` made to throw: the
+  first-visit page, Start, a new item, and the toast.
+- **The first-visit page comes back at every launch there.** No key outlives the page.
 
 ### Keeping the data
 
@@ -207,9 +220,10 @@ useSaveFailed (App)   toast.error(t('common.saveFailed'), …), then stops liste
   whole object or the whole list, so the next save that works also saves what the failed one
   held. `src/store/__tests__/storage.test.ts` holds this.
 - **What it does not cover.** Mode and theme are written by the UI SDK's own stores
-  (`src/store/appearance.ts`), and `markStarted` and `closeInstallHint` have their own `try`. A
-  failed write of those says nothing: the user sees the first-visit page or the install hint
-  again, or the default theme.
+  (`src/store/appearance.ts`). Four small marks have a `try` of their own: `markStarted`,
+  `closeInstallHint`, and `saveSnooze` and `saveLastVersion` in `src/update/`. A failed write of
+  any of these says nothing, because the cost is only that something shows once more: the default
+  theme, the first-visit page, the install hint, an update put off, or the news of a version.
 
 Checked in Chromium by making `localStorage.setItem` throw: one toast for the first failed save,
 none for the next ones, the switch and a new item still shown, and the full list in storage after
@@ -293,7 +307,11 @@ Know these before you rely on it:
 
 - **A blank page where storage was blocked.** With site data blocked, reading `localStorage` threw
   as the app loaded and nothing rendered (xcats, found in December while building the first-visit
-  page). Rule now: `ensureStorage` before anything reads a save.
+  page). Rule now: `ensureStorage` before anything renders, and a read at module load only
+  through `readJson`.
+- **A browser that blocks storage saved into memory and said nothing.** Found in a review of the
+  reference app: the write to the storage in memory worked, so no toast came, and the user's
+  items were gone at the next launch. Rule now: `writeJson` tells the listener there too.
 - **A failed write could blank the app or leave every button dead.** xcats called
   `localStorage.setItem` unguarded, in places inside a state updater. Two reviews listed it, and
   only its newer code was guarded. Rule now: every write goes through `writeJson` or its own `try`,

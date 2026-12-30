@@ -12,7 +12,7 @@
     "options": "O que esta tela pode fazer",
     "needsYou": ", precisa de você",
     "saveFailed": "Essa mudança não foi salva",
-    "saveFailedNote": "Talvez este aparelho esteja sem espaço. Você pode continuar, mas a mudança pode se perder na próxima vez."
+    "saveFailedNote": "Talvez este aparelho esteja sem espaço, ou o navegador não deixe este site salvar. Você pode continuar, mas a mudança pode se perder na próxima vez."
   },
   "nav": {
     "sections": "Seções",

@@ -25,7 +25,9 @@ import { WhatsNew } from '@/ui/whats-new';
 import type { PendingUpdate } from '@/update/types';
 import appCss from '../css/index.css?url';
 
-// before anything reads a save; the build renders the shell in Node, which has no storage
+// Before anything renders, so before every read of a save but one: the files imported above
+// load first, and the language gate reads the settings as it loads. That read goes through
+// `readJson`, which catches. In the browser only: the build renders the shell in Node.
 if (typeof window !== 'undefined') {
   ensureStorage(window);
 }

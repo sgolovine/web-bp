@@ -1,3 +1,5 @@
+import { isInMemory } from './ensure-storage';
+
 /** The JSON saved under `key`, `null` if nothing is saved, or `undefined` if it does not parse. */
 export function readJson(key: string): unknown {
   try {
@@ -19,6 +21,12 @@ export function onSaveFailed(listener: () => void): () => void {
   return () => void failedListeners.delete(listener);
 }
 
+function tellSaveFailed(): void {
+  for (const listener of failedListeners) {
+    listener();
+  }
+}
+
 /**
  * Saves `value` under `key`. Storage can be full, or blocked in a private window: the app then
  * goes on with what it holds in memory, so a write never throws. It tells `onSaveFailed`
@@ -27,9 +35,12 @@ export function onSaveFailed(listener: () => void): () => void {
 export function writeJson(key: string, value: unknown): void {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    for (const listener of failedListeners) {
-      listener();
+    // Where the browser blocks storage the app runs on one in memory (`ensureStorage`). The
+    // write worked, and it is gone when the page closes: the user must hear that just the same.
+    if (isInMemory(localStorage)) {
+      tellSaveFailed();
     }
+  } catch {
+    tellSaveFailed();
   }
 }

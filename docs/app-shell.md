@@ -147,8 +147,10 @@ The body of the root route, outermost first (`Root` in `reference/src/routes/__r
 1. **Storage.** `ensureStorage(window)` runs as the root route's file loads, behind the
    `typeof window` check. Where the browser blocks storage (cookies turned off for the site), even
    reading `window.localStorage` throws, and the app could not start. The function then defines an
-   in-memory `localStorage`, and the app works until the page closes. It must run before any module
-   reads a save, which is why it is at the top of the first file that loads.
+   in-memory `localStorage`, and the app works until the page closes. It runs before anything
+   renders. It does not run before every file loads: the root route's imports load first, and the
+   language gate reads the settings as its file loads, through `readJson`, which never throws
+   ([state-and-storage.md](state-and-storage.md), "When storage is blocked").
 2. **`ClientOnly`.** Nothing below renders in Node or in the first client render.
 3. **Language: `Translated`.** i18next starts as that file loads. English is bundled, so an English
    user is never held up. Another language is a chunk; the gate renders nothing until it is in, so
