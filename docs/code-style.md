@@ -90,9 +90,11 @@ it), or **`AGENTS.md`** (only you hold it).
   not through a `src/lib/utils.ts`. *`AGENTS.md`.* An extra hop adds a name to learn and nothing
   else. `shadcn init` creates exactly such a file; `"utils": "cn"` in `components.json` stops it.
 - **Import what you use; do not pass it in so a test can swap it.** No `deps` object, no context, no
-  factory whose only reason is testing. A test that must not reach a real module replaces it with
-  `vi.mock`. *`AGENTS.md`.* The owner had such a layer removed as more complicated than it was
-  worth: it doubles every signature to serve the tests.
+  factory and no extra parameter whose only reason is testing. A test that must not reach a real
+  module replaces it with `vi.mock`. *`AGENTS.md`.* The owner had such a layer removed as more
+  complicated than it was worth: it doubles every signature to serve the tests. Two things are not
+  modules and may be parameters: a value like the time or a new id, and a browser object a test
+  must replace. See "Tests" below.
 
 ### Writing
 
@@ -245,20 +247,37 @@ public/             static files: manifest, icons
   screen looks is checked in a browser, at 375px and 1280px, in light and in dark.
 - **Time, ids and chance are parameters with real defaults,** so a test passes fixed values (see
   [state-and-storage.md](state-and-storage.md)).
-- **A browser global is replaced with `vi.stubGlobal`** and restored with `vi.unstubAllGlobals()`. A
-  module is replaced with `vi.mock`. Neither needs the code under test to take its dependencies as
-  arguments.
+- **A module is replaced with `vi.mock`.** The code under test keeps importing it; nothing is
+  passed in.
+- **A browser object is replaced in one of two ways.** Where many functions read one global, the
+  test stubs it: `vi.stubGlobal('localStorage', …)`, restored with `vi.unstubAllGlobals()`. The
+  stores are tested this way. Where one function uses a part of `navigator`, `window` or
+  `document`, it takes that part as a parameter with the real object as its default, and the test
+  passes a plain object. See the table below.
 - **Tests read English**: one setup file starts i18next in English before every test file (see
   [i18n.md](i18n.md)).
 - **Where a rule came from a bug, add the test that would have caught it.** The reference's tests
   for moved screens, the manifest and the storage key names exist for this.
 
-One point is not settled. Two reference files take a browser object as a parameter with a real
-default: `requestPersistentStorage(storage = navigator.storage)` and `ensureStorage(view)`. That is
-close to what "import directly" forbids, and lembrar had the same pattern in files written before
-the owner gave the rule. The owner was never asked whether the rule covers browser globals. For new
-code, prefer `vi.stubGlobal`; follow the parameter form only where a global can't be stubbed, and
-say so in a comment.
+The parameter form looks close to what "import directly" forbids, so it was checked against the
+source apps as they are today. Each still passes the browser object:
+
+| In the reference | Same code in a source app today |
+| --- | --- |
+| `requestPersistentStorage(storage = navigator.storage)` in `src/store/util/persist.ts` | lembrar, `src/lib/persist-storage.ts`: the same defaulted parameter |
+| `ensureStorage(view)` in `src/store/util/ensure-storage.ts` | xcats, the same file: `ensureStorage(window)` from the root route |
+| The `nav`, `doc` and `win` options of `registerServiceWorker` in `src/pwa.ts` | xcats, `src/pwa.ts`: the same three options |
+| `deviceOf(… = navigator)`, `isInstalledApp(view = window)` in `src/ui/util/device.ts` | xcats: the same defaults |
+
+So the reference keeps them, and its `AGENTS.md` names the form as accepted for a browser object a
+test must replace. What makes it different from a `deps` object: the parameter is typed as the small
+part the function uses (`PersistStorage`, `DeviceNavigator`), its default is the real object, and
+no caller in the app passes anything else. `ensureStorage` has no default because it defines a
+property on what it is given, and the prerender in Node has no `window` to default to.
+
+The owner's rule names modules and was given about a `deps` layer. Nobody asked the owner whether it
+covers browser objects; the source apps' code is the evidence here. If the owner says otherwise,
+the change is to read the global and stub it in the test.
 
 ### The checks
 
