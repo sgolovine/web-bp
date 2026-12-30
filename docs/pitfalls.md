@@ -33,6 +33,7 @@ device.
 - [Loading, routes and the URL](#loading-routes-and-the-url)
 - [Colors, themes and CSS](#colors-themes-and-css)
 - [Saved data](#saved-data)
+- [Settings, Info and dev tools](#settings-info-and-dev-tools)
 - [Languages](#languages)
 - [Install and offline](#install-and-offline)
 - [Updates](#updates)
@@ -140,6 +141,16 @@ device.
 | A failed write blanks the app or leaves every button dead | `localStorage.setItem` unguarded, in places inside a state updater | Every write goes through the guarded writer; store functions run in event handlers, not in updaters | [state-and-storage.md](state-and-storage.md) |
 | A saved field could not change its meaning without losing the old value | The saves had no version (lembrar) | A version in every key and every saved object from the first commit | [state-and-storage.md](state-and-storage.md) |
 | A removed feature left data in old saves | Features come and go | Loaders build the next save from the fields they know, field by field; they never reject a whole save | [state-and-storage.md](state-and-storage.md) |
+
+## Settings, Info and dev tools
+
+| Symptom | Root cause | The rule that prevents it | Guide |
+| --- | --- | --- | --- |
+| The dev tools could not be reached in the installed app on the phone | They were turned on by environment and compiled out of production builds | Dev tools are in every build and on in none: a setting on Info turns them on (xcats PR #115) | [settings-and-info.md](settings-and-info.md), rule 8 |
+| A bug showed only on an iPhone and there was nothing to look at it with (lembrar) | No tool on the device, and no inspector without a Mac | A dev tools page that is already in the app, to add to | [settings-and-info.md](settings-and-info.md), rule 8 |
+| The settings screen was built from nothing in each app, and rebuilt in the first | No pattern to start from | The Menu is a hub of rows from the first day, and each settings screen is a route of its own | [settings-and-info.md](settings-and-info.md), rule 1 |
+| A test language showed in the Language list, and the owner had it removed | A dev-only option among a user's choices | Nothing for developers appears among a user's choices | [settings-and-info.md](settings-and-info.md), rule 11 |
+| A slow list was found only when the owner's own data had grown | Nobody had tried a large save | The dev tools seed a large save | [settings-and-info.md](settings-and-info.md); [performance.md](performance.md), rule 16 |
 
 ## Languages
 
@@ -270,7 +281,6 @@ It took four rounds in xcats before updates arrived. [updates.md](updates.md) ha
 | The agent worked in the owner's checkout, and they had to ask for a branch | The default was not followed | A change goes through a worktree, a branch and a pull request | [working-with-the-owner.md](working-with-the-owner.md), "Before you start" |
 | A question went unanswered and the work stopped | It had no recommendation and no default | Every question carries a recommendation and what you will do if you hear nothing | [working-with-the-owner.md](working-with-the-owner.md), "Questions" |
 | Another thread's tests were killed; another agent's logs were overwritten | `pkill` by name; a fixed file name in `/tmp`; an assumed port | Stop only what you started, keep scratch files in a folder of your own, check the port | [working-with-the-owner.md](working-with-the-owner.md), "Many agents, one machine" |
-| Dev tools were missing in the installed app on the owner's phone | They were turned on by environment and compiled out of production | Dev tools are in every build and on in none: a switch on Info turns them on (xcats PR #115) | [settings-and-info.md](settings-and-info.md) |
 
 ## Where it came from
 
