@@ -208,7 +208,12 @@ carries it; see "Taps" in `mobile-and-ios.md`.
 | `SettingsGroup` | A heading over a group of rows | |
 | `SwitchRow` | A setting that is on or off | A `<label>` around the `Switch` |
 | `ActionRow` | A row that does something at a tap, with a note that reports how it went | The UI SDK's unstyled `Button` |
-| `FactRow` | A fact, like the version | A `div`; it is not a target |
+
+There is no component for a row that only shows a fact. The reference had one, `FactRow`, from when
+the version was a fact; the version became an `ActionRow`, nothing else called it, and it was
+removed. If your app needs one, it is a `div` with the row's size and none of its tap behavior: a
+label and a value in `flex min-h-14 items-center gap-3 px-4 py-2`, without `ROW`, because it is not
+a target.
 
 Load-bearing:
 

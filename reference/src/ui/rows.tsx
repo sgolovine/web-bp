@@ -145,13 +145,3 @@ export function ActionRow({
     </Button>
   );
 }
-
-/** A row that only shows a fact, such as the version. */
-export function FactRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex min-h-14 items-center gap-3 px-4 py-2">
-      <span className="flex-1 font-semibold">{label}</span>
-      <span className="text-sm text-muted-foreground tabular-nums">{value}</span>
-    </div>
-  );
-}
