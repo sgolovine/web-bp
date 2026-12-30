@@ -54,6 +54,9 @@ device.
 | The header or the bottom bar sits under the notch in landscape; the line under the header stops short of the edge beside the notch | Left and right safe-area insets not handled; a sticky header inside the body's side padding | The body and the fixed bar pad the sides; headers take negative side margins with the inset added to their padding | [mobile-and-ios.md](mobile-and-ios.md), "Safe areas" |
 | The page zooms when a text field is tapped and stays zoomed | iOS Safari zooms into a focused field whose text is under 16px | Text fields are 16px on phones (`text-base md:text-sm`). Never disable zoom to hide it | [mobile-and-ios.md](mobile-and-ios.md), "Text fields" |
 | A gray flash on tap; a bar item or label can be selected, long-pressed into a preview, or dragged | The tap rules were on a selector the new elements did not match | The tapped element carries its own tap classes | [mobile-and-ios.md](mobile-and-ios.md), "Taps"; [navigation.md](navigation.md) |
+| A row, a switch's label or a bar item shows nothing while a finger is on it | It has a `hover:` and no `active:`, and the tap highlight is off | An `active:` class beside every `hover:` | [mobile-and-ios.md](mobile-and-ios.md), rule 8 |
+| A small button (a text button in a status row, a close cross) is hard to hit | It is drawn at 28px or 32px, and its target is no bigger | `size="icon-xl"`, or `TAP_AREA`, which grows the target and not the look | [mobile-and-ios.md](mobile-and-ios.md), rule 11 |
+| The keyboard's key says "next" and the form is sent | `enterKeyHint` was set to what was wished, not to what the key does there | `done` on a one-line field in a form; none on a `<textarea>` | [mobile-and-ios.md](mobile-and-ios.md) |
 | A row stays highlighted after a tap | A hand-written `:hover` rule that applies on touch screens | Use Tailwind's `hover:`, which only applies where a pointer can hover, with an `active:` beside it | [mobile-and-ios.md](mobile-and-ios.md), "Hover" |
 | A dialog opens too high on iPhone, partly under the status bar, with its backdrop cut off | It was rendered inside a bar with `backdrop-filter`, which becomes what the dialog is placed against | Never render a dialog inside an element with `backdrop-filter` (xcats PR #27) | [sheets-and-dialogs.md](sheets-and-dialogs.md), rule 6 |
 | A child that should fill a button does not, in Safari only | WebKit does not stretch the flex items of a `<button>` | Give the child `w-full` and `self-stretch`, or make the button itself the flex row as in `reference/src/ui/rows.tsx` | [screens.md](screens.md) |
@@ -68,7 +71,7 @@ device.
 | --- | --- | --- | --- |
 | The bottom bar looks far too tall in the installed iPhone app | Not the bar: the status bar style. See the first row of "On an iPhone" | An opaque status bar style | [mobile-and-ios.md](mobile-and-ios.md), "The status bar trap" |
 | The fifth bar item is clipped at 320px | Horizontal padding on each link | No side padding on the bar's links; five items at most | [navigation.md](navigation.md), rule 11 |
-| Nothing is lit in the bar on a screen below a section; a filter in the URL un-lights its section | The router's default `activeOptions` | Set `activeOptions` on the section links | [navigation.md](navigation.md), rule 6 |
+| A filter in the URL un-lights its section in the bar, or a section link is lit only on its own path | The link carries a search of its own, which the router compares, or it was given `exact: true` | `activeOptions` on the section links: `includeSearch: false`, and `exact` for `/` only | [navigation.md](navigation.md), rule 6 |
 | A new section is missing from one of the places that list sections | No single table of sections | One sections table draws the bar, the drawer and the header | [navigation.md](navigation.md), rule 1 |
 | A new full-screen screen still shows the bottom bar | Its path was missing from one of three lists of paths | The route says it itself, `staticData: { fullScreen: true }`, and one hook reads it | [app-shell.md](app-shell.md), rule 8 |
 | The desktop navigation was rebuilt three times in two weeks | Its shape was never settled with the owner | The settled form: from `md`, a menu button in the header opens a drawer from the left. Ask before building anything beyond it | [navigation.md](navigation.md), rule 14 |
@@ -160,7 +163,7 @@ device.
 
 | Symptom | Root cause | The rule that prevents it | Guide |
 | --- | --- | --- | --- |
-| Adding a second language took eleven pull requests (xcats PRs #100 to #112) | Every text had been typed into a component | The i18n foundation and its lint from the first commit, even with English only | [i18n.md](i18n.md) |
+| Adding a second language took eleven pull requests (xcats, between PRs #100 and #112) | Every text had been typed into a component | The i18n foundation and its lint from the first commit, even with English only | [i18n.md](i18n.md) |
 | English flashes before the user's language | Translations loaded after the first render | The `Translated` gate renders nothing until the language is loaded; English is in the bundle | [i18n.md](i18n.md) |
 | Another language is missing plural forms it needs | `i18next-cli sync` copies English's plural forms | The repository's own sync script, and `locales: ['en']` in the tool's config | [i18n.md](i18n.md) |
 | One language's files are picked up by another's pattern | `pt` is the start of `pt-BR` | Translation chunks are named with a dot after the code, and a test checks it | [i18n.md](i18n.md); [pwa.md](pwa.md) |

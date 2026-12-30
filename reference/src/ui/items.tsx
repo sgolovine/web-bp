@@ -8,7 +8,7 @@ import { listItems } from '../store/items';
 import type { ItemFilter, ItemSort } from '../store/types/items';
 import { ActionBar } from './action-bar';
 import { BigButton } from './big-button';
-import { TAP_TARGET } from './const/tap-target';
+import { TAP_AREA, TAP_TARGET } from './const/tap-target';
 import { ScreenActions } from './screen-actions';
 import type { ScreenAction } from './types/screen-actions';
 import { useApp } from './use-app';
@@ -90,6 +90,7 @@ export function Items({
           variant="ghost"
           size="sm"
           className={cn(
+            TAP_AREA,
             'transition-opacity motion-reduce:transition-none',
             show === 'all' && 'opacity-0',
           )}

@@ -55,7 +55,11 @@ something works on iOS, either they have seen it on the phone or you say it was 
    look until the next tap elsewhere.
 10. **A bar at the bottom of a screen with a text field lifts itself above the keyboard.** iOS
     keeps the page's layout under the keyboard, so a bar at the bottom would sit behind it.
-11. **Tap targets are at least 44px.** Icon buttons take `size="icon-xl"` on `Button`, which is 44px; rows are 56px or more.
+11. **Tap targets are at least 44px.** Icon buttons take `size="icon-xl"` on `Button`, which is
+    44px; rows are 56px or more. A control that must be drawn smaller keeps its look and grows
+    its target: `TAP_AREA` in `reference/src/ui/const/tap-target.ts` adds 8px on every side with
+    an `::after`, as the generated toast does for its close button. A finger is less exact than
+    a pointer, and a missed tap reads as an app that did not answer.
 12. **Everything that moves has a reduced-motion answer.** Usually no motion or a fade. That
     includes what a generated component or a library animates: the user's setting does not care
     who wrote the animation.
@@ -245,8 +249,12 @@ and the big button nobody has long-pressed one on an iPhone. Chromium shows the 
 `touch-action`, `user-select` and `-webkit-user-drag` on each element and has no
 `-webkit-touch-callout`, so the link preview is the part to try on a phone.
 
-Pressed states: rows have `active:bg-accent`, buttons move down a pixel
-(`active:not-aria-[haspopup]:translate-y-px` in the generated button).
+Pressed states: rows have `active:bg-accent`, also the rows that are a `<label>` around a switch
+or a radio; buttons move down a pixel (`active:not-aria-[haspopup]:translate-y-px` in the
+generated button); a bar item's icon and label go from muted to the full text color
+(`active:text-foreground`), and a link in the desktop drawer the look of its hover. These were
+seen in Chromium with the pointer held down. Whether iOS shows `:active` on a `<label>` was not
+tried on a phone.
 
 ### Hover
 
@@ -272,7 +280,9 @@ have `text-base … md:text-sm`: 16px on phones, 14px from `md` up. Each has a c
 
 Set the keyboard while you are there, as `reference/src/ui/new-item.tsx` does: `enterKeyHint`
 (what the Return key says), `autoCapitalize`, `autoComplete`, and `inputMode` for numbers and
-codes. Fields in a form are 48px tall (`h-12`) for a thumb.
+codes. The hint must say what the key does: Enter in a one-line field submits its form, so that
+field says `done`, and a `<textarea>`, where the key adds a line, sets none. Fields in a form are
+48px tall (`h-12`) for a thumb.
 
 ### The keyboard
 
@@ -390,9 +400,9 @@ Words on screen say "install it as an app" and name the Share button. Never "PWA
 ### Testing on a phone
 
 - **A phone on your network can open the dev server** when Vite listens on all addresses
-  (`vite dev --host`). It gets the app with no service worker, because a service worker needs
-  HTTPS. Layout, taps and the keyboard can be checked this way. Install, offline and updates need
-  the deployed site.
+  (`vite dev --host`). It gets the app with no service worker: the dev server registers none, and
+  a browser accepts one only over HTTPS or on `localhost`. Layout, taps and the keyboard can be
+  checked this way. Install, offline and updates need the deployed site.
 - **There is no remote inspector for an iPhone without a Mac.** That is why the dev tools page is
   in every build and is turned on by a setting, never by the environment: it has to work in the
   installed app on the phone (see `settings-and-info.md`).
@@ -453,7 +463,8 @@ At the top of your results write the iOS version, the iPhone model, the URL and 
       outside keeps the item.
 - [ ] Items, the menu button, "Delete done": the question comes up above the menu and can be
       answered.
-- [ ] Dev tools, both Layers benches: three layers each, each above the last.
+- [ ] Dev tools, Layers, both orders (Dialog first, Drawer first): three layers each, each above
+      the last.
 
 **Scroll**
 
@@ -544,13 +555,13 @@ Offline and updates have their own checks in `pwa.md` and `updates.md`.
   `grep -n 'text-base' src/components/ui/input.tsx src/components/ui/textarea.tsx`.
 - **The baseline of the owner's `mobile-native` skill**, where it is installed. It lists the same
   fixes with a symptom table and says to verify on hardware. The reference app differs from its
-  baseline in four places:
+  baseline in these places:
 
   | Baseline item | Reference app | Why |
   | --- | --- | --- |
   | `overscroll-behavior: none` on `html` | Not set | The page scrolls here, and the skill says to drop it for a scrolling document. Sheets and the full-height list use `overscroll-contain` |
   | `interactive-widget=resizes-content` | Not set | Neither app had it; untested |
-  | `-webkit-text-size-adjust: 100%` | Not set | Neither app had it; landscape text size is on the checklist to look at |
+  | `-webkit-text-size-adjust: 100%` | Not written in the app; Tailwind's preflight sets it on `html`, and it is in the built stylesheet | Landscape text size is still on the checklist to look at |
   | `touch-action: manipulation` on every `a` | On `button`, and on each link or label that is a control (`TAP_TARGET`) | A link in running text stays a link |
 
 - **Smoothness of finger-driven motion.** WebKit can cap some animation at 60 frames a second on a

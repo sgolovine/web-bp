@@ -35,9 +35,10 @@ Screens below a section (the back arrow, the cross) are in `screens.md`. Routes 
    from the router for free.
 5. **The active item is styled from `aria-current="page"`.** The router sets it on an active link.
    No `activeProps`, no state, no comparing paths by hand.
-6. **An item stays lit on the screens below its section and whatever the search params.** That is
-   what `activeOptions` is for. Without it a sub-screen leaves the bar with nothing lit, and a
-   filter un-lights its own section.
+6. **An item stays lit on the screens below its section and whatever the search params.** The
+   bar is the one thing that always says where the user is. `activeOptions` states it. The
+   router's defaults give the same for a link that carries no search of its own, as these do; the
+   option is what keeps it true for a link that does.
 7. **An item always opens its section's hub**, never the last screen the user had open below it. A
    tap on the bar must do the same thing every time.
 8. **The bar is `position: fixed` at the bottom, and the page scrolls under it.** See rule 13 of
@@ -121,7 +122,8 @@ Each link:
 
 ```
 group flex h-(--bottom-nav-height) min-w-0 flex-1 flex-col items-center justify-center gap-1
-text-xs font-medium text-muted-foreground outline-none aria-[current=page]:text-foreground
+text-xs font-medium text-muted-foreground outline-none active:text-foreground
+aria-[current=page]:text-foreground
 touch-manipulation select-none [-webkit-touch-callout:none] [-webkit-user-drag:none]
 ```
 
@@ -159,6 +161,7 @@ What is load-bearing and what is free:
 | `min-w-0 flex-1`, no `px-*` on the link | Yes. This is what fits five at 320px. |
 | The four tap classes | Yes. See `mobile-and-ios.md`. |
 | `aria-[current=page]:` for the active look | Yes. It is the only link between the router and the style. |
+| `active:text-foreground` on the link | Keep a pressed state of some kind: the tap highlight is off, so this is all a finger gets before the screen changes. The color is free. |
 | `md:hidden` | Yes, and it must be the same breakpoint as `DESKTOP` in `reference/src/ui/const/media.ts`. |
 | `z-30`, above the header's `z-20` and an action bar's `z-10` | The order matters, the numbers do not. |
 | The transition is on the pill only, with `motion-reduce:transition-none` | Keep the reduced-motion twin. The timing is free. |
@@ -171,10 +174,21 @@ What is load-bearing and what is free:
 const activeOptions = (section: Section) => ({ exact: section.to === '/', includeSearch: false });
 ```
 
-- `includeSearch: false`: `/items?show=done` still lights Items.
-- `exact: false`: `/items/new` still lights Items.
-- `exact: true` for `/` only. Every path starts with `/`, so a Home link that is not exact would be
-  lit on every screen. If your app has no section at `/`, every section uses `exact: false`.
+- `includeSearch: false`: the search never decides. `/items?show=done` lights Items.
+- `exact: false`: `/items/new` lights Items.
+- `exact: true` for `/` only: Home is lit on `/` and nowhere else. If your app has no section at
+  `/`, every section uses `exact: false`.
+
+What the installed router (1.172.1) does without the option was tried in Chromium on 30 December
+2026, with a build of the reference app that passes none: the same item was lit on `/`, `/?x=1`,
+`/items`, `/items?show=done`, `/menu`, `/menu/appearance` and `/menu/info`. It matches a path
+prefix only at a `/`, so Home is not lit on `/items`, and it compares only the search keys the
+link itself carries, and these links carry none. So today the option changes nothing here. It is
+kept because it says the intent, and because the default stops being enough the day a bar link
+carries a search of its own (`search={…}`, as the bar links of xcats did): such a link is then
+lit only while the URL holds the same values. That last part, and that an exact link without
+`includeSearch: false` goes dark on `/?x=1`, is read from the router's source
+(`resolveIsActive` in `@tanstack/react-router`), not tried.
 
 ### The space the bar takes
 
@@ -264,8 +278,9 @@ button is not rendered on phones at all, so no drawer is mounted there.
   `<nav aria-label>` with the same `SECTIONS` as rows.
 - A row is 44px tall (`h-11`), fully rounded, icon 20px beside a 15px label. Active: the whole row
   gets `bg-primary/22`. Hover: `hover:bg-foreground/6`, which in Tailwind v4 only applies where the
-  pointer can hover, so a tap leaves no wash behind. The count badge moves to the row's end
-  (`variant="secondary"`, `ml-auto`).
+  pointer can hover, so a tap leaves no wash behind; `active:bg-foreground/6` beside it is what a
+  finger on a tablet gets. The count badge moves to the row's end (`variant="secondary"`,
+  `ml-auto`).
 - The drawer's content pads itself by the safe areas:
   `pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]`. A
   tablet in landscape is wider than `md` and can have insets.
@@ -299,7 +314,6 @@ breakpoint.
 | A strip of page, about 59 points tall, under the bar in the installed iPhone app | Status bar style `black-translucent`, not the bar. The first fix changed the shell from `h-dvh` to `fixed inset-0` and changed nothing | `mobile-and-ios.md`, "The status bar trap" |
 | The fifth item clipped at 320px | Horizontal padding on each link | Rule 11 |
 | Bar links could be selected, long-pressed into a preview, dragged | The bar had been a tab list styled by a `[role="tab"]` rule; the links that replaced it did not match | Rule 12: the link carries its own tap classes |
-| Nothing lit on a screen below a section; a filter un-lit its section | Default `activeOptions` | Rule 6 |
 | `!important` warnings from the linter on every pull request | Bar styles fighting a copied tab-trigger class | Rule 16 |
 | A dialog opened too high, partly under the status bar, on iPhone | It was rendered inside a bar with `backdrop-filter` | Rule 17 |
 | A new section missing from one of the places that listed sections | No table | Rule 1 |

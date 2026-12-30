@@ -59,7 +59,15 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.DialogClose
-            render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+            // Drawn at 28px. Its target is 44px, for a finger on a tablet: the `after:` classes,
+            // as on the toast's close button.
+            render={
+              <Button
+                variant="ghost"
+                className="absolute top-2 right-2 after:absolute after:-inset-2 after:content-['']"
+                size="icon-sm"
+              />
+            }
           >
             <XIcon />
             <span className="sr-only">{t('common.close')}</span>

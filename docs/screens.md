@@ -129,7 +129,8 @@ status `span` is always rendered, so a status that comes and goes moves nothing.
 - The draft lives in component state. It is not in the URL and not in storage (see
   `state-and-storage.md`).
 - The root is a `<form>` and the big button is `type="submit"`, so Enter and the keyboard's action
-  key submit. The inputs set `enterKeyHint` and `autoCapitalize`.
+  key submit. The name field sets `enterKeyHint="done"` for that reason, and both fields
+  `autoCapitalize`.
 - Anything that opens on its own, like the update prompt, reads the same flag and stays away from
   a task.
 
@@ -139,8 +140,8 @@ status `span` is always rendered, so a status that comes and goes moves nothing.
 calls: the back arrow, the cross, the navigation after a save or a delete, and a button that
 names where to go next, like "Back to Items" on a finished item. It goes back
 in history when the router can, and otherwise replaces the entry with the section's hub. The
-second case is a deep link or a reload. Do not call `history.back()` yourself: on a deep link it
-leaves the app.
+second case is a screen opened from a link, in a new tab or from a bookmark. Do not call
+`history.back()` yourself: there it leaves the app.
 
 Do not make such a way out a `Link` to the hub either. A link pushes a history entry, so Back
 returns to the screen just left, and it opens the hub's bare address, without the sort and filter

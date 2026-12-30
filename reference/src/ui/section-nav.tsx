@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/drawer';
 import { APP_NAME } from './const/app-name';
 import { SECTIONS } from './const/sections';
-import { TAP_TARGET } from './const/tap-target';
+import { TAP_AREA, TAP_TARGET } from './const/tap-target';
 import type { Section, SectionId } from './types/sections';
 import { sectionTitle } from './util/sections';
 
@@ -22,8 +22,9 @@ type Counts = Partial<Record<SectionId, number>>;
 
 /**
  * A section link is active on its own path and the screens below it, whatever the search:
- * `/items/new` and `/items?show=done` both mark Items. Home is every path's prefix, so it must
- * match exactly.
+ * `/items/new` and `/items?show=done` both mark Items, and only `/` marks Home. The router's
+ * defaults give the same for links like these, which carry no search of their own. This says it
+ * outright, so that it stays true for a link that one day does.
  */
 const activeOptions = (section: Section) => ({ exact: section.to === '/', includeSearch: false });
 
@@ -49,7 +50,8 @@ export function SectionNav({ counts }: { counts: Counts }) {
             to={section.to}
             activeOptions={activeOptions(section)}
             // No horizontal padding and no minimum width: five links share 320px, 64px each.
-            className={`group flex h-(--bottom-nav-height) min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground outline-none aria-[current=page]:text-foreground ${TAP_TARGET}`}
+            // Pressed, the icon and the label go from muted to the full text color.
+            className={`group flex h-(--bottom-nav-height) min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground outline-none active:text-foreground aria-[current=page]:text-foreground ${TAP_TARGET}`}
           >
             <span className="relative grid h-8 w-14 place-items-center rounded-full transition-colors duration-150 ease-out group-focus-visible:ring-3 group-focus-visible:ring-ring/50 group-aria-[current=page]:bg-primary/22 group-aria-[current=page]:text-primary motion-reduce:transition-none">
               <section.icon className="size-6" aria-hidden />
@@ -84,7 +86,8 @@ export function SectionMenu({ counts }: { counts: Counts }) {
         <Button
           variant="ghost"
           size="icon"
-          className="-ml-2 self-center"
+          // drawn at 32px to sit in the header's line; a finger on a tablet gets 48px
+          className={`-ml-2 self-center ${TAP_AREA}`}
           aria-label={t('nav.sections')}
         >
           <MenuIcon className="size-5" aria-hidden />
@@ -108,8 +111,9 @@ export function SectionMenu({ counts }: { counts: Counts }) {
                 to={section.to}
                 activeOptions={activeOptions(section)}
                 onClick={() => setOpen(false)}
-                // Tailwind's hover: only applies where the pointer can hover, so a tap leaves no wash behind
-                className={`group flex h-11 shrink-0 items-center gap-3 rounded-full px-3 text-[0.9375rem] font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-foreground/6 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-primary/22 aria-[current=page]:text-foreground motion-reduce:transition-none ${TAP_TARGET}`}
+                // Tailwind's hover: only applies where the pointer can hover, so a tap leaves no wash
+                // behind; active: is what a finger on a tablet gets
+                className={`group flex h-11 shrink-0 items-center gap-3 rounded-full px-3 text-[0.9375rem] font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:bg-foreground/6 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-foreground/6 active:text-foreground aria-[current=page]:bg-primary/22 aria-[current=page]:text-foreground motion-reduce:transition-none ${TAP_TARGET}`}
               >
                 <Icon className="size-5 group-aria-[current=page]:text-primary" aria-hidden />
                 {sectionTitle(t, section, true)}

@@ -11,3 +11,10 @@
  */
 export const TAP_TARGET =
   'touch-manipulation select-none [-webkit-touch-callout:none] [-webkit-user-drag:none]';
+
+/**
+ * For a control that is drawn smaller than 44px: its target grows by 8px on every side, and
+ * what is drawn stays as it is. The generated toast does the same for its close button. Mind
+ * what sits within those 8px: the grown target lies over a neighbor that comes before it.
+ */
+export const TAP_AREA = "relative after:absolute after:-inset-2 after:content-['']";

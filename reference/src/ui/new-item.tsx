@@ -64,7 +64,8 @@ export function NewItem() {
             maxLength={MAX_NAME_LENGTH}
             autoComplete="off"
             autoCapitalize="sentences"
-            enterKeyHint="next"
+            // Enter in a one-line field submits the form, so the key says what it does
+            enterKeyHint="done"
             onChange={(event) => setDraft({ ...draft, name: event.target.value })}
           />
         </div>
@@ -76,7 +77,7 @@ export function NewItem() {
             value={draft.note}
             maxLength={MAX_NOTE_LENGTH}
             autoCapitalize="sentences"
-            enterKeyHint="done"
+            // no `enterKeyHint`: the key adds a line here, and its own label says so
             onChange={(event) => setDraft({ ...draft, note: event.target.value })}
           />
         </div>

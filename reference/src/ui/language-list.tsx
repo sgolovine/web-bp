@@ -71,7 +71,7 @@ function LanguageRow({
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the radio inside is the control
     <label
-      className={`flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 transition-colors hover:bg-accent ${TAP_TARGET}`}
+      className={`flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 transition-colors hover:bg-accent active:bg-accent ${TAP_TARGET}`}
     >
       <span className="flex min-w-0 flex-1 flex-col">
         <span lang={lang} className="font-semibold">
