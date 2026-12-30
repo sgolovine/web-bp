@@ -300,9 +300,10 @@ the first-visit page stands where the app should be. Both `scripts/check-updates
 ### Check it offline
 
 The dev server registers no service worker, so nothing here can be seen in `pnpm dev`. And
-`pnpm preview` is not the host: in a TanStack Start project `vite preview` starts Start's own
-server, which renders each path on the server and answers an unknown path with 404. Serve
-`dist/client` as files with a fallback to `index.html`.
+`vite preview` is not the host: in a TanStack Start project it starts Start's own server, which
+renders each path on the server and answers an unknown path with 404. Serve `dist/client` as files
+with a fallback to `index.html`. The reference's `pnpm preview` does that with Wrangler's emulator
+of Pages (see `ci-and-deploy.md`, "See it locally the way Pages serves it").
 
 The automatic check:
 
@@ -315,19 +316,17 @@ deep link. It fails if any request failed other than the two for `/sw.js` and `/
 The list is written by hand: when you add a route, add its path there, or its chunk is not
 checked.
 
-By hand, the way the host serves it. Use a free port:
+By hand, the way the host serves it:
 
 ```sh
 pnpm build
-cp infra/pages/_headers dist/client/_headers
-pnpm exec wrangler pages dev dist/client --port 8790
+pnpm preview        # http://localhost:4273, until you stop it
 ```
 
 Open the site, wait for the worker to install (the developer tools, Application, Service Workers),
 stop the command, then reload and open a deep link such as `/menu/info`. Every screen must open.
 On the Info screen, tap the Version row: it must say "Couldn't load the notes." Tap "Check for
-updates": it must say "Couldn't check." Those are the only requests that need the network. Delete
-`dist/client/_headers` afterward, or build again.
+updates": it must say "Couldn't check." Those are the only requests that need the network.
 
 A phone cannot do this against your machine: a service worker needs HTTPS, and `http://localhost`
 is the only exception. A phone on your network gets the app with no worker. Install, offline and

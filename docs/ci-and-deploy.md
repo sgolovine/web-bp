@@ -360,18 +360,47 @@ hides the banner.
 
 ### See it locally the way Pages serves it
 
-No Cloudflare login is needed. Use a free port:
+No Cloudflare login is needed:
 
 ```sh
 pnpm build
+pnpm preview        # port 4273
+curl -sI http://localhost:4273/sw.js | grep -i cache-control
+```
+
+`preview` in the reference's `package.json` is these two commands:
+
+```sh
 cp infra/pages/_headers dist/client/_headers
-pnpm exec wrangler pages dev dist/client --port 8790
-curl -sI http://localhost:8790/sw.js | grep -i cache-control
+WRANGLER_HIDE_BANNER=true wrangler pages dev dist/client --port 4273 --compatibility-date=2026-12-17
 ```
 
 The emulator applies `_headers`, falls back to `index.html` for unknown paths, and redirects
-`/index.html` to `/`, as Pages does. `pnpm preview` does none of that: in a TanStack Start project
-it starts Start's own server (see `app-shell.md`).
+`/index.html` to `/`, as Pages does. What it answered for the reference's build, on 30 December
+2026:
+
+| Path | Status | `Cache-Control` |
+| --- | --- | --- |
+| `/`, `/menu/info`, a path the app does not know | 200, the shell | `public, max-age=0, must-revalidate` |
+| `/sw.js`, `/releases.json` | 200 | `no-cache` |
+| `/assets/<a file that exists>` | 200 | `public, max-age=31536000, immutable` |
+| `/assets/<a file that does not exist>` | 200, the shell | `public, max-age=31536000, immutable` (the sharp edge under "The headers") |
+| `/index.html` | 308 to `/` | |
+
+Load-bearing in the script:
+
+- **The copy of `_headers`.** The emulator reads the file from the folder it serves, as the deploy
+  does. Without the copy every file gets the default header and you are not looking at what the
+  host will send. The next `pnpm build` empties `dist/client`, so the copy never lingers.
+- **Not `vite preview`.** In a TanStack Start project that command starts Start's own server,
+  which renders each path in Node and answers an unknown one with 404 (see `app-shell.md`). The
+  scaffold's `preview` script is that command: replace it.
+
+Free to change: the port; and the two things that only keep the output quiet.
+`WRANGLER_HIDE_BANNER` hides Wrangler's banner. `--compatibility-date` stops the warning that no
+date is set, and any past date does: a site without Functions runs no Worker code. The command
+keeps running until you stop it, and it writes its state to `.wrangler/`, which `.gitignore`
+lists.
 
 ### Limits to know
 

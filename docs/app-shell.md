@@ -106,9 +106,11 @@ Three facts about the output that other guides depend on:
 
 `vite preview` in a Start project starts Start's own Node server, which renders the app on the
 server. That is not what the host does. To look at the build the way users get it, serve
-`dist/client` with a static server that falls back to `index.html` for unknown paths. The dev
-server (`vite dev`) also differs in one way that matters for tests: it answers an unknown path with
-HTTP 404 before the app redirects, where the host answers 200. Never assert on that status.
+`dist/client` with a static server that falls back to `index.html` for unknown paths. The
+reference's `pnpm preview` is that: `wrangler pages dev dist/client`, which serves the folder the
+way Cloudflare Pages does (see `ci-and-deploy.md`). The dev server (`vite dev`) also differs in one
+way that matters for tests: it answers an unknown path with HTTP 404 before the app redirects,
+where the host answers 200. Never assert on that status.
 
 Vitest uses its own config without the Start plugin (`reference/vitest.config.ts`): unit tests do
 not need the router's build step.
@@ -396,7 +398,7 @@ entry to go back to. `screens.md` covers the screens that use it.
 | Symptom | Cause | The rule that prevents it |
 | --- | --- | --- |
 | React errors #418 and #422 on load | The prerendered shell had no route content, and the first client render had some, because it read `localStorage` | Rule 3: routes inside `ClientOnly` |
-| "Missing getServerSnapshot" from a media query hook under `vite preview` | The preview server rendered the app in Node | Rule 3, and do not use `vite preview` to judge the static site |
+| "Missing getServerSnapshot" from a media query hook under `vite preview` | The preview server rendered the app in Node | Rule 3, and do not use `vite preview` to judge the static site: the `preview` script runs `wrangler pages dev dist/client` |
 | React error #418 on a direct load of a route other than `/` (lembrar) | One shell, prerendered for `/`, hydrated on every route, and it rendered navigation that depended on the location | Rule 3. If you ever prerender chrome, its first render must not depend on the location or the browser |
 | After the move to Start, any path other than a known route showed the router's default not-found page | The old app rendered for every path; the router does not | Rule 9 |
 | A filter param with an unknown value crashed a screen | The validator returned only valid keys, and the router merged the raw value back in | Rule 10: return every key |

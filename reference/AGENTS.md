@@ -210,8 +210,8 @@ pnpm check:updates
 pnpm perf
 ```
 
-Run every check before you call the work done. `pnpm format:check` fails on formatting, also of Markdown and JSON, and on imports that are out of order; `pnpm format` fixes both and changes nothing else. `pnpm lint` does not look at either. `pnpm dev` serves on port 5273 and `pnpm preview` on 4273.
+Run every check before you call the work done. `pnpm format:check` fails on formatting, also of Markdown and JSON, and on imports that are out of order; `pnpm format` fixes both and changes nothing else. `pnpm lint` does not look at either. `pnpm dev` serves on port 5273.
 
 The last two drive Chromium (`pnpm exec playwright install chromium`, once). `check:updates` needs the build before it. `perf` needs a git history with the base in it, and takes a few minutes; on a change that touches no app path it has nothing to find.
 
-Then look at it. `dist/client` is a static site, served with a fallback to `index.html` for every path; open it at 375px and 1280px, in light and in dark. The dev server registers no service worker, so anything about offline or updates is checked on the build.
+Then look at it, at 375px and 1280px, in light and in dark. `pnpm dev` is enough for a screen. The dev server registers no service worker, so anything about offline or updates is looked at on the build: `pnpm build`, then `pnpm preview`, which serves `dist/client` on port 4273 the way Cloudflare Pages does (`wrangler pages dev`, with the rules of `infra/pages/_headers` copied in): every path that is not a file gets `index.html`, and `/sw.js` is not cached. Not `vite preview`: in a TanStack Start project that starts the framework's own server, which renders each path in Node and answers an unknown one with 404, and no user ever gets that. The date in the script only keeps Wrangler from warning that none is set: a site without Functions runs no Worker code.

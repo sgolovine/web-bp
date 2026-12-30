@@ -301,8 +301,11 @@ pnpm exec wrangler pages dev dist/client --port <a free port>
 ```
 
 The command keeps running until you stop it. `/` and any unknown path both answer with the app's
-page. From here on this is how you look at a build; do not use `vite preview`, which is not the
-host.
+page. From here on this is how you look at a build. The scaffold's `preview` script runs
+`vite preview`, which is not the host: change the script to this command now, so that nobody
+judges a build with the wrong server. The reference's `preview` script is the model, and
+[ci-and-deploy.md](ci-and-deploy.md), "See it locally the way Pages serves it", says what each
+part of it is for. Its copy of `_headers` comes with step 15, when that file exists.
 
 Start the app's `AGENTS.md` now, with the sections that are already true (dependencies, code
 style, checks), and a `CLAUDE.md` that holds the one line `@AGENTS.md`. See

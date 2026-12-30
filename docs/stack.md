@@ -254,7 +254,8 @@ date.
   (the old name is ignored without a warning when both are set). `resolve.tsconfigPaths: true` is
   built in, so the `@/` alias is written once, in `tsconfig.json`, and no alias plugin is needed.
 - **Do not judge the built site with `vite preview`.** It renders the app in Node and does not
-  behave like the host. Serve `dist/client` the way Pages does (see Wrangler below).
+  behave like the host. Serve `dist/client` the way Pages does (see Wrangler below). The
+  reference's `preview` script does, so `pnpm preview` there is safe to use.
 - **Check:** `npm view vite version dist-tags`, and
   `gh api repos/vitejs/vite/contents/docs/guide/migration.md -H "Accept: application/vnd.github.raw"`
 
@@ -398,7 +399,8 @@ date.
   ```
 
   Run on 30 December 2026 against a fresh scaffold: `/` and an unknown path both answered 200 with
-  the shell.
+  the shell. The reference's `preview` script is this command with the `_headers` file copied in
+  first ([ci-and-deploy.md](ci-and-deploy.md), "See it locally the way Pages serves it").
 - **Why a dev dependency:** the deploy action uses the Wrangler it finds. Without one it installs
   its own with pnpm, and pnpm refuses `workerd`'s install script. That was the fourteen failed
   deploys.

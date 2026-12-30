@@ -192,7 +192,6 @@ you verify one, write what happened into its guide and remove it here and from t
 | The UI SDK drawer against vaul | The owner chose vaul when the UI SDK was at beta.24. Nobody compared today's UI SDK drawer with vaul on an iPhone | The owner, with both built on the dev tools page |
 | Workers static assets | Cloudflare recommends them over Pages for new projects. Not tried | The owner decides; then an agent |
 | A long list | Saving into a list of 500 items takes about half a second in the reference app. The list is not virtualized, and whether it should be is not decided | The owner decides |
-| What `pnpm preview` is for | The reference app has a `preview` script that runs `vite preview`. The guides say not to judge the built site with it and to use `wrangler pages dev`. The script was left in | An agent: remove the script or say what it is for |
 
 ## Where it came from
 
