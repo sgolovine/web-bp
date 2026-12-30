@@ -78,12 +78,14 @@ about ten minutes and says whether the guides still match the tools.
 **What passes**
 
 - The reference app, installed clean on Node 24 with pnpm 12: lint, format, type check, the
-  language check, the unit tests, the build, a real update and offline use in Chromium, and the
-  performance gate.
+  language check, 287 unit tests, the build with no warning, 13 scenarios of updates and offline
+  use in Chromium, and the performance gate.
 - The release scripts and the four multi-line shell steps of the deploy workflow, run locally in
-  scratch git repositories.
+  scratch git repositories, with a rehearsal of a release from the first tag on.
 - The scaffold command and the whole tidy-up in `docs/start-a-new-app.md`, run in an empty
   folder: it ends with a project that installs, type-checks, lints and builds.
+- One trial port: an agent that had only this repository built a small app through steps 1 to 12
+  of that guide, and ended with its checks green. What it stumbled on is written into the guides.
 - The reference app was looked at in headless Chromium at 375px and 1280px, in light and in dark.
 
 **What nobody has verified**
@@ -96,7 +98,16 @@ about ten minutes and says whether the guides still match the tools.
   What the guides say about iOS comes from code that ran on a phone in lembrar and xcats, and
   each guide says which.
 
-Also open: the Portuguese texts were not read by a fluent reader, Node 26 was not tried, and the
-later steps of `docs/start-a-new-app.md` were never carried out as a port into a fresh project.
+Also open: the Portuguese texts were not read by a fluent reader, no screen reader was run, Node
+26 was not tried, and steps 13 to 16 of `docs/start-a-new-app.md` (CI, the deploy, the
+performance gate) were never carried out as a port into a fresh project.
 [docs/maintaining.md](docs/maintaining.md) keeps the full list, and says who can close each
 item. Most of them close by themselves the first time a real app is built from this.
+
+**What waits for you**
+
+The same guide has a second list, "Waiting for the owner": questions the two apps did not answer,
+each with what the guides do meanwhile. The ones a new app meets first: whether Safari 17 is the
+oldest browser your apps must work in, which link is lit when the first section has screens below
+it, and whether an agent may take a file from the reference as it is when the file holds nothing
+of the app.

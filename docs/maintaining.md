@@ -4,7 +4,8 @@
 
 web-bp is only worth reading while it is true. This guide says how to keep it so: when to check
 it against today's tools, how to do that, how to change the reference app without breaking it,
-where a new correction from the owner goes, and what in the repository nobody has verified yet.
+where a new correction from the owner goes, what in the repository nobody has verified yet, and
+what waits for the owner to decide.
 
 Read it when you are asked to update web-bp, when an agent reports that a guide did not match a
 tool, when the owner corrects something that the next app should get right the first time, and
@@ -43,6 +44,7 @@ before you start a new app if the dates in [stack.md](stack.md) are more than a 
 | The owner corrects something in an app | [Recording a correction](#recording-a-correction-from-the-owner) |
 | A new major version of iOS | Only the owner can: the device checklist in [mobile-and-ios.md](mobile-and-ios.md) and the update watch list in [updates.md](updates.md) |
 | Something on the unverified list gets verified | Write what happened into the guide, and take the item off the list here and in the root `README.md` |
+| The owner decides something on the second list | Write the rule into its guide as firm, change the reference app if it shows the pattern, and take the row off the list |
 
 ## How to re-verify
 
@@ -189,23 +191,48 @@ you verify one, write what happened into its guide and remove it here and from t
 | The two GitHub workflows | Neither has run on GitHub. The four multi-line shell steps of the deploy workflow ran locally in scratch repositories. Unproven: the triggers and `${{ }}` expressions, `pnpm/action-setup@v6` with `cache: true`, `actions/setup-node@v7` reading `.node-version`, `cloudflare/wrangler-action@v4` using the repository's own Wrangler, and the workflow's token pushing the release commit to a protected `main` | The first agent to add them to a real app, by watching the first runs |
 | A deploy to Cloudflare Pages | No project was created and nothing was uploaded. Unproven: `wrangler pages project create`, the token permission, the `_headers` file in production, and the fallback to `index.html` in production. The build was served only with `wrangler pages dev` | The owner, with the first app |
 | A missing asset on the host | Under `wrangler pages dev` a request for an asset that does not exist gets the shell, with the one-year cache header of `/assets/*`. Whether production does the same is not known, and what to do about it is not decided | The owner decides; then an agent |
-| Anything on a real iPhone or Android phone | The reference app was never installed on a device. Unproven there: the status bar and safe areas, the Home Screen icon and splash, the install steps on screen, an update arriving on resume, how a vaul sheet feels, Reduce Motion | The owner |
+| Anything on a real iPhone or Android phone | The reference app was never installed on a device. Unproven there: the status bar and safe areas, the Home Screen icon and splash, the install steps on screen, an update arriving on resume, how a vaul sheet feels, Reduce Motion, the pressed state of a row, a link and a label, and a touch on the part of a 44px target that `TAP_AREA` adds. The last two were measured in Chromium only | The owner |
 | Safari and WebKit | `pnpm check:updates` and `pnpm perf` drive Chromium only, because Playwright runs service workers only there. Nothing was run in WebKit | The owner on a device |
 | The Portuguese texts | Written by an agent, not read by a fluent reader. The language is marked `draft`, so it is not offered to users | The owner |
 | Node 26 | It is the Active LTS. Everything here ran on Node 24 | An agent, when the owner moves |
 | pnpm newer than 12.15.0 | Not tried. 12.15.0 already writes build decisions in two forms (`allowBuilds` and `permissions`); which one a newer pnpm prefers is not known | An agent, at the next full check |
-| The order of work as a port | Steps 1 and 2 of [start-a-new-app.md](start-a-new-app.md) were run in an empty folder. Steps 3 to 16 describe the reference app and were never carried out as a port into a fresh scaffold | The first agent to start a real app |
+| The order of work as a port | Steps 1 and 2 of [start-a-new-app.md](start-a-new-app.md) were run in an empty folder. One trial port of steps 1 to 12 was made on 30 December 2026, by an agent that had only this repository; that guide says under "What was run" how it ended. Unproven: steps 13 to 16 as a port (CI, the deploy, the performance gate, the app's own `AGENTS.md`), a second language and a second theme in a ported app, and anything of the trial merged, deployed or on a phone | The first agent to start a real app |
+| A browser older than the floor | Safari before 17 has no Popover API, and the drawer wrapper has no fallback: no sheet and no confirmation opens there ([sheets-and-dialogs.md](sheets-and-dialogs.md)). That, and what Safari 17.0 to 17.3 lack, is read from the compatibility tables. No old browser was run | The owner, if an old device is at hand |
+| A screen reader | None was run. The roles and names come from the UI SDK and are found by role in the tests and the browser checks; nobody heard a screen, a sheet or a toast read out | The owner, with VoiceOver |
+| Two things read from the router's source | That a lazy chunk which fails to load reloads the page once before the error screen shows ([app-shell.md](app-shell.md)), and that a section link with a search of its own, or an exact one without `includeSearch: false`, goes dark when the URL's search differs ([navigation.md](navigation.md)). Neither was tried | An agent, at the next full check |
+| The monthly limit of Cloudflare Pages | The Free plan allows 500 builds a month. Cloudflare's limits page does not say whether an upload by wrangler counts as one ([ci-and-deploy.md](ci-and-deploy.md)) | The owner, in the dashboard after the first deploys |
 | The skill's GitHub fallback | On 30 December 2026 the owner's `web-bp` repository on GitHub existed and was empty: nothing had been pushed. `gh repo clone web-bp <folder>` found it and cloned an empty repository. Until `main` is pushed, the skill works only with the local checkout | The owner, by pushing |
 | The UI SDK drawer against vaul | The owner chose vaul when the UI SDK was at beta.24. Nobody compared today's UI SDK drawer with vaul on an iPhone | The owner, with both built on the dev tools page |
-| Workers static assets | Cloudflare recommends them over Pages for new projects. Not tried | The owner decides; then an agent |
-| A long list | Saving into a list of 500 items takes about half a second in the reference app. The list is not virtualized, and whether it should be is not decided | The owner decides |
+
+## Waiting for the owner
+
+As of 30 December 2026. Each item is a question the guides could not answer from the two apps or
+from what the owner said. A guide never settles one of these by itself: it says what the
+reference app does meanwhile, and that is not a rule. If your task meets one, ask, with a
+recommendation, as [working-with-the-owner.md](working-with-the-owner.md) says.
+
+| The question | What web-bp does meanwhile | Where |
+| --- | --- | --- |
+| Is Safari 17 the oldest browser the apps must work in? | Yes, without a fallback: the drawer wrapper needs the Popover API | [sheets-and-dialogs.md](sheets-and-dialogs.md), "The wrapper" |
+| A section at `/` with screens below it: which link is lit there? | No pattern. The reference app's Home has no screen below it. A trial app set `aria-current` by hand | [navigation.md](navigation.md), "The active state" |
+| A row with two actions of its own | No pattern: a row does one thing. A trial app split the row into two targets | [screens.md](screens.md), "Rows" |
+| A toast that stays covers the big button of an `ActionBar` | Left as it is, until someone has looked at it on a phone | [sheets-and-dialogs.md](sheets-and-dialogs.md), "Toasts" |
+| May a file with nothing of the app in it be taken from the reference as it is? | Yes, one pattern at a time, after its guide was read. In the trial app about half of the lines were the reference's, file for file | [start-a-new-app.md](start-a-new-app.md), "The one rule" |
+| With one language, how much of the language setup does a new app take? | The part that keeps text out of components, and not the part that chooses between languages. An inference | [i18n.md](i18n.md), "The foundation with one language" |
+| With one theme, is there a Theme group? | No, and the Appearance row says the mode alone. An inference: the reference app has two themes | [settings-and-info.md](settings-and-info.md) |
+| Six font files for six alphabets, all precached | Kept, 88 kB together: the font package ships no stylesheet for one subset | [styling-and-themes.md](styling-and-themes.md), "What broke before" |
+| The update sheet and its drawer are in the first bundle | Kept, about 85 kB before gzip: a chunk asked for during a deploy may be gone | [performance.md](performance.md), "The first bundle, and what is in it" |
+| A missing asset on the host gets the shell with a one-year cache header | Nothing. Seen in the local emulator only, so it is on the first list too | [ci-and-deploy.md](ci-and-deploy.md), "The headers" |
+| Workers static assets in place of Pages | Pages, as the owner asked. Cloudflare recommends Workers for new projects. The move was not tried | [ci-and-deploy.md](ci-and-deploy.md), "What was set aside" |
+| A long list | Not virtualized. Saving into a list of 500 items takes about half a second in the reference app | [performance.md](performance.md), "What the gate does not do" |
 
 ## Where it came from
 
 - The rule that a guide and its code change together, and the fixed sections of a guide: the
   brief web-bp was built from.
-- The unverified list: the reports of the agents that built the reference app and wrote the
-  guides, 29 and 30 December 2026.
+- The two lists: the reports of the agents that built the reference app and wrote the guides,
+  the trial port, and the final review, 29 and 30 December 2026.
 - `pnpm outdated`, the `-E` upgrades and `biome migrate` were run in a fresh scaffold on 30
-  December 2026. The reference app's checks were run by the agents that built it; this guide's
-  author did not run them again.
+  December 2026. The reference app's checks, and the rehearsal in a scratch repository that this
+  guide describes, were run again in the final review on that day ([stack.md](stack.md), "What
+  was run").

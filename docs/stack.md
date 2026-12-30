@@ -557,22 +557,31 @@ The short list to look at first when something does not match a guide.
 
 So that "verified" has a meaning:
 
-- **The reference app, 29 December 2026.** A clean `pnpm install --frozen-lockfile` on Node
-  24.22.1 with pnpm 12.15.0, then `pnpm lint`, `pnpm format:check`, `pnpm typecheck`,
-  `pnpm i18n:check`, `pnpm test`, `pnpm build`, `pnpm check:updates` (13 of 13 scenarios, in
-  Chromium) and `pnpm perf`. All passed. It was looked at in headless Chromium at 375px and 1280px,
-  in light and in dark.
+- **The reference app, 30 December 2026.** With `node_modules` and `dist` removed, a clean
+  `pnpm install --frozen-lockfile` on Node 24.22.1 with pnpm 12.15.0, then `pnpm lint`,
+  `pnpm format:check`, `pnpm typecheck`, `pnpm i18n:check`, `pnpm test` (287 tests in 37 files,
+  and one that runs only once the draft language is ready), `pnpm build` (no warning) and
+  `pnpm check:updates` (13 of 13 scenarios, in Chromium). All passed. It was looked at in headless
+  Chromium at 375px and 1280px, in light and in dark.
+- **The same in a repository of its own.** The committed `reference/` folder was made a scratch
+  git repository with a bare origin and the tag `v0.1.0`. The list above passed there too, with
+  `pnpm release:check`, `pnpm perf` against the app as it stood before the final review (five
+  timings, none slower, no warning) and `pnpm perf:verify`.
 - **The release and deploy steps.** The release script and the four multi-line shell steps of
-  `deploy.yml` ran in scratch git repositories with a bare origin. The one-line steps (the install
-  and the build) and the actions did not run as workflow steps. The build was served with
-  `wrangler pages dev` and used offline.
+  `deploy.yml` ran in scratch git repositories with a bare origin. A release was rehearsed there
+  by hand as well: a branch without notes is refused, a merge with a "New" note becomes 0.2.0 and
+  is tagged and pushed, the next run finds nothing to release, a change to the docs alone
+  releases nothing, a change to the `build` script alone is a patch, and a version set by hand
+  stops the script. The one-line steps (the install and the build) and the actions did not run
+  as workflow steps. The build was served with `wrangler pages dev` and used offline.
 - **A fresh scaffold, 29 and 30 December 2026.** The command and the whole tidy-up in
   [start-a-new-app.md](start-a-new-app.md) ran in order in an empty folder: scaffold, removals,
   real version ranges, TypeScript 7, SPA mode, `tsc --noEmit`, `pnpm build`, Biome with the
   reference rules, Wrangler with its build decision, and `wrangler pages dev`.
 
 Not run, by anyone: a workflow on GitHub, a deploy to Cloudflare, anything on a real iPhone or
-Android phone, Node 26, and Safari of any kind. [maintaining.md](maintaining.md) keeps this list.
+Android phone, Node 26, Safari of any kind, and a screen reader. [maintaining.md](maintaining.md)
+keeps this list.
 
 ## Check this next time
 
