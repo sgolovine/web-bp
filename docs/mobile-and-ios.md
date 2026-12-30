@@ -81,6 +81,7 @@ In `head()` of `reference/src/routes/__root.tsx` (how `head()` works is in `app-
 | Tag | Value | Why | Load-bearing |
 | --- | --- | --- | --- |
 | `viewport` | `width=device-width, initial-scale=1, viewport-fit=cover` | `cover` lets the page under the notch and the home indicator, and makes `env(safe-area-inset-*)` non-zero | Yes |
+| `description` | one sentence about the app | What a search result or a shared link shows under the name | The value is free |
 | `mobile-web-app-capable` | `yes` | Installed mode in Chrome on Android. The manifest's `display` says the same | Keep |
 | `apple-mobile-web-app-capable` | `yes` | Standalone mode from the iOS Home Screen | Yes |
 | `apple-mobile-web-app-status-bar-style` | `default` | See the next section | Yes: must be `default` or `black` |
@@ -490,24 +491,28 @@ Offline and updates have their own checks in `pwa.md` and `updates.md`.
 
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `src/routes/__root.tsx` | The head tags, each with its comment |
-| `public/manifest.webmanifest` | `display`, `orientation`, colors |
-| `src/css/index.css` | The base layer's tap rules, the body's side padding, `--bottom-nav-space` |
-| `src/ui/const/tap-target.ts` | The tap rules for a link or a label that is a control |
-| `src/ui/section-nav.tsx` | Tap rules on links; safe areas on a fixed bar and a side drawer |
-| `src/ui/app.tsx`, `src/ui/screen-header.tsx` | Top safe area, both idioms |
-| `src/ui/action-bar.tsx` | The keyboard helper; bottom safe area with and without a bar |
-| `src/components/ui/input.tsx`, `src/components/ui/textarea.tsx` | 16px on phones |
-| `src/ui/new-item.tsx` | Keyboard attributes on fields |
-| `src/components/ui/alert-dialog.tsx` | `motion-safe:` and `motion-reduce:` side by side |
-| `src/css/index.css` (the last block), `src/ui/const/media.ts` | The drawers with Reduce Motion on; the query for script |
-| `src/ui/landing/landing.tsx`, `src/ui/landing/landing-install.tsx` | `svh`; the iPhone install steps and the install-first note |
-| `src/ui/install-hint.tsx`, `src/ui/util/device.ts` | The hint, shown in Safari only, and why; device detection |
-| `src/store/util/persist.ts` | Asking the browser to keep the data |
-| `src/ui/util/first-visit.ts` | Why the installed app skips the first-visit page |
-| `src/ui/__tests__/device.test.ts` | User agents the detection is tested with |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `src/routes/__root.tsx` | Not taken: the scaffold wrote yours | The head tags, each with its comment |
+| `public/manifest.webmanifest` | Changed: the name, the description, the categories | `display`, `orientation`, colors |
+| `src/css/index.css` | As it is | The base layer's tap rules, the body's side padding, `--bottom-nav-space`; in its last block, the drawers with Reduce Motion on |
+| `src/ui/const/tap-target.ts` | As it is | The tap rules for a link or a label that is a control |
+| `src/ui/section-nav.tsx` | Changed: without the counts, when no section counts anything | Tap rules on links; safe areas on a fixed bar and a side drawer |
+| `src/ui/app.tsx` | As a model | Top safe area, with the negative margins |
+| `src/ui/screen-header.tsx` | As it is | Top safe area, with `max()` |
+| `src/ui/action-bar.tsx` | As it is | The keyboard helper; bottom safe area with and without a bar |
+| `src/components/ui/input.tsx`, `src/components/ui/textarea.tsx` | Not taken: `shadcn add` writes yours | 16px on phones |
+| `src/ui/new-item.tsx` | As a model | Keyboard attributes on fields |
+| `src/components/ui/alert-dialog.tsx` | Not taken: `shadcn add` writes yours | `motion-safe:` and `motion-reduce:` side by side |
+| `src/ui/const/media.ts` | As it is | The Reduce Motion query for script |
+| `src/ui/landing/landing.tsx`, `src/ui/landing/landing-install.tsx` | As it is | `svh`; the iPhone install steps and the install-first note |
+| `src/ui/install-hint.tsx`, `src/ui/util/device.ts` | As it is | The hint, shown in Safari only, and why; device detection |
+| `src/store/util/persist.ts` | As it is | Asking the browser to keep the data |
+| `src/ui/util/first-visit.ts` | As it is | Why the installed app skips the first-visit page |
+| `src/ui/__tests__/device.test.ts` | As it is | User agents the detection is tested with |
 
 ## What broke before
 

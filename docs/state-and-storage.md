@@ -232,7 +232,10 @@ the first save that worked.
 ### Add a save
 
 1. Add the key to `src/store/const/storage-keys.ts` with the app's prefix and `:v1`.
-   `src/store/__tests__/started.test.ts` fails if a `_KEY` lacks either.
+   `src/store/__tests__/started.test.ts` fails if a `_KEY` lacks either. The case is there
+   because `hasStarted` is what counts on the prefix, and in a new app that file comes with the
+   first-visit page, in step 10. Before then, check a new key by eye, or keep that one case in a
+   test file of its own until `started.test.ts` arrives.
 2. Put the type in `src/store/types/`, the defaults and caps in `src/store/const/`.
 3. Write `src/store/<thing>.ts` after `settings.ts` (an object) or `items.ts` (a list): a loader, a
    private `save<Thing>` that calls `writeJson`, and one exported function per change.
@@ -283,25 +286,31 @@ Know these before you rely on it:
 
 ## Reference files
 
-| File | What it holds |
-| --- | --- |
-| `src/store/const/storage-keys.ts` | Every key and the prefix |
-| `src/store/util/storage.ts` | `readJson`, `writeJson`, `onSaveFailed` |
-| `src/store/util/guards.ts` | `isRecord`, `isDate` |
-| `src/store/util/ensure-storage.ts` | The in-memory fallback for blocked storage |
-| `src/store/util/persist.ts` | `requestPersistentStorage` |
-| `src/store/settings.ts` | The model store for an object |
-| `src/store/items.ts` | The model store for a list, with caps |
-| `src/store/started.ts` | `hasStarted`, `markStarted` for the first visit |
-| `src/store/install-hint.ts` | A plain flag |
-| `src/store/appearance.ts` | Mode and theme, saved by the UI SDK under keys from the same file |
-| `src/store/types/`, `src/store/const/` | Shapes, defaults and caps |
-| `src/store/__tests__/` | One test file per store; `util/memory-storage.ts` is the storage for tests |
-| `src/ui/app.tsx` | The owner: loads the saves, defines the actions |
-| `src/ui/use-save-failed.ts` | The one toast about a save that failed |
-| `src/ui/types/app.ts`, `src/ui/app-context.ts`, `src/ui/use-app.ts` | The shared state's type, context and hook |
-| `src/ui/util/search.ts`, `src/routes/_app/items.tsx` | View state in the URL |
-| `src/ui/new-item.tsx` | A draft in component state |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| File | Take it | What it holds |
+| --- | --- | --- |
+| `src/store/const/storage-keys.ts` | Changed: the prefix, and the keys of your saves | Every key and the prefix |
+| `src/store/util/storage.ts` | As it is | `readJson`, `writeJson`, `onSaveFailed` |
+| `src/store/util/guards.ts` | As it is | `isRecord`, `isDate` |
+| `src/store/util/ensure-storage.ts` | As it is | The in-memory fallback for blocked storage |
+| `src/store/util/persist.ts` | As it is | `requestPersistentStorage` |
+| `src/store/settings.ts`, `src/store/types/settings.ts`, `src/store/const/settings.ts` | Changed: the fields and the confirmations your app has | The model store for an object, its shape and defaults |
+| `src/store/items.ts`, `src/store/types/items.ts`, `src/store/const/items.ts` | As a model | The model store for a list, with caps |
+| `src/store/started.ts` | As it is | `hasStarted`, `markStarted` for the first visit |
+| `src/store/install-hint.ts` | As it is | A plain flag |
+| `src/store/appearance.ts` | As it is | Mode and theme, saved by the UI SDK under keys from the same file |
+| `src/store/__tests__/util/memory-storage.ts` | As it is | The storage for tests |
+| `src/store/__tests__/persist.test.ts`, `src/store/__tests__/install-hint.test.ts` | As it is | Tests of files taken as they are |
+| `src/store/__tests__/storage.test.ts`, `src/store/__tests__/settings.test.ts`, `src/store/__tests__/started.test.ts`, `src/store/__tests__/ensure-storage.test.ts` | Changed: the names of your saves, the prefix in the sample keys | One test file per store |
+| `src/store/__tests__/items.test.ts` | As a model | The tests of a list's store |
+| `src/ui/app.tsx` | As a model | The owner: loads the saves, defines the actions |
+| `src/ui/use-save-failed.ts` | As it is | The one toast about a save that failed |
+| `src/ui/types/app.ts` | As a model | The shared state's type |
+| `src/ui/app-context.ts`, `src/ui/use-app.ts` | As it is | Its context and hook |
+| `src/ui/util/search.ts`, `src/routes/_app/items.tsx` | As a model | View state in the URL |
+| `src/ui/new-item.tsx` | As a model | A draft in component state |
 
 ## What broke before
 

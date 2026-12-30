@@ -10,8 +10,11 @@ deploys, languages added after the fact) is written down here with its cause and
 prevents it, so the next app starts with it.
 
 **It is guidance, not a template.** Nobody clones it to start an app. An agent scaffolds a fresh
-project with the versions current that day, then builds each pattern by reading its guide and
-the reference code. A cloned project would carry December 2026 into every new app.
+project with the versions current that day, then takes one pattern at a time: it reads the
+pattern's guide, and the guide's table says which reference files to take as they are, which to
+take and change in a few named things, and which are only a model for the app's own. No
+`package.json` and no lockfile is ever copied. A cloned project would carry December 2026 into
+every new app.
 
 ## What is in it
 
@@ -107,7 +110,9 @@ item. Most of them close by themselves the first time a real app is built from t
 **What waits for you**
 
 The same guide has a second list, "Waiting for the owner": questions the two apps did not answer,
-each with what the guides do meanwhile. The ones a new app meets first: whether Safari 17 is the
-oldest browser your apps must work in, which link is lit when the first section has screens below
-it, and whether an agent may take a file from the reference as it is when the file holds nothing
-of the app.
+each with what the guides do meanwhile. Where the review recommended an answer, the guides now
+state it as the default and say that you have not confirmed it. The ones a new app meets first:
+whether Safari 17 is the oldest browser your apps must work in; a first section with screens
+below it getting a path of its own, with `/` redirecting there; an app with one language taking
+no language chooser, and one with one theme no Theme group; and the one rule as it now reads,
+with the marks that say which reference files are taken as they are.

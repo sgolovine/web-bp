@@ -11,43 +11,71 @@ that step. You do not need the other guides before you begin.
 
 ## The one rule
 
-**Do not copy `reference/`. Scaffold fresh, then port one pattern at a time.**
+**Versions and the project's skeleton come from today's scaffold. Patterns come from `reference/`,
+one at a time, each after its guide. Never start from a copy of `reference/`.**
 
-Copying the reference app looks faster. It is not, and it is forbidden:
+Starting from a copy looks faster. It is not, and it is forbidden:
 
 - **It carries old versions into the new app.** `reference/package.json` and `pnpm-lock.yaml`
   hold what was current in December 2026, and they are older every day this is read. The UI SDK
   alone ships a new beta about every week. A copied lockfile starts the new app behind, without
   the fixes made since, and the first day goes to upgrades with nothing to tell you which
-  breakage came from which package.
+  breakage came from which package. This is the owner's reason for the rule.
 - **It carries a whole app you did not ask for.** The reference has an Items feature, two themes,
   two languages, a moved screen with its redirect and a dev tools page with test benches. All of
   it would have to be found and deleted, and what is left behind is what the owner has had to ask
   agents to remove before.
-- **A pattern you port, you have read.** Each guide says which details are load-bearing and what
-  broke before. An agent that pasted the files has not read them, and tends to break them on the
-  first change.
+- **A pattern you took with its guide, you have read.** Each guide says which details are
+  load-bearing and what broke before. An agent that pasted a folder has not read it, and tends to
+  break it on the first change.
 
-The right way is one command and a short tidy-up, both written out below and run on 30 December
+The right start is one command and a short tidy-up, both written out below and run on 30 December
 2026.
 
-Where the line is:
+### Where the line is
+
+The rule is about where the versions and the project come from. It is not a rule to retype. More
+than half of the reference's files hold nothing of the app: no name, no key, no text. In the
+trial port under [What was run](#what-was-run-to-write-this-guide), half of the new app's lines
+ended equal to the reference's, file for file, with no folder copied and every package added
+that day. That is the rule kept.
 
 - **Never:** start from a copy of `reference/` or of a folder inside it; copy `package.json`,
   `pnpm-lock.yaml` or `node_modules`; install a version because the reference has it.
-- **Always:** add a dependency with `pnpm add`, which takes today's version, and type a script
-  into `package.json` as its guide gives it.
-- **What the reference is for:** once you have read a pattern's guide, take that pattern's files
-  as your model, one pattern at a time, and make them yours: your names, your key prefix, your
-  texts, today's APIs.
-- **A file with nothing of the app in it is taken as it is.** Some files of a pattern hold no
-  name, no key and no text: `biome.json` and the three `.grit` plugins, the storage gate
-  (`src/store/util/ensure-storage.ts`), `src/ui/use-media-query.ts`, the drawer wrapper
-  (`src/components/ui/drawer.tsx`), the theme helpers. Retyping one in other words adds nothing
-  and can drop a line that is load-bearing. Read its guide, take the file, and check it against
-  the versions you installed. This is still one pattern at a time, for a pattern you are
-  building, and it is not the copy the rule forbids. It is how the rule's two reasons were read
-  for this guide; the owner did not say it in these words.
+- **Always from today:** the project is the scaffold's. Add a dependency with `pnpm add`, which
+  takes today's version. Type a script into `package.json` as its guide gives it. Add a component
+  with `pnpm exec shadcn add`.
+- **One pattern at a time:** take a pattern's files when you reach its step, after you have read
+  its guide, and only the files the first version needs.
+
+Each guide's table of reference files has a column, "Take it", that says how each file is taken:
+
+| Mark | What the file is | What you do |
+| --- | --- | --- |
+| **As it is** | Nothing of the app is in it: the storage gate, the drawer wrapper, the update code | Take the file whole. Do not reword it: every line may be load-bearing |
+| **Changed** | The same, but for the few things the mark names: the key prefix, the app's name, the paths that count as the app | Take the file and change those things |
+| **As a model** | The app's own: its screens, its texts, its data, the lists that name them | Write yours after it, with your names |
+| **Not taken** | The scaffold or a tool writes it in your project: `package.json`, the lockfile, `tsconfig.json`, the route tree, a generated component | Keep yours and edit it as the steps say. The reference's shows where it ends up; for a generated component, [sheets-and-dialogs.md](sheets-and-dialogs.md) lists the changes to make |
+
+Five things hold for every file you take:
+
+1. **It must pass today's checks in your project:** the type check, lint and its tests. Where a
+   tool's API has moved since the guide's date, the tool's current docs win and the file changes to
+   fit. The guide's "What to re-check" says where to look.
+2. **Its texts come with it.** A taken file reads its texts by key. Take those keys from
+   `src/i18n/locales/en/ui.json` word for word, and none of the others.
+3. **An example may name the reference's Items,** in a comment or in a test's data. Put your own
+   thing there and change nothing else.
+4. **What your app does not use stays out:** a kind of row, a prop, a variant that nothing calls.
+   A mark is not a reason to keep dead code.
+5. **A file many steps touch is built up, not taken at once.** The root route, the router file,
+   the shell and the stylesheet are these; [What each step adds](#what-each-step-adds) says what
+   each holds after each step.
+
+The marks come from the trial port, compared with the reference file by file, and then from each
+file itself. The trial had one language and one theme and did not port steps 13 to 15: the marks
+for the second language's files, the workflows and the performance scripts come from the files
+alone.
 
 ## Before you start
 
@@ -64,19 +92,21 @@ no default, and the sections and the first screens follow from it.
 
 The plan holds:
 
-- your answers to the five questions below, each marked as their answer or your default;
+- your answers to the six questions below, each marked as their answer or your default;
 - the sections and screens of the first version, kept small;
 - how the work lands. A default to propose: steps 1 and 2 are the base on `main`, because there
   is nothing to open a pull request against yet. Every later step is a branch in a worktree and a
-  pull request, each based on the one before while that is unmerged. Fourteen pull requests are
-  many to review, so say which steps you would group. You open them; the owner merges;
+  pull request, each based on the one before while that is unmerged. While they are stacked and
+  none is merged, one worktree holds the stack: each step's branch is made there from the one
+  before, since a worktree for each would cost an install each. Fourteen pull requests are many
+  to review, so say which steps you would group. You open them; the owner merges;
 - what you will need from the owner outside the repository, and at which step;
 - the date web-bp was last verified, when it is more than two months back. It is under [What was run
   to write this guide](#what-was-run-to-write-this-guide). The tools have moved since then, so
   expect more to differ from these guides, and the owner may want web-bp checked first
   ([maintaining.md](maintaining.md)).
 
-### Five questions, each with a default
+### Six questions, each with a default
 
 Ask them once, in the plan, with the default. The go-ahead is for the plan. A question the owner
 left unanswered when they gave it takes its default: go on with it, and list the defaults you
@@ -87,6 +117,7 @@ used in your final report.
 | The app's name | The name in the request, as written ("Foo"). The folder, the package and the repository are that name in lower-case kebab (`foo`) | It is on the Home Screen, in the manifest and in every title. It is written once in code, as `APP_NAME` |
 | The storage prefix | The folder name and a colon (`foo:`) | Every `localStorage` key starts with it, and the first-visit page shows while no such key exists. **It cannot change after users have data** without a migration |
 | The sections in the bottom bar | Home, then what the request names, then Menu last. Two to five, each a one-word label with an icon | The bar, the desktop drawer and the routes are all drawn from one table of sections ([navigation.md](navigation.md)). Five is the most that fits at 320px |
+| The first section's path | A path of its own (`/counters`), with `/` redirecting to it, when the section will have screens below it. `/` itself only for a hub with no screen under it | The bar cannot keep a link to `/` lit on a screen below it ([navigation.md](navigation.md), rule 18). A path that shipped has to keep working, so it is chosen now. A default the owner has not confirmed |
 | The Cloudflare Pages project name | The repository name | The owner creates the project under this name, and the deploy workflow reads it from a repository variable |
 | The languages | English only, on the i18n foundation | The foundation goes in at the start even for one language: adding it later took eleven pull requests in xcats ([i18n.md](i18n.md)). Ask only if the app should never be translated |
 
@@ -238,7 +269,9 @@ Then eight edits by hand:
    `target` and `lib` to ES2023 in place of ES2022: the code style uses `toSorted` and `with`,
    which do not type-check below it ([code-style.md](code-style.md)). Add `"node"` to `types`,
    beside `"vite/client"`: TypeScript 7 loads no `@types` package by itself, and the scripts and
-   config files of later steps use Node's APIs.
+   config files of later steps use Node's APIs. Leave the rest of `include` as the scaffold wrote
+   it: its `**/*.ts` and `**/*.tsx` already cover `scripts/` and the config files, which the
+   reference lists one by one.
 6. **`src/router.tsx`**: remove `defaultPreload: "intent"` and `defaultPreloadStaleTime: 0`. The
    reference has neither, and every check of it ran that way. The routes have no loaders to
    preload.
@@ -356,14 +389,15 @@ open the pull requests when it does; do not stop to wait.
 
 ### Steps 3 to 9: the app
 
-Read the guide for the step, then the reference files it names, then write the pattern in your
-project. Port only what the first version needs.
+Read the guide for the step, then its table of reference files, and take each file the way its
+mark says ([Where the line is](#where-the-line-is)). Port only what the first version needs.
 
-**The reference shows each file finished. A step writes only its own part of it.** Three files
-are touched by many steps: the root route, `src/ui/app.tsx` and `src/css/index.css`. The table
-under [What each step adds](#what-each-step-adds) says which step brings what. At the end of a
-step these files hold that step's part and nothing of a later one. A link to an icon that is not
-there yet, for one, is answered by the host with the app's page.
+**The reference shows each file finished. A step writes only its own part of it.** Four files
+are touched by many steps: the root route, `src/router.tsx`, `src/ui/app.tsx` and
+`src/css/index.css`. The table under [What each step adds](#what-each-step-adds) says which step
+brings what, and shows the root route as it stands after step 3. At the end of a step these
+files hold that step's part and nothing of a later one. A link to an icon that is not there yet,
+for one, is answered by the host with the app's page.
 
 - **Step 3, the app shell.** The head tags in the root route, routes inside `ClientOnly`, the
   storage gate (`src/store/util/ensure-storage.ts`), the pathless `_app` layout with the shell
@@ -375,9 +409,10 @@ there yet, for one, is answered by the host with the app's page.
   because iOS reads some of them only at install.
 - **Step 4, styling and themes.** `src/css/index.css` with the layer order, the token names, one
   theme file, the three modes, the script that sets the mode before the first paint, and
-  `theme-color`. One theme is enough for a first version; the system that holds it is not
-  optional. The two appearance keys start the key table, `src/store/const/storage-keys.ts`, one
-  step before the store. The theme tests are written in step 5, when there is a test runner.
+  `theme-color`. One theme is enough for a first version, and it is `src/themes/neutral.ts`
+  unless the request names a color; the system that holds it is not optional. The two appearance
+  keys start the key table, `src/store/const/storage-keys.ts`, one step before the store. The
+  theme tests are written in step 5, when there is a test runner.
 - **Step 5, state and storage.** `src/store/` with the rest of the key table (your prefix, in
   one file), the guarded read and write, and the settings save with the fields the first version
   has. Add Vitest here, with the first tests: `pnpm add -D vitest`, the `test` script, and a
@@ -408,10 +443,11 @@ there yet, for one, is answered by the host with the app's page.
   it. After adding a route file, run `pnpm dev` once, or `pnpm exec vite build`, before `pnpm
   typecheck`: the plugin writes `src/routeTree.gen.ts` then, and until it has, the new route is a
   type error. From step 10 on `pnpm build` type-checks first, so it fails on the same error and does
-  not get as far as writing the file. If the first section is at `/` and has screens below it, read
-  "Not covered" under "The active state" in [navigation.md](navigation.md) first.
-- **Step 9, Menu, settings, Info, dev tools.** The Menu's rows, Appearance, the confirmation
-  switches if the app has confirmations, Info, and the dev tools page behind its switch. Info's
+  not get as far as writing the file. When the first section has a path of its own, `/` gets its
+  redirect now ([navigation.md](navigation.md), "When the first section has screens below it").
+- **Step 9, Menu, settings, Info, dev tools.** The Menu's rows, Appearance (with one theme, the
+  mode rows alone), the confirmation switches if the app has confirmations, Info, and the dev
+  tools page behind its switch. Info's
   Version row arrives in step 11, and "Check for updates" in step 12 with the dev tools' update
   sheet bench. Until then Info holds the dev tools switch alone, and its row in the Menu says
   whether they are on.
@@ -420,7 +456,9 @@ After each step: every check so far, and a look at the screen
 ([What done means](#what-done-means-for-a-first-version) has the widths). The project has no
 browser of its own until step 12. Before that, look with the browser tool you have, or add
 Playwright early (`pnpm add -D -E playwright`, then `pnpm exec playwright install chromium`):
-step 12 needs it anyway.
+step 12 needs it anyway. The browsers are in one cache for the user, shared by every project on
+the machine, and an install can remove a build another project runs: run it with `--dry-run`
+first ([stack.md](stack.md), "Playwright").
 
 ### Steps 10 to 12: installable, versioned, updatable
 
@@ -452,7 +490,8 @@ step 12 needs it anyway.
   deploy workflow needs it but `pnpm release --dry-run`.
 - **Step 12, updates.** [updates.md](updates.md) has its own order under "Add it to a new app";
   follow it. `pnpm check:updates` drives Chromium: run `pnpm exec playwright install chromium`
-  once first. This is the part that took four rounds to get right in xcats. Do not simplify it.
+  once first, after a look at what it will do with `--dry-run`. This is the part that took four
+  rounds to get right in xcats. Do not simplify it.
 
 ### What each step adds
 
@@ -472,18 +511,81 @@ file.
 | 12 | `-D -E playwright` | `"check:updates": "tsx scripts/check-updates/check-updates.ts"` |
 | 15 | | `"perf": "tsx scripts/perf/perf.ts"`, `"perf:full": "tsx scripts/perf/perf.ts --full"`, `"perf:verify": "tsx scripts/perf/verify.ts"` |
 
-What each step adds to the three shared files:
+What each step adds to the four shared files. Read a column down to a step, and that is what the
+file holds after it:
 
-| Step | The root route (`src/routes/__root.tsx`) | The shell (`src/ui/app.tsx`) | `src/css/index.css` |
-| --- | --- | --- | --- |
-| 3 | The head tags, the stylesheet link, `ClientOnly` around the routes, the storage gate, unknown paths going home | A header with the app's name, and `<main>` around the routes | |
-| 4 | `Preferences` around the body's content, `suppressHydrationWarning` on `<html>`, the themes' CSS in the head, the two `theme-color` tags, `ThemeColorMeta` | | All of it but the two parts below |
-| 5 | | The saves, their actions and the context that shares them | |
-| 6 | The `Translated` gate | With a second language: the language switch | |
-| 7 | | The bottom bar, the menu button and the section's title in the header, the padding of `<main>` by `--bottom-nav-space` | `--bottom-nav-height` and `--bottom-nav-space`; the drawers' Reduce Motion block |
-| 8 | The `Toaster` | `useFullScreenTask` and the class for a full-height page, when a screen needs them; `useSaveFailed` | |
-| 10 | The icon and manifest links, the `FirstVisit` gate, the service worker's registration | | |
-| 12 | The update state, `WhatsNew` and `UpdatePrompt` | | |
+| Step | The root route (`src/routes/__root.tsx`) | `src/router.tsx` | The shell (`src/ui/app.tsx`) | `src/css/index.css` |
+| --- | --- | --- | --- | --- |
+| 1, 2 | The scaffold's, without the devtools | The scaffold's, without the two preload options | | The scaffold's `src/styles.css`, moved here in step 2 |
+| 3 | The head tags, the stylesheet link, `ClientOnly` around the routes, the storage gate, unknown paths going home | `defaultErrorComponent` | A header with the app's name, and `<main>` around the routes | |
+| 4 | `Preferences` around the body's content, `suppressHydrationWarning` on `<html>`, the themes' CSS in the head, the two `theme-color` tags, `ThemeColorMeta` | | | The reference's in place of the scaffold's: all of it but the two parts below |
+| 5 | | | The saves, their actions and the context that shares them | |
+| 6 | The `Translated` gate | | With a second language: the language switch | |
+| 7 | | | The bottom bar, the menu button and the section's title in the header, the padding of `<main>` by `--bottom-nav-space` | `--bottom-nav-height` and `--bottom-nav-space`; the drawers' Reduce Motion block |
+| 8 | The `Toaster` | The `fullScreen` flag in `StaticDataRouteOption`, with the first full-screen task | `useFullScreenTask` and the class for a full-height page, when a screen needs them; `useSaveFailed` | |
+| 10 | The icon and manifest links, the `FirstVisit` gate, the service worker's registration | | | |
+| 12 | The update state, `WhatsNew` and `UpdatePrompt` | | | |
+
+The root route after step 3, as the trial port had it then, with lint, the type check and the
+build green. The comments are left out here; take them from the reference's file, beside the
+lines they explain:
+
+```tsx
+import {
+  ClientOnly,
+  createRootRoute,
+  HeadContent,
+  Navigate,
+  Outlet,
+  Scripts,
+} from '@tanstack/react-router';
+import type { ReactNode } from 'react';
+import { ensureStorage } from '@/store/util/ensure-storage';
+import { APP_NAME } from '@/ui/const/app-name';
+import appCss from '../css/index.css?url';
+
+if (typeof window !== 'undefined') {
+  ensureStorage(window);
+}
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      // the tags of mobile-and-ios.md, "The head tags", but for the two `theme-color` tags
+    ],
+    links: [{ rel: 'stylesheet', href: appCss }],
+  }),
+  shellComponent: RootDocument,
+  component: Root,
+  notFoundComponent: () => <Navigate to="/" replace />,
+});
+
+function Root() {
+  return (
+    <ClientOnly>
+      <Outlet />
+    </ClientOnly>
+  );
+}
+
+function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <html lang="en">
+      <head>
+        <HeadContent />
+      </head>
+      <body className="min-h-dvh">
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+```
+
+The shell at that step is a `<header>` with the app's name in an `<h1>` and
+`<main className="flex min-h-0 flex-1 flex-col">` around `<Outlet />`, inside
+`<div className="flex min-h-dvh flex-col">`. The header's class list is the reference's.
 
 ### Steps 13 and 14: CI, then the owner, then the deploy
 
@@ -552,7 +654,24 @@ what the next agent reads, so the owner does not have to say a rule twice.
 - **The model is `reference/AGENTS.md`.** Use its sections and its way of writing: a rule, its
   reason, the file that shows it.
 - **Write a section when its pattern lands,** in the same pull request. A section about something
-  the app does not have yet sends the next agent looking for it.
+  the app does not have yet sends the next agent looking for it. By the reference's headings:
+
+  | Step | Sections of `reference/AGENTS.md` it brings |
+  | --- | --- |
+  | 2 | Imports, Code style, Dependencies, and Checks, which grows by one command with each later step that adds a check |
+  | 3 | Building UI, App shell, Mobile first |
+  | 4 | Styling |
+  | 5 | State and storage |
+  | 6 | Languages |
+  | 8 | Screens |
+  | 10 | Offline and the service worker |
+  | 11 | Releases and deploys; its "Before the first deploy" in step 14 |
+  | 12 | Updates |
+  | 15 | Performance |
+
+  A section also names files as examples of its rules. When a step brings such a file, go back
+  and put its pointer into the section that was written before it: Code style at step 2 can
+  point at nothing yet, and by step 5 it can point at a store and its test.
 - **Make it true of this app.** Your app's name, routes, key prefix, ports and scripts. Leave out
   what you did not build.
 - **Keep the Checks section exact:** every command that must pass, in the order to run them.
@@ -628,7 +747,8 @@ language check, the tests and the build green, `pnpm check:updates` at 13 of 13,
 opening with the server stopped. What it stumbled on is in the steps above and in the guides they
 point to: what a step leaves for a later one, the tables under "What each step adds", the drawer
 wrapper, the foundation with one language, fresh components that fail lint, a new route and the
-type check, the first release's own notes file, and a section at `/` with screens below it, which
-the navigation pattern does not answer yet. About half of that app's lines are the reference's,
-file for file: some hundred files hold nothing of the app. Steps 13 to 16 are still unported, and
-nothing of it was merged, deployed or opened on a phone: expect to find things, and report them.
+type check, the first release's own notes file, and a first section with screens below it. Of
+its 204 files, 101 were equal to the reference's of the same path, and those held half of its
+lines; no folder and no package file was copied. The one rule and the marks in each guide's
+table were written from that. Steps 13 to 16 are still unported, and nothing of it was merged,
+deployed or opened on a phone: expect to find things, and report them.

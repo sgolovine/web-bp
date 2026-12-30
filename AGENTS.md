@@ -14,10 +14,12 @@ change web-bp itself.
 
 ## The one rule
 
-**web-bp is guidance, not a template. Never copy `reference/` to start an app, and never copy its
-`package.json` or `pnpm-lock.yaml`.**
+**web-bp is guidance, not a template. The versions and the project's skeleton always come from
+today's scaffold. Never start an app from a copy of `reference/` or of a folder inside it, never
+copy its `package.json`, `pnpm-lock.yaml` or `node_modules`, and never install a version because
+the reference has it.**
 
-Copying looks faster and costs more:
+Starting from a copy looks faster and costs more:
 
 - A copied project carries its old versions into the new app. The versions in `reference/` are
   what was current in December 2026, and they are older every day this is read. The component
@@ -36,13 +38,21 @@ the owner says go ([docs/start-a-new-app.md](docs/start-a-new-app.md), "Before y
    ```
 
 2. **Tidy it,** with the commands in [docs/start-a-new-app.md](docs/start-a-new-app.md), step 1.
-3. **Port one pattern at a time,** in the order that guide gives. For each: read its guide, read
-   the reference files the guide names, then write the pattern in your project with your own
-   names and today's APIs.
+3. **Take one pattern at a time,** in the order that guide gives. For each: read its guide, then
+   its table of reference files, which marks how every file is taken:
 
-Taking one pattern's files as your model, after reading its guide, and making them yours is
-what the reference is for. Starting from a copy of the folder or of a folder inside it, copying
-the package file or the lockfile, or installing a version because the reference has it, is not.
+   | Mark | What the file is | What you do |
+   | --- | --- | --- |
+   | As it is | Nothing of the app is in it | Take the file whole |
+   | Changed | The same, but for a named few things: the storage prefix, the app's name, the paths that count as the app | Take it and change those |
+   | As a model | The app's own names, texts, screens and data | Write yours after it |
+   | Not taken | The scaffold or a tool writes it in your project | Keep yours |
+
+Taking files this way is what the reference is for. More than half of its files hold nothing of
+the app, and in a first app built from these guides half the lines were the reference's own:
+that is the rule kept, since no version came with them. A file taken as it is must still pass
+today's type check, lint and tests in your project. Where a tool's API has moved, the tool's
+current docs win and the file changes to fit; the guide's "What to re-check" says where to look.
 
 ## How to use it
 
@@ -52,7 +62,7 @@ that one guide is the order of work, and it sends you to each of the others when
 1. Find your task in the table below and open that guide.
 2. Read its rules, then the reference files it names. Each rule comes with its reason, and each
    guide says which details are load-bearing.
-3. Write the pattern in your own project.
+3. Take the pattern into your own project, each file the way the guide's table marks it.
 4. If a tool behaves differently from what the guide says, the tool's current docs win and the
    pattern's intent stays. The guides record a date; tools move.
 5. In your report, say what differed, so that web-bp can be corrected.
@@ -136,7 +146,8 @@ Read this part only if your task is to change this repository.
    the result in a browser.
 2. **A guide and its reference code change together,** in one commit or one pull request. If you
    change a pattern, change its guide, its row in `docs/pitfalls.md` and, when agents must follow
-   it, `reference/AGENTS.md`.
+   it, `reference/AGENTS.md`. A file added to `reference/` gets a row in its guide's table of
+   reference files, with its mark.
 3. **Write down only what you ran.** A version or a command in a guide means it was run on the
    date given. What could not be verified is said in the text and listed in
    `docs/maintaining.md`.

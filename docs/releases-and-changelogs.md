@@ -26,9 +26,9 @@ workflow run in tests, in scratch git repositories with a bare remote. Nobody ha
 on GitHub for the reference app. The same design ran in xcats, which went from 0.1.0 to 0.11.0 in
 three days.
 
-Paths in this guide are under `reference/`, the model app. Read the file a section points to, then
-write the pattern fresh in your project with the versions current that day. Do not copy the
-reference app's `package.json` or lockfile (see `start-a-new-app.md`).
+Paths in this guide are under `reference/`, the model app. Take its files one pattern at a time,
+the way the table under [Reference files](#reference-files) marks each. Never take its
+`package.json` or lockfile: a copy carries old versions into your app (see `start-a-new-app.md`).
 
 ## The rules
 
@@ -348,21 +348,28 @@ own.
 
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `changelog/README.md` | The guide a branch author reads: the note format and how to write one |
-| `changelog/pending/.gitkeep` | Keeps the folder when it is empty |
-| `scripts/release/release.ts` | The release: version, both changelogs, `package.json`, stdout |
-| `scripts/release/check.ts` | The pull request check |
-| `scripts/release/const.ts` | `APP_PATHS`, the note limits, the changelog sections, the tag pattern |
-| `scripts/release/util.ts` | `parseNotes`, `changesApp`, `bumpFor`, the changelog text |
-| `scripts/release/repo.ts` | The git calls: the last tag, the changed files, the pending notes |
-| `scripts/release/__tests__/` | The rehearsals in scratch repositories, and the workflow's steps |
-| `public/releases.json`, `CHANGELOG.md` | The two changelogs, as they are before the first automatic release |
-| `package.json` | The scripts `release` and `release:check`, and the version |
-| `vite.config.ts`, `src/update/const.ts` | How the version gets into the app; `NOTE_KINDS` |
-| `.github/workflows/ci.yml`, `.github/workflows/deploy.yml` | Where the check and the release run |
-| `AGENTS.md`, "Releases and deploys" | What an app tells its agents |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `changelog/README.md` | Changed: the example notes | The guide a branch author reads: the note format and how to write one |
+| `changelog/pending/.gitkeep` | As it is | Keeps the folder when it is empty |
+| `scripts/release/release.ts` | As it is | The release: version, both changelogs, `package.json`, stdout |
+| `scripts/release/check.ts` | As it is | The pull request check |
+| `scripts/release/const.ts` | Changed: `APP_PATHS`, when your app is made from other paths | `APP_PATHS`, the note limits, the changelog sections, the tag pattern |
+| `scripts/release/util.ts`, `scripts/release/types.ts` | As it is | `parseNotes`, `changesApp`, `bumpFor`, the changelog text |
+| `scripts/release/repo.ts` | As it is | The git calls: the last tag, the changed files, the pending notes |
+| `scripts/release/__tests__/rehearsal.test.ts`, `scripts/release/__tests__/util.test.ts` | As it is | The rehearsals in scratch repositories |
+| `scripts/release/__tests__/util/scratch.ts` | Changed: the temp folder's name | The scratch repository |
+| `scripts/release/__tests__/workflow.test.ts`, `scripts/release/__tests__/util/workflow.ts` | As it is | The workflow's steps, run in a test. They wait for steps 13 and 14 |
+| `public/releases.json`, `CHANGELOG.md` | As a model | The two changelogs, as they are before the first automatic release |
+| `package.json` | Not taken: pnpm writes yours | The scripts `release` and `release:check`, and the version |
+| `vite.config.ts` | Not taken: the scaffold wrote yours | How the version gets into the app |
+| `src/vite-env.d.ts` | Changed: with one language, without `VITE_DRAFT_LANGUAGES` | The type of `VITE_APP_VERSION` |
+| `src/update/const.ts`, `src/update/types.ts`, `src/update/util.ts` | As it is | `NOTE_KINDS`, the shape of a note, `mergeNotes`: the release script reads all three |
+| `.github/workflows/ci.yml`, `.github/workflows/deploy.yml` | As it is | Where the check and the release run |
+| `AGENTS.md` | As a model | "Releases and deploys": what an app tells its agents |
 
 ## What broke before
 

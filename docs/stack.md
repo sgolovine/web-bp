@@ -20,7 +20,8 @@ A new app takes the versions current on the day it is scaffolded
 1. **Install what is current that day. Never copy `reference/package.json` or
    `reference/pnpm-lock.yaml`.** A copied lockfile carries December 2026 into every new app: its
    bugs, and none of the fixes since. The scaffold command and `pnpm add` give you today's versions
-   with no extra work.
+   with no extra work. What an app takes from the reference is files, one pattern at a time, and
+   never a version ([start-a-new-app.md](start-a-new-app.md), "Where the line is").
 2. **When a tool differs from a guide, the tool's current docs win. Keep the pattern's intent.**
    An option gets renamed; the reason for setting it does not change. Each guide says why a thing
    is done, so that you can do it the new way. Say in your report what differed, so web-bp can be
@@ -307,7 +308,9 @@ date.
   reassignments in `toast.tsx`, `noLabelWithoutControl` in `label.tsx`) and 4 fixable warnings,
   and the i18n lint finds the English "Close" in two of them. The reference's copies carry the
   fixes with the other local changes. To find them all for one component: generate it, run
-  `pnpm format`, and `diff` it against the reference's file. The diff is the list.
+  `pnpm format`, and `diff` it against the reference's file. The diff is the list;
+  [sheets-and-dialogs.md](sheets-and-dialogs.md), "Local changes to generated components", has
+  it for all twelve, with the reason for each.
 - **Set in `components.json`:** `"utils": "cn"`, so components import `cn` from the package and
   no `src/lib/utils.ts` file exists only to re-export it.
 - **Check:** `npm view @ui-sdk/react version dist-tags time.modified`, and

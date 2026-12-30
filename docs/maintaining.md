@@ -22,7 +22,11 @@ before you start a new app if the dates in [stack.md](stack.md) are more than a 
    and the checks passed on that date". If you did not run it, do not change the number. If you
    could not verify a claim, say so in the text and add it to the list at the end of this guide.
 4. **Versions are a record, not a target.** Upgrading the reference app is how the record is
-   renewed. It never becomes a reason to copy `reference/package.json` into an app.
+   renewed. An app never takes them: its versions and its skeleton come from the scaffold of its
+   own day, and `reference/package.json` and the lockfile are never copied, because a copy
+   carries old versions into the app. What an app takes is files, one pattern at a time, the way
+   each guide's table of reference files marks them
+   ([start-a-new-app.md](start-a-new-app.md), "Where the line is").
 5. **A correction from the owner is recorded where the next agent will find it,** the same day:
    the guide, the reference code, [pitfalls.md](pitfalls.md), and
    [working-with-the-owner.md](working-with-the-owner.md) when it is about how they work. They
@@ -91,7 +95,9 @@ rules, and they apply to you.
   version published less than a day ago; take what it gives.
 - **After a Biome upgrade** run `pnpm exec biome migrate --write`, so that `$schema` in
   `biome.json` names the new version.
-- **After a Playwright upgrade** run `pnpm exec playwright install chromium`.
+- **After a Playwright upgrade** run `pnpm exec playwright install chromium`. Run it with
+  `--dry-run` first: the browser cache is one per user, and an install can remove a build that
+  another project on the machine still runs ([stack.md](stack.md), "Playwright").
 - **After a UI SDK or vaul change** open every sheet, dialog and confirmation, and both orders of
   the Layers bench on the dev tools page (`reference/src/ui/dev-layers.tsx`). The stacking of
   drawers and dialogs is what a UI SDK release breaks first, and no automatic check covers it.
@@ -133,6 +139,13 @@ broke, and add the same row to [pitfalls.md](pitfalls.md). If the rule is one an
 must follow, it also goes into `reference/AGENTS.md`, which is the model for every app's own
 file.
 
+**When you add, remove or rename a file in `reference/`,** change its row in the table of
+reference files of the guide it belongs to. Every tracked file is in at least one table, with one
+of the four marks, and the same mark in every table that lists it. Give the mark from the file
+itself: "As it is" only when no name, key or text of the app is in it; "Changed" names what
+changes; a file that a second language or a second theme would change says so. The marks are what
+an agent goes by when it takes files, so a wrong one costs more than a wrong sentence.
+
 **The lockfile in `reference/` is committed on purpose.** It is the record of what was verified.
 It is never copied into an app.
 
@@ -170,8 +183,8 @@ How to write it:
 
 - Every guide about a part of the app has the same sections, in this order: what it is and when
   you need it; the rules, each with its reason; how it works, with the load-bearing details
-  called out; the reference files; what broke before; what to re-check because tools change;
-  where it came from.
+  called out; the reference files, each marked with how it is taken; what broke before; what to
+  re-check because tools change; where it came from.
 - The file names are fixed, because guides, the index and the skill link to them. Do not rename
   one. A new guide gets a line in this folder's [README.md](README.md) and in the root
   `AGENTS.md`.
@@ -196,7 +209,8 @@ you verify one, write what happened into its guide and remove it here and from t
 | The Portuguese texts | Written by an agent, not read by a fluent reader. The language is marked `draft`, so it is not offered to users | The owner |
 | Node 26 | It is the Active LTS. Everything here ran on Node 24 | An agent, when the owner moves |
 | pnpm newer than 12.15.0 | Not tried. 12.15.0 already writes build decisions in two forms (`allowBuilds` and `permissions`); which one a newer pnpm prefers is not known | An agent, at the next full check |
-| The order of work as a port | Steps 1 and 2 of [start-a-new-app.md](start-a-new-app.md) were run in an empty folder. One trial port of steps 1 to 12 was made on 30 December 2026, by an agent that had only this repository; that guide says under "What was run" how it ended. Unproven: steps 13 to 16 as a port (CI, the deploy, the performance gate, the app's own `AGENTS.md`), a second language and a second theme in a ported app, and anything of the trial merged, deployed or on a phone | The first agent to start a real app |
+| The order of work as a port | Steps 1 and 2 of [start-a-new-app.md](start-a-new-app.md) were run in an empty folder. One trial port of steps 1 to 12 was made on 30 December 2026, by an agent that had only this repository; that guide says under "What was run" how it ended. Unproven: steps 13 to 16 as a port (CI, the deploy, the performance gate, the app's own `AGENTS.md`), a second language and a second theme in a ported app, and anything of the trial merged, deployed or on a phone. The marks in the guides' tables for the files of those parts (the workflows, `scripts/perf/`, the second language's files) come from reading each file, not from a port | The first agent to start a real app |
+| A first section with a path of its own | The reference's Home is at `/`, so nothing in it redirects `/` to a section. The route file in [navigation.md](navigation.md) is xcats', which ran it; it was not built in the reference or in a port | The first agent whose app has such a section |
 | A browser older than the floor | Safari before 17 has no Popover API, and the drawer wrapper has no fallback: no sheet and no confirmation opens there ([sheets-and-dialogs.md](sheets-and-dialogs.md)). That, and what Safari 17.0 to 17.3 lack, is read from the compatibility tables. No old browser was run | The owner, if an old device is at hand |
 | A screen reader | None was run. The roles and names come from the UI SDK and are found by role in the tests and the browser checks; nobody heard a screen, a sheet or a toast read out | The owner, with VoiceOver |
 | Two things read from the router's source | That a lazy chunk which fails to load reloads the page once before the error screen shows ([app-shell.md](app-shell.md)), and that a section link with a search of its own, or an exact one without `includeSearch: false`, goes dark when the URL's search differs ([navigation.md](navigation.md)). Neither was tried | An agent, at the next full check |
@@ -207,19 +221,21 @@ you verify one, write what happened into its guide and remove it here and from t
 ## Waiting for the owner
 
 As of 30 December 2026. Each item is a question the guides could not answer from the two apps or
-from what the owner said. A guide never settles one of these by itself: it says what the
-reference app does meanwhile, and that is not a rule. If your task meets one, ask, with a
-recommendation, as [working-with-the-owner.md](working-with-the-owner.md) says.
+from what the owner said. Where the final review recommended an answer, the guide states it as
+the default and says that the owner has not confirmed it: follow the default, and name it in your
+plan, so that the owner can change it there. The other rows say what the reference app does
+meanwhile, and that is not a rule. If your task meets one of those, ask, with a recommendation,
+as [working-with-the-owner.md](working-with-the-owner.md) says.
 
 | The question | What web-bp does meanwhile | Where |
 | --- | --- | --- |
 | Is Safari 17 the oldest browser the apps must work in? | Yes, without a fallback: the drawer wrapper needs the Popover API | [sheets-and-dialogs.md](sheets-and-dialogs.md), "The wrapper" |
-| A section at `/` with screens below it: which link is lit there? | No pattern. The reference app's Home has no screen below it. A trial app set `aria-current` by hand | [navigation.md](navigation.md), "The active state" |
-| A row with two actions of its own | No pattern: a row does one thing. A trial app split the row into two targets | [screens.md](screens.md), "Rows" |
-| A toast that stays covers the big button of an `ActionBar` | Left as it is, until someone has looked at it on a phone | [sheets-and-dialogs.md](sheets-and-dialogs.md), "Toasts" |
-| May a file with nothing of the app in it be taken from the reference as it is? | Yes, one pattern at a time, after its guide was read. In the trial app about half of the lines were the reference's, file for file | [start-a-new-app.md](start-a-new-app.md), "The one rule" |
-| With one language, how much of the language setup does a new app take? | The part that keeps text out of components, and not the part that chooses between languages. An inference | [i18n.md](i18n.md), "The foundation with one language" |
-| With one theme, is there a Theme group? | No, and the Appearance row says the mode alone. An inference: the reference app has two themes | [settings-and-info.md](settings-and-info.md) |
+| Which path does a first section with screens below it get? | The default, not confirmed: a path of its own, with `/` redirecting to it, as xcats had. A section at `/` is for a hub with no screen under its path, as the reference's Home and lembrar's | [navigation.md](navigation.md), rule 18 |
+| A row with two actions of its own | The default, not confirmed: a row does one thing, and the second action goes on the screen the row opens. A trial app split the row into two targets | [screens.md](screens.md), "Rows" |
+| A toast that stays covers the big button of an `ActionBar` | The default, not confirmed: left as it is, until someone has looked at it on a phone | [sheets-and-dialogs.md](sheets-and-dialogs.md), "Toasts" |
+| The one rule, as it was restated after the trial port | Decided from the owner's reason for the rule, old versions: the project and every version come from today's scaffold, and files are taken one pattern at a time as each guide marks them. The owner has not read the new wording or the marks | [start-a-new-app.md](start-a-new-app.md), "The one rule" |
+| With one language, how much of the language setup does a new app take? | The default, not confirmed: texts in keys from the first commit, and nothing that chooses between languages. No Language row and no language screen | [i18n.md](i18n.md), "The foundation with one language" |
+| With one theme, is there a Theme group? | The default, not confirmed: no, and the Appearance row says the mode alone. The reference app has two themes | [settings-and-info.md](settings-and-info.md), [styling-and-themes.md](styling-and-themes.md) |
 | Six font files for six alphabets, all precached | Kept, 88 kB together: the font package ships no stylesheet for one subset | [styling-and-themes.md](styling-and-themes.md), "What broke before" |
 | The update sheet and its drawer are in the first bundle | Kept, about 85 kB before gzip: a chunk asked for during a deploy may be gone | [performance.md](performance.md), "The first bundle, and what is in it" |
 | A missing asset on the host gets the shell with a one-year cache header | Nothing. Seen in the local emulator only, so it is on the first list too | [ci-and-deploy.md](ci-and-deploy.md), "The headers" |

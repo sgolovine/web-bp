@@ -15,9 +15,9 @@ The apps are static sites. There is no server at runtime: the host (Cloudflare P
 and answers every unknown path with `index.html`. The framework is TanStack Start in SPA mode, which
 builds exactly that.
 
-Paths in this guide are under `reference/`, the model app. Read the file a section points to, then
-write the pattern fresh in your project with the versions current that day. Do not copy the
-reference app's `package.json` or lockfile (see `start-a-new-app.md`).
+Paths in this guide are under `reference/`, the model app. Take its files one pattern at a time,
+the way the table under [Reference files](#reference-files) marks each. Never take its
+`package.json` or lockfile: a copy carries old versions into your app (see `start-a-new-app.md`).
 
 ## The rules
 
@@ -389,24 +389,33 @@ screens that use it.
 
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `vite.config.ts` | The SPA mode option and the plugin order |
-| `src/router.tsx` | `scrollRestoration`, `defaultErrorComponent`, the `staticData` type |
-| `src/ui/error-screen.tsx`, `src/ui/util/error-text.ts`, `src/ui/const/error.ts` | The error screen and its texts, which work before i18next starts |
-| `src/routes/__root.tsx` | The document, `head()`, the gates, `notFoundComponent` |
-| `src/routes/_app.tsx` | The pathless layout |
-| `src/routes/_app/` | One file of each kind: hub, search params, param in the path, full-screen task, guard, redirect only |
-| `src/ui/app.tsx` | The shell: header, `<main>`, bottom bar, the saves |
-| `src/ui/use-full-screen.ts` | The one place that reads `staticData.fullScreen` |
-| `src/ui/use-leave.ts` | The way out of a screen |
-| `src/ui/util/search.ts`, `src/ui/types/search.ts` | The validator and the renamed param |
-| `src/ui/util/require-dev-tools.ts` | A `beforeLoad` guard that reads a save |
-| `src/ui/translated.tsx` | The language gate |
-| `src/ui/first-visit.tsx`, `src/ui/util/first-visit.ts` | The first-visit gate |
-| `src/store/util/ensure-storage.ts` | The storage gate |
-| `src/ui/use-media-query.ts` | A browser hook with no server snapshot |
-| `src/ui/__tests__/search.test.ts`, `moved-screens.test.ts`, `require-dev-tools.test.ts`, `first-visit.test.ts`, `error-screen.test.ts` | What each rule's test looks like |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `vite.config.ts` | Not taken: the scaffold wrote yours | The SPA mode option and the plugin order |
+| `src/router.tsx` | Not taken: the scaffold wrote yours | `scrollRestoration`, `defaultErrorComponent`, the `staticData` type |
+| `src/routes/__root.tsx` | Not taken: the scaffold wrote yours | The document, `head()`, the gates, `notFoundComponent`. Built up by step: [start-a-new-app.md](start-a-new-app.md#what-each-step-adds) |
+| `src/routeTree.gen.ts` | Not taken: the router plugin writes it | Nothing. Never edit it |
+| `src/ui/const/app-name.ts` | Changed: the name | `APP_NAME`, the one place the name is in code |
+| `src/ui/error-screen.tsx`, `src/ui/util/error-text.ts`, `src/ui/const/error.ts` | As it is | The error screen and its texts, which work before i18next starts |
+| `src/routes/_app.tsx` | As it is | The pathless layout |
+| `src/routes/_app/index.tsx`, `src/routes/_app/items.tsx`, `src/routes/_app/items_.$itemId.tsx`, `src/routes/_app/items_.new.tsx` | As a model | One route file of each kind: hub, search params, param in the path, full-screen task |
+| `src/routes/_app/menu_.theme.tsx` | As a model | A redirect-only route, for a screen that moved |
+| `src/ui/app.tsx` | As a model | The shell: header, `<main>`, bottom bar, the saves. Built up by step |
+| `src/ui/use-full-screen.ts` | As it is | The one place that reads `staticData.fullScreen` |
+| `src/ui/use-leave.ts` | As it is | The way out of a screen |
+| `src/ui/util/search.ts`, `src/ui/types/search.ts` | As a model | The validator and the renamed param |
+| `src/ui/util/require-dev-tools.ts` | As it is | A `beforeLoad` guard that reads a save |
+| `src/ui/translated.tsx` | Changed: shorter with one language (`i18n.md`) | The language gate |
+| `src/ui/first-visit.tsx`, `src/ui/util/first-visit.ts` | As it is | The first-visit gate |
+| `src/store/util/ensure-storage.ts` | As it is | The storage gate |
+| `src/ui/use-media-query.ts` | As it is | A browser hook with no server snapshot |
+| `src/ui/__tests__/search.test.ts`, `src/ui/__tests__/moved-screens.test.ts` | As a model | The tests of rule 12 |
+| `src/ui/__tests__/require-dev-tools.test.ts` | As it is | The guard's test |
+| `src/ui/__tests__/first-visit.test.ts` | Changed: the key of a save of your own | The first-visit gate's test |
+| `src/ui/__tests__/error-screen.test.ts` | Changed: with one language, without the two cases that switch it | The error screen's test |
 
 ## What broke before
 

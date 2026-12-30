@@ -26,9 +26,9 @@ installed the
 reference app on an iPhone or an Android phone. Install, the icons on a Home Screen and the
 install steps on screen are checked by tests of the files and by reading, not on a device.
 
-Paths in this guide are under `reference/`, the model app. Read the file a section points to, then
-write the pattern fresh in your project with the versions current that day. Do not copy the
-reference app's `package.json` or lockfile (see `start-a-new-app.md`).
+Paths in this guide are under `reference/`, the model app. Take its files one pattern at a time,
+the way the table under [Reference files](#reference-files) marks each. Never take its
+`package.json` or lockfile: a copy carries old versions into your app (see `start-a-new-app.md`).
 
 ## The rules
 
@@ -375,25 +375,31 @@ updates on a phone need the deployed site.
 
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `scripts/build-sw/build-sw.ts` | The build step: `generateSW`, warnings as failures, the checks on the written worker |
-| `scripts/build-sw/const.ts` | Every Workbox option with its reason, and `NEVER_PRECACHED` |
-| `scripts/build-sw/locale-chunks.ts`, `scripts/build-sw/__tests__/locale-chunks.test.ts` | Naming the language chunks so the build can leave some out |
-| `vite.config.ts` | `chunkFileNames`, the SPA shell, `VITE_APP_VERSION` |
-| `package.json` | The `build` script's three steps |
-| `public/manifest.webmanifest`, `public/*.png`, `public/favicon.svg` | The manifest and the icons |
-| `src/__tests__/manifest.test.ts` | The test that stands in for an icon tool |
-| `src/routes/__root.tsx` | The manifest and icon links, the `apple-*` tags, where the worker is registered |
-| `src/pwa.ts` | Registering the worker (the rest of it is in `updates.md`) |
-| `src/install-prompt.ts`, `src/__tests__/install-prompt.test.ts` | Holding `beforeinstallprompt` for the first-visit page, and its test |
-| `src/ui/first-visit.tsx`, `src/ui/util/first-visit.ts`, `src/store/started.ts` | The first-visit gate and what counts as a new browser |
-| `src/ui/landing/landing.tsx`, `src/ui/landing/landing-install.tsx`, `src/ui/landing/const/install.ts` | The page and the install steps for each device |
-| `src/ui/install-hint.tsx`, `src/store/install-hint.ts` | The tip on Home for Safari on iOS |
-| `src/ui/util/device.ts` | Which device, which browser, installed or not |
-| `src/store/util/persist.ts` | Asking the browser to keep the data |
-| `infra/pages/_headers` | How the host must serve `/sw.js`, `/releases.json` and `/assets/*` |
-| `scripts/check-updates/check-updates.ts` | The offline scenario, last in the list |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `scripts/build-sw/build-sw.ts` | As it is | The build step: `generateSW`, warnings as failures, the checks on the written worker |
+| `scripts/build-sw/const.ts` | Changed: with one language, without the language globs | Every Workbox option with its reason, and `NEVER_PRECACHED` |
+| `scripts/build-sw/locale-chunks.ts`, `scripts/build-sw/__tests__/locale-chunks.test.ts` | As it is, with a second language | Naming the language chunks so the build can leave some out |
+| `vite.config.ts` | Not taken: the scaffold wrote yours | `chunkFileNames`, the SPA shell, `VITE_APP_VERSION` |
+| `package.json` | Not taken: pnpm writes yours | The `build` script's three steps |
+| `public/manifest.webmanifest` | Changed: the name, the description, the categories | The manifest |
+| `public/pwa-192x192.png`, `public/pwa-512x512.png`, `public/maskable-512x512.png`, `public/apple-touch-icon.png`, `public/favicon.svg` | As a model | The icons: your mark at these sizes |
+| `src/__tests__/manifest.test.ts` | As it is | The test that stands in for an icon tool |
+| `src/routes/__root.tsx` | Not taken: the scaffold wrote yours | The manifest and icon links, the `apple-*` tags, where the worker is registered |
+| `src/pwa.ts`, `src/__tests__/pwa.test.ts` | As it is | Registering the worker (the rest of it is in `updates.md`) |
+| `src/install-prompt.ts`, `src/__tests__/install-prompt.test.ts` | As it is | Holding `beforeinstallprompt` for the first-visit page, and its test |
+| `src/ui/first-visit.tsx`, `src/ui/util/first-visit.ts`, `src/store/started.ts` | As it is | The first-visit gate and what counts as a new browser |
+| `src/ui/__tests__/first-visit.test.ts`, `src/store/__tests__/started.test.ts` | Changed: the key of a save of your own, the prefix in the sample keys | Their tests |
+| `src/ui/landing/landing.tsx`, `src/ui/landing/landing-install.tsx`, `src/ui/landing/const/install.ts` | As it is | The page and the install steps for each device |
+| `src/components/ui/accordion.tsx` | Not taken: `shadcn add` writes yours | The install steps open in it |
+| `src/ui/install-hint.tsx`, `src/store/install-hint.ts`, `src/store/__tests__/install-hint.test.ts` | As it is | The tip on Home for Safari on iOS |
+| `src/ui/util/device.ts`, `src/ui/types/device.ts`, `src/ui/__tests__/device.test.ts` | As it is | Which device, which browser, installed or not |
+| `src/store/util/persist.ts`, `src/store/__tests__/persist.test.ts` | As it is | Asking the browser to keep the data |
+| `infra/pages/_headers` | As it is | How the host must serve `/sw.js`, `/releases.json` and `/assets/*` |
+| `scripts/check-updates/check-updates.ts` | Changed: your routes and screens (`updates.md`) | The offline scenario, last in the list |
 
 ## What broke before
 

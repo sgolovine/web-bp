@@ -10,10 +10,13 @@ Two guides are read before the others, depending on why you are here:
 - **Something is broken:** [pitfalls.md](pitfalls.md). Search it for a word from what you see.
 
 **The standing rule.** These guides and the code in `reference/` are guidance, not a template.
-Read the reference file, then write the pattern fresh in your project, with the versions current
-that day. Never copy `reference/` as a starting point, and never copy its `package.json` or
-`pnpm-lock.yaml`: a copy carries old versions into the new app.
-[start-a-new-app.md](start-a-new-app.md) says why, and what to run instead.
+The versions and the project's skeleton come from today's scaffold. Never start from a copy of
+`reference/` or of a folder inside it, and never copy its `package.json`, `pnpm-lock.yaml` or
+`node_modules`: a copy carries old versions into the new app. The reference's files are taken one
+pattern at a time, after that pattern's guide, the way the guide's table marks each: as it is,
+changed in a named few things, as a model for your own, or not taken. A file taken as it is must
+still pass today's checks in your project. [start-a-new-app.md](start-a-new-app.md), "Where the
+line is", has the rule in full, and what to run.
 
 ## By task
 
@@ -91,7 +94,7 @@ need. (Five guides are laid out for their own job instead: `start-a-new-app.md`,
 1. **What it is and when you need it.**
 2. **The rules,** each with its reason. If you read one section, read this.
 3. **How it works,** with the load-bearing details called out.
-4. **Reference files,** as paths under `reference/`.
+4. **Reference files,** as paths under `reference/`, each marked with how it is taken.
 5. **What broke before,** and the rule that now prevents it.
 6. **What to re-check because tools change.**
 7. **Where it came from:** which app, which pull request.

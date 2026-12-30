@@ -357,19 +357,24 @@ off; how areas under `src/` are named.
 
 ## Reference files
 
-| File | What it holds |
-| --- | --- |
-| `biome.json` | Rules, formatter, overrides, plugins |
-| `biome-plugins/no-let.grit`, `no-reassignment.grit`, `css-in-src-css.grit` | The three custom rules |
-| `AGENTS.md` | The rules as a new app's agents read them; "Code style" and "Imports" are the sections for this guide |
-| `tsconfig.json` | `lib`, `paths`, `verbatimModuleSyntax` |
-| `vitest.config.ts` | Tests in Node, the English setup file |
-| `package.json` | The `lint`, `format`, `format:check`, `check`, `typecheck`, `test` scripts |
-| `components.json` | `"utils": "cn"`, so shadcn writes no re-export file |
-| `src/store/util/persist.ts`, `src/install-prompt.ts` | A line-level and a file-level suppression, each with its reason |
-| `src/store/` and `src/ui/` | The folder layout in use |
-| `src/store/__tests__/` | Tests in the house style, with a helper in `__tests__/util/` |
-| `src/ui/__tests__/require-dev-tools.test.ts` | A module replaced with `vi.mock` |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| File | Take it | What it holds |
+| --- | --- | --- |
+| `biome.json` | Changed: `$schema`, to the Biome version you installed | Rules, formatter, overrides, plugins |
+| `biome-plugins/no-let.grit`, `biome-plugins/no-reassignment.grit`, `biome-plugins/css-in-src-css.grit` | As it is | The three custom rules |
+| `AGENTS.md` | As a model | The rules as a new app's agents read them; "Code style" and "Imports" are the sections for this guide |
+| `CLAUDE.md` | As it is | The one line that loads `AGENTS.md` |
+| `tsconfig.json` | Not taken: the scaffold wrote yours | `lib`, `types`, `paths`, `verbatimModuleSyntax` |
+| `.gitignore` | Not taken: the scaffold wrote yours | What the steps add to it: `.wrangler`, `perf-results` |
+| `vitest.config.ts` | As it is | Tests in Node, the English setup file |
+| `package.json` | Not taken: pnpm writes yours | The `lint`, `format`, `format:check`, `check`, `typecheck`, `test` scripts |
+| `components.json` | Not taken: the scaffold wrote yours | `"utils": "cn"`, so shadcn writes no re-export file |
+| `src/store/util/persist.ts`, `src/install-prompt.ts` | As it is | A line-level and a file-level suppression, each with its reason |
+| The folders `src/store` and `src/ui` | Each file by its own guide | The folder layout in use |
+| The folder `src/store/__tests__` | Each file by `state-and-storage.md` | Tests in the house style, with a helper in `__tests__/util/` |
+| `src/ui/__tests__/require-dev-tools.test.ts` | As it is | A module replaced with `vi.mock` |
 
 ## What broke before
 

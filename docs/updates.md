@@ -31,9 +31,9 @@ either: the design rests on reasoning about iOS and on Chromium runs. After the 
 reported no more missed updates, and did not confirm that it works. "What to watch on the first real
 update" says what to look for.
 
-Paths in this guide are under `reference/`, the model app. Read the file a section points to, then
-write the pattern fresh in your project with the versions current that day. Do not copy the
-reference app's `package.json` or lockfile (see `start-a-new-app.md`).
+Paths in this guide are under `reference/`, the model app. Take its files one pattern at a time,
+the way the table under [Reference files](#reference-files) marks each. Never take its
+`package.json` or lockfile: a copy carries old versions into your app (see `start-a-new-app.md`).
 
 ## The rules
 
@@ -548,24 +548,29 @@ warn about its size: set `chunkSizeWarningLimit` as [performance.md](performance
 
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `src/pwa.ts` | Registering, the checks, announcing each worker once, `accept` |
-| `src/routes/__root.tsx` | The state, the order of `WhatsNew` and `UpdatePrompt`, where they mount |
-| `src/update/const.ts`, `src/update/types.ts` | The numbers, `OPEN_LAYERS`, `APP_VERSION`, the shapes |
-| `src/update/news.ts`, `src/update/util.ts` | Loading and checking the notes, merging skipped versions, comparing versions |
-| `src/update/quiet-moment.ts` | The wait before a sheet opens by itself |
-| `src/update/snooze.ts`, `src/update/last-version.ts` | "Later" for one version; the last version the user was told about |
-| `src/update/check.ts` | "Check for updates" |
-| `src/ui/update-prompt.tsx`, `src/ui/whats-new.tsx` | The two things that open the sheet by themselves |
-| `src/ui/update-sheet.tsx`, `src/ui/const/update-sheet.ts` | The sheet |
-| `src/ui/update-rows.tsx`, `src/ui/update-context.ts` | The Info rows and how they reach the root route's sheet |
-| `src/ui/use-full-screen.ts` | The one source of "this is a full-screen task" |
-| `scripts/build-sw/const.ts` | `clientsClaim`, no `skipWaiting`, `NEVER_PRECACHED` |
-| `infra/pages/_headers` | `no-cache` for `/sw.js` and `/releases.json` |
-| `scripts/check-updates/` | The browser check: scenarios, the test site, making a new version from one build |
-| `src/__tests__/pwa.test.ts`, `src/update/__tests__/` | The logic tests, and the names of the cases worth covering |
-| `src/ui/const/dev-tools.ts`, `src/ui/dev-tools.tsx` | The previews of every state of the sheet |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `src/pwa.ts` | As it is | Registering, the checks, announcing each worker once, `accept` |
+| `src/routes/__root.tsx` | Not taken: the scaffold wrote yours | The state, the order of `WhatsNew` and `UpdatePrompt`, where they mount |
+| `src/update/const.ts`, `src/update/types.ts` | As it is | The numbers, `OPEN_LAYERS`, `APP_VERSION`, the shapes |
+| `src/update/news.ts`, `src/update/util.ts` | As it is | Loading and checking the notes, merging skipped versions, comparing versions |
+| `src/update/quiet-moment.ts` | As it is | The wait before a sheet opens by itself |
+| `src/update/snooze.ts`, `src/update/last-version.ts` | As it is | "Later" for one version; the last version the user was told about |
+| `src/update/check.ts` | As it is | "Check for updates" |
+| `src/ui/update-prompt.tsx`, `src/ui/whats-new.tsx` | As it is | The two things that open the sheet by themselves |
+| `src/ui/update-sheet.tsx`, `src/ui/const/update-sheet.ts` | As it is | The sheet |
+| `src/ui/update-rows.tsx`, `src/ui/update-context.ts` | As it is | The Info rows and how they reach the root route's sheet |
+| `src/ui/use-full-screen.ts` | As it is | The one source of "this is a full-screen task" |
+| `scripts/build-sw/const.ts` | Changed: with one language, without the language globs | `clientsClaim`, no `skipWaiting`, `NEVER_PRECACHED` |
+| `infra/pages/_headers` | As it is | `no-cache` for `/sw.js` and `/releases.json` |
+| `scripts/check-updates/check-updates.ts` | Changed: a full-screen route, a sheet it can open, the offline scenario's table of your routes and the screens that need a save | The browser check: the scenarios |
+| `scripts/check-updates/const.ts` | Changed: `START_PATH` | Where the check opens the app, the sizes, the waits |
+| `scripts/check-updates/site.ts`, `scripts/check-updates/types.ts`, `scripts/check-updates/util.ts`, `scripts/check-updates/__tests__/util.test.ts` | As it is | The test site; making a new version from one build |
+| `src/__tests__/pwa.test.ts`, `src/update/__tests__/check.test.ts`, `src/update/__tests__/quiet-moment.test.ts`, `src/update/__tests__/util.test.ts` | As it is | The logic tests, and the names of the cases worth covering |
+| `src/ui/const/dev-tools.ts`, `src/ui/dev-tools.tsx` | Changed: your sample data and your tools | The previews of every state of the sheet |
 
 ## What broke before
 
@@ -638,7 +643,9 @@ Last verified here: `workbox-build` 7.4.1, Playwright 1.66.1, Chromium only, Dec
   "What to watch on the first real update" on a phone after each major iOS version, and after any
   change to `src/pwa.ts`.
 - **The Playwright and Chromium versions.** `check:updates` needs the browser that matches the
-  installed Playwright: `pnpm exec playwright install chromium`.
+  installed Playwright: `pnpm exec playwright install chromium`. The browsers are in one cache
+  for the user, and an install can remove a build another project runs: `--dry-run` first
+  (`stack.md`, "Playwright").
 - **The scenarios still find their controls.** They look for "Update now", "Later", "Got it",
   "Check for updates" and the app's own screens by name. After changing an English text, run the
   check.

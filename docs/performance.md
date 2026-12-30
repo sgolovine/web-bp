@@ -27,9 +27,9 @@ screen size. It was run on the reference app in a scratch repository: every jour
 self-check caught a 200 ms stall, and a 120 ms block put in on purpose came out as a warning in two
 batches. It has no WebKit run and no run on a phone. Compare its numbers only within one machine.
 
-Paths in this guide are under `reference/`, the model app. Read the file a section points to, then
-write the pattern fresh in your project with the versions current that day. Do not copy the
-reference app's `package.json` or lockfile (see `start-a-new-app.md`).
+Paths in this guide are under `reference/`, the model app. Take its files one pattern at a time,
+the way the table under [Reference files](#reference-files) marks each. Never take its
+`package.json` or lockfile: a copy carries old versions into your app (see `start-a-new-app.md`).
 
 ## The rules
 
@@ -393,25 +393,31 @@ running at the same time. Rules 3 and 5.
 
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `scripts/perf/perf.ts` | The run: base, pairs, the second batch, the reports, the exit code |
-| `scripts/perf/scenarios.ts` | The journeys, and the comment on how to add one |
-| `scripts/perf/const.ts` | Every threshold with its reason |
-| `scripts/perf/builds.ts` | Building the base in a clone and serving both builds |
-| `scripts/perf/trial.ts` | One run of a journey: the browser context, the calibration, the probe |
-| `scripts/perf/probe.js` | The frame sampler that runs in the page |
-| `scripts/perf/util.ts`, `scripts/perf/types.ts` | `compare`, `judge`, the statuses |
-| `scripts/perf/fixture.ts`, `src/store/dev-seed.ts` | The save every trial starts from |
-| `scripts/perf/lock.ts` | One run on the machine at a time |
-| `scripts/perf/verify.ts` | The self-check |
-| `scripts/perf/read-resources.ts` | DOM nodes and JavaScript bytes |
-| `scripts/perf/__tests__/` | Tests of the scoring, the lock and the fixture |
-| `package.json` | The scripts `perf`, `perf:full`, `perf:verify` |
-| `vite.config.ts` | `chunkSizeWarningLimit`, with what the first bundle holds |
-| `AGENTS.md`, "Performance" | What an app tells its agents |
-| `src/ui/first-visit.tsx` | A lazy chunk whose failed load leads somewhere |
-| `src/ui/const/dev-tools.ts`, `src/ui/dev-tools.tsx` | Seeding a large save |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+The marks here come from the files alone: no port has taken the performance gate yet.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `scripts/perf/perf.ts` | Changed: `scenario.items`, the size of your save | The run: base, pairs, the second batch, the reports, the exit code |
+| `scripts/perf/scenarios.ts` | As a model | The journeys, and the comment on how to add one |
+| `scripts/perf/const.ts` | Changed: the lock file's name | Every threshold with its reason |
+| `scripts/perf/builds.ts` | Changed: the temp folder's name | Building the base in a clone and serving both builds |
+| `scripts/perf/trial.ts` | As it is | One run of a journey: the browser context, the calibration, the probe |
+| `scripts/perf/probe.js` | As it is | The frame sampler that runs in the page |
+| `scripts/perf/util.ts` | As it is | `compare`, `judge` |
+| `scripts/perf/types.ts` | Changed: the `items` field, the size of your save | The statuses, the shape of a journey |
+| `scripts/perf/fixture.ts`, `src/store/dev-seed.ts` | As a model | The save every trial starts from |
+| `scripts/perf/lock.ts` | As it is | One run on the machine at a time |
+| `scripts/perf/verify.ts` | As it is | The self-check |
+| `scripts/perf/read-resources.ts` | As it is | DOM nodes and JavaScript bytes |
+| `scripts/perf/__tests__/util.test.ts`, `scripts/perf/__tests__/lock.test.ts` | As it is | Tests of the scoring and the lock |
+| `scripts/perf/__tests__/fixture.test.ts` | As a model | The fixture read back through your store |
+| `package.json` | Not taken: pnpm writes yours | The scripts `perf`, `perf:full`, `perf:verify` |
+| `vite.config.ts` | Not taken: the scaffold wrote yours | `chunkSizeWarningLimit`, with what the first bundle holds |
+| `AGENTS.md` | As a model | "Performance": what an app tells its agents |
+| `src/ui/first-visit.tsx` | As it is | A lazy chunk whose failed load leads somewhere |
+| `src/ui/const/dev-tools.ts`, `src/ui/dev-tools.tsx` | Changed: your sample data and your tools | Seeding a large save |
 
 ## What broke before
 
@@ -438,9 +444,13 @@ Last verified here: Playwright 1.66.1 with its Chromium, Vite 8.4.6, Node 24, De
 - **The checker, after any Playwright upgrade:**
 
   ```sh
+  pnpm exec playwright install --dry-run chromium   # what it will fetch, and where
   pnpm exec playwright install chromium
   pnpm perf:verify
   ```
+
+  The browsers are in one cache for the user, shared by every project on the machine, and an
+  install can remove a build another project runs (`stack.md`, "Playwright").
 
 - **The noise on your machine,** before you trust a threshold that was set on another:
 
