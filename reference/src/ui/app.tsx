@@ -80,8 +80,12 @@ export function App() {
         {!fullScreen && (
           <header
             data-below={below || undefined}
-            // on phones a screen below a section shows its `ScreenHeader` in this one's place
-            className="sticky top-0 z-20 flex shrink-0 items-baseline gap-3 border-b bg-background px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 max-md:data-below:hidden md:px-5"
+            // On phones a screen below a section shows its `ScreenHeader` in this one's place.
+            // Like the bottom bar, it reaches the screen's side edges: the negative margins take
+            // it out of the body's side padding and its own padding takes the safe areas in, so
+            // its line runs on beside the notch of a phone on its side. Seen with the insets
+            // emulated in Chromium, never on a phone.
+            className="sticky top-0 z-20 -mr-[env(safe-area-inset-right)] -ml-[env(safe-area-inset-left)] flex shrink-0 items-baseline gap-3 border-b bg-background pt-[max(0.75rem,env(safe-area-inset-top))] pr-[calc(1rem+env(safe-area-inset-right))] pb-3 pl-[calc(1rem+env(safe-area-inset-left))] max-md:data-below:hidden md:pr-[calc(1.25rem+env(safe-area-inset-right))] md:pl-[calc(1.25rem+env(safe-area-inset-left))]"
           >
             {desktop && <SectionMenu counts={counts} />}
             <AppTitle className="font-heading text-2xl font-semibold text-primary">

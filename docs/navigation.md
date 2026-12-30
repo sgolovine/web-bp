@@ -222,8 +222,12 @@ On a sub-screen the bar stays. Only the app header gives way to the screen's own
 In `reference/src/ui/app.tsx`. Classes:
 
 ```
-sticky top-0 z-20 flex shrink-0 items-baseline gap-3 border-b bg-background px-4
-pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 max-md:data-below:hidden md:px-5
+sticky top-0 z-20 flex shrink-0 items-baseline gap-3 border-b bg-background
+-mr-[env(safe-area-inset-right)] -ml-[env(safe-area-inset-left)]
+pt-[max(0.75rem,env(safe-area-inset-top))] pb-3
+pr-[calc(1rem+env(safe-area-inset-right))] pl-[calc(1rem+env(safe-area-inset-left))]
+md:pr-[calc(1.25rem+env(safe-area-inset-right))] md:pl-[calc(1.25rem+env(safe-area-inset-left))]
+max-md:data-below:hidden
 ```
 
 - It shows the app's name and, beside it in small muted text, the current section's name.
@@ -236,6 +240,12 @@ pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 max-md:data-below:hidden md:px-5
   header below it, no longer sticky (`md:data-[leave=back]:static` in
   `reference/src/ui/screen-header.tsx`).
 - `sticky`, not `fixed`: it takes its own room in the flow, so nothing has to be padded for it.
+- The negative side margins and the `calc()` paddings: the body pads the page by the side safe
+  areas, and a sticky header sits inside that padding. The margins take the header back out to the
+  screen's edges, like the fixed bar, and the paddings keep its content clear of the notch. Its
+  side padding is 1rem (1.25rem from `md`) plus the inset. On a phone held upright the insets are
+  0 and this is plain `px-4`. `ScreenHeader` does the same with 0.5rem. Checked with emulated
+  insets in Chromium only; see `mobile-and-ios.md`.
 
 ### Desktop: the menu button and the drawer
 
@@ -312,8 +322,10 @@ breakpoint.
 - **The drawer.** vaul is not maintained; see `sheets-and-dialogs.md` for what to compare before
   choosing it again.
 - **On a real iPhone**, in Safari and installed, in portrait and landscape: the bar's background
-  reaches the bottom edge, the labels clear the home indicator, nothing shows under the bar, and the
-  first and last items clear the notch in landscape. Nobody has checked the reference app on an
+  reaches the bottom edge, the labels clear the home indicator and nothing shows under the bar. In
+  landscape a notched iPhone is wider than `md`, so it shows the header and no bar: there the
+  header's line must reach both edges and its content clear the notch. The bar's own side padding
+  is for a narrower phone with a cutout. Nobody has checked the reference app on an
   iPhone. The bar's values come from code that ran on the owner's phone in xcats (the row, the
   bottom padding, the tap rules) and in lembrar (the fixed position, the side padding).
 - **At 320px in every language you ship.** The test only reads the English names.

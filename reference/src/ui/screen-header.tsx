@@ -46,7 +46,9 @@ export function ScreenHeader({
       data-leave={leave}
       // On phones it takes the app header's place: it stays at the top and clears the notch
       // itself. From md up a screen in the shell sits below the app's header, which does both.
-      className="sticky top-0 z-20 shrink-0 border-b bg-background px-2 pt-[env(safe-area-inset-top)] md:data-[leave=back]:static md:data-[leave=back]:pt-0"
+      // To the sides it does what the app header does (src/ui/app.tsx): out of the body's side
+      // padding, with the safe areas in its own.
+      className="sticky top-0 z-20 -mr-[env(safe-area-inset-right)] -ml-[env(safe-area-inset-left)] shrink-0 border-b bg-background pt-[env(safe-area-inset-top)] pr-[calc(0.5rem+env(safe-area-inset-right))] pl-[calc(0.5rem+env(safe-area-inset-left))] md:data-[leave=back]:static md:data-[leave=back]:pt-0"
     >
       <div className="flex h-12 items-center gap-1">
         <Button

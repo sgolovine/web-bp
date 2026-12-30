@@ -106,7 +106,9 @@
     -webkit-tap-highlight-color: transparent;
     /* An installed app runs edge to edge (viewport-fit=cover): keep the content out of the
        notch in landscape. Top and bottom belong to the header and the bottom bar, which pad
-       themselves so their backgrounds reach the edge. */
+       themselves so their backgrounds reach the edge. The headers step back out of this
+       padding to the sides too (negative margins, in src/ui/app.tsx and screen-header.tsx),
+       so their lines cross the whole screen. */
     padding-right: env(safe-area-inset-right);
     padding-left: env(safe-area-inset-left);
   }

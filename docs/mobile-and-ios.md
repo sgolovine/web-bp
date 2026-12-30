@@ -139,6 +139,8 @@ Who pads what in the reference app:
 | Bottom | Toasts | through `--bottom-nav-space` | `routes/__root.tsx` |
 | Left and right | `body` | `padding-left` and `padding-right: env(…)` | `css/index.css` |
 | Left and right | Bottom bar | `pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]` | `ui/section-nav.tsx` |
+| Left and right | App header | `-ml-[env(safe-area-inset-left)] pl-[calc(1rem+env(safe-area-inset-left))]`, the same on the right, and `1.25rem` from `md` | `ui/app.tsx` |
+| Left and right | Screen header | The same, with `0.5rem` | `ui/screen-header.tsx` |
 
 The two idioms of rule 5, with one example each:
 
@@ -153,6 +155,11 @@ Load-bearing:
   and not its children. Then the bar's color fills the area under the home indicator.
 - **A `position: fixed` element is outside the body's side padding.** It pads left and right
   itself. That is why the bottom bar has all three.
+- **A bar in the flow steps out of the body's side padding.** The two headers are `sticky`, so
+  they sit inside that padding, and their bottom line would stop short of the screen's edge
+  beside the notch. Each takes a negative margin of the inset on both sides and adds the inset to
+  its own padding: the line crosses the whole screen and the title stays where it was. Where the
+  insets are 0, which is every phone held upright, both come to nothing.
 - **Use `env()` with `viewport-fit=cover` or not at all.** Without the tag every inset is 0.
 - **Inside `calc()`, a variable that can be zero is written `0px`.** See `--bottom-nav-space` in
   `navigation.md`.
@@ -163,8 +170,14 @@ wherever an inset does appear.
 
 Where the apps differed: xcats did not handle the left and right insets, so in landscape its
 header and bar ran under the notch. lembrar padded all four sides. The reference app pads left and
-right on the body and on the fixed bar. Landscape on a notched phone is on the checklist because
-nobody has looked.
+right on the body, on the fixed bar and on the two headers.
+
+How far this was checked: in Chromium, with the insets of a notched phone on its side emulated
+(the DevTools protocol's `Emulation.setSafeAreaInsetsOverride`, 47px left and right at 844 by
+390). The headers span the full width, their content starts where the page's content does, and
+nothing scrolls sideways. Nobody has looked on a phone, so landscape is on the checklist. Note
+that a notched iPhone on its side is wider than `md`, so it shows the desktop layout: no bottom
+bar, and the screen's header below the app's.
 
 ### Heights
 
@@ -409,7 +422,9 @@ At the top of your results write the iOS version, the iPhone model, the URL and 
 - [ ] The bar's labels clear the home indicator, and the bar's color reaches the bottom edge.
 - [ ] The header clears the status bar. The status bar's text is readable in light and in dark.
       Note what color the status bar is.
-- [ ] Landscape: the first and last bar items, the header's title and the rows clear the notch.
+- [ ] Landscape: the header's title, the menu button and the rows clear the notch, and the lines
+      under the headers run from edge to edge. (A notched iPhone on its side is wider than `md`,
+      so there is no bottom bar to look at.)
 - [ ] On a long screen that scrolls with the page, a tap on the status bar scrolls to the top.
 - [ ] Rotate back to portrait: nothing is cut off or left zoomed.
 
@@ -491,6 +506,7 @@ Offline and updates have their own checks in `pwa.md` and `updates.md`.
 | A changed status bar tag seemed to do nothing | iOS reads it when the app is installed | Remove the icon and add it again |
 | Bar items could be selected, previewed and dragged | Tap rules were on a selector the new elements did not match | Rule 7: the tapped element carries them |
 | Header and bar under the notch in landscape (xcats) | Left and right insets not handled | Body and fixed bar pad the sides |
+| The line under the header stopped short of the screen's edge beside the notch (reference app, found by reading) | The sticky header sat inside the body's side padding | Negative side margins on the headers, with the inset added to their padding |
 | A dialog opened too high on iPhone | It was inside an element with `backdrop-filter` | `sheets-and-dialogs.md`, rule 6 |
 | Dragging dropped to 7 or 8 frames a second in WebKit, smooth in Chromium | A blur over animating content, among other causes | `performance.md` |
 | A child did not fill its `<button>` in Safari | WebKit does not stretch a button's flex items | `screens.md`, "What broke before" |
