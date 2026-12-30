@@ -6,8 +6,8 @@
  * one that carries it: the section links, every row that is a link or a label, and the big
  * button, which is a link where it leads to a screen.
  *
- * Ported from the section links of xcats. Nobody has long-pressed a row or the big button on
- * a phone here: do that on an iPhone, in Safari and in the installed app, before you count on it.
+ * Nobody has long-pressed a row or the big button on a phone here: do that on an iPhone, in
+ * Safari and in the installed app, before you count on it.
  */
 export const TAP_TARGET =
   'touch-manipulation select-none [-webkit-touch-callout:none] [-webkit-user-drag:none]';

@@ -321,6 +321,7 @@ happened. Every animation in the reference app has its answer:
 | The switch's thumb sliding across | `motion-reduce:transition-none` | `components/ui/switch.tsx` |
 | A spinner | `motion-safe:animate-spin`, or `motion-reduce:animate-none` | `components/ui/toast.tsx`, `ui/language-list.tsx`, `ui/update-sheet.tsx` |
 | The scroll to the install steps on the first-visit page | `behavior: 'auto'` when the query matches | `ui/landing/landing.tsx` |
+| A `Button` going down one pixel while it is pressed | Stays: it is the answer to the press, under the finger, and one pixel | `components/ui/button.tsx` |
 
 Three patterns cover them:
 

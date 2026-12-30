@@ -133,7 +133,7 @@ export function ActionRow({
       // still reachable, so that a screen reader finds the note that says why
       focusableWhenDisabled
       onClick={onClick}
-      className={cn(ROW, 'min-h-16 aria-disabled:opacity-50')}
+      className={cn(ROW, 'min-h-16 data-disabled:opacity-50')}
     >
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="font-semibold tabular-nums">{label}</span>

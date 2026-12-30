@@ -79,7 +79,9 @@ it), or **`AGENTS.md`** (only you hold it).
   file per topic, beside the code that uses them. *`AGENTS.md`.* A file's one main function and a
   component's own props type stay with it; a small private helper used by one file stays in that
   file. The reader then knows where a type or a table is without searching, and a constant can be
-  imported without pulling in a component.
+  imported without pulling in a component. A small area that would have one file in each folder
+  has the three files instead: `util.ts`, `types.ts` and `const.ts`, as in `src/update/` and in
+  each folder under `scripts/`.
 - **Tests go in a `__tests__` folder beside the code**, never next to the file:
   `src/store/__tests__/items.test.ts` tests `src/store/items.ts`. *Lint:* an override forbids
   importing `vitest` from a test file outside `__tests__`. Source folders then list only source.
@@ -226,7 +228,8 @@ src/
   i18n/             the language runtime and locales/
   components/ui/    shadcn components, as generated, with local changes commented
   css/              every stylesheet
-scripts/<name>/     one folder per script, with its own __tests__
+  update/           the update rules, without React: util.ts, types.ts, const.ts as single files
+scripts/<name>/     one folder per script, with its own __tests__ and the same three files
 biome-plugins/      the GritQL rules
 public/             static files: manifest, icons
 ```

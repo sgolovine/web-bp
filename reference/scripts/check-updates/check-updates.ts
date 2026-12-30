@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium, type Locator, type Page } from 'playwright';
 import { KEY_PREFIX, LAST_VERSION_KEY, STARTED_KEY } from '../../src/store/const/storage-keys.ts';
+import { APP_NAME } from '../../src/ui/const/app-name.ts';
 import type { Release } from '../../src/update/types.ts';
 import { ABSENT_MS, CLOSED_MS, DESKTOP, PHONE, SETTLED_MS, SHOWN_MS } from './const.ts';
 import { startSite } from './site.ts';
@@ -37,7 +38,7 @@ const INTERNAL = [release('90.0.0'), ...FIRST];
 
 const offer = (page: Page, version: string) =>
   page.getByRole('dialog', { name: 'Update ready' }).filter({ hasText: version });
-const updated = (page: Page) => page.getByRole('dialog', { name: 'Starter was updated' });
+const updated = (page: Page) => page.getByRole('dialog', { name: `${APP_NAME} was updated` });
 const seen = (locator: Locator) => locator.waitFor({ timeout: SHOWN_MS });
 
 /** What the app does when the user comes back to it. */
@@ -212,7 +213,7 @@ const SCENARIOS: readonly Scenario[] = [
       await downloaded(stage.page);
       const page = await relaunch(stage);
       const toast = page.locator('[data-slot="toast-title"]');
-      await seen(toast.filter({ hasText: 'Starter was updated to 90.0.0' }));
+      await seen(toast.filter({ hasText: `${APP_NAME} was updated to 90.0.0` }));
       await shots(page, 'updated-toast');
     },
   },
