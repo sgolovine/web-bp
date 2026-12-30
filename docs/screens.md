@@ -136,10 +136,16 @@ status `span` is always rendered, so a status that comes and goes moves nothing.
 ### Leaving
 
 `useLeave(section)` in `reference/src/ui/use-leave.ts` returns the one function every way out
-calls: the back arrow, the cross, the navigation after a save or a delete. It goes back
+calls: the back arrow, the cross, the navigation after a save or a delete, and a button that
+names where to go next, like "Back to Items" on a finished item. It goes back
 in history when the router can, and otherwise replaces the entry with the section's hub. The
 second case is a deep link or a reload. Do not call `history.back()` yourself: on a deep link it
 leaves the app.
+
+Do not make such a way out a `Link` to the hub either. A link pushes a history entry, so Back
+returns to the screen just left, and it opens the hub's bare address, without the sort and filter
+the user had in its search params. Going back in history restores both, and the list's scroll
+position with them.
 
 ### The big button and the action bar
 

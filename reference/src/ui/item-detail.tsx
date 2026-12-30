@@ -1,4 +1,3 @@
-import { Link } from '@tanstack/react-router';
 import { CheckIcon, Trash2Icon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +23,7 @@ export function ItemDetail({ item }: { item: Item }) {
   const { setDone, removeItem } = useApp();
   const leave = useLeave('/items');
   const [said, setSaid] = useState(false);
-  const backRef = useRef<HTMLAnchorElement>(null);
+  const backRef = useRef<HTMLButtonElement>(null);
   const markRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -130,7 +129,9 @@ export function ItemDetail({ item }: { item: Item }) {
             <BigButton variant="outline" className="flex-1" onClick={() => mark(false)}>
               {t('items.detail.markOpen')}
             </BigButton>
-            <BigButton className="flex-1" render={<Link ref={backRef} to="/items" />}>
+            {/* The way out, not a link to the list: a link would add a history entry, so Back
+                came back here, and would open the list without its sort and filter. */}
+            <BigButton ref={backRef} className="flex-1" onClick={leave}>
               {t('items.detail.back')}
             </BigButton>
           </div>
