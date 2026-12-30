@@ -73,9 +73,10 @@ Decide by who expects it back.
   the dev tools are on only when it says exactly `true`. So with a missing or damaged save the
   confirmation still asks and the dev tools stay off. A new setting needs no migration: old saves
   get its default.
-- **A write never throws.** Storage can be full, or blocked in a private window. `writeJson`
-  (`src/store/util/storage.ts`) catches and returns `false`, and the app goes on with what it holds
-  in memory.
+- **A write never throws, and a failed one is told to the user once.** Storage can be full, or
+  blocked in a private window. `writeJson` (`src/store/util/storage.ts`) catches, and the app goes
+  on with what it holds in memory. One toast then says, in plain words, that the change was not
+  saved. A user who is not told finds the loss at the next launch, with no way to know why.
 - **A store function takes the current save, saves the next one and returns it**:
   `setConfirm(settings, id, on): Settings`. The caller puts the result in state. No module keeps a
   copy, so React state is the only truth while the app runs.
@@ -117,6 +118,8 @@ user flips a switch   setSettings(setConfirm(settings, id, on))
 
 - `readJson(key)` returns the parsed value, `null` when nothing is saved, `undefined` when it does
   not parse. It never throws.
+- `writeJson(key, value)` returns nothing. When the browser refuses the write it calls whoever
+  listens through `onSaveFailed` (see "A save that fails" below).
 - `loadSettings()` builds a full `Settings` from the default and whatever passed its checks
   (`isRecord` and `isDate` in `src/store/util/guards.ts` are the two guards).
 - `loadItems()` shows the same for a list: it drops an entry that can't be repaired (no id or no
@@ -180,6 +183,33 @@ Smaller changes need neither:
 
 Every shape change comes with a test that loads a save in the old shape.
 
+### A save that fails
+
+```
+setItem throws        writeJson catches → calls the listeners of onSaveFailed
+                      the store function still returns the next value → the screen shows it
+useSaveFailed (App)   toast.error(t('common.saveFailed'), …), then stops listening
+```
+
+- **The report is in `writeJson`, not in each store.** A store added later then cannot forget it.
+  The stores still know nothing of the screen: `onSaveFailed(listener)` is a plain list of
+  functions in `src/store/util/storage.ts`, and it returns the function that stops listening.
+- **`useSaveFailed` (`src/ui/use-save-failed.ts`) says it once for each time the app is open.**
+  `App` calls it. After the first toast it stops listening: a storage that is full stays full, and
+  a toast at every tap would be noise. The toast has no time limit (`duration:
+  Number.POSITIVE_INFINITY`), because nothing says it a second time; the user closes it.
+- **The app keeps working.** The change is in React state and on screen. Every save writes the
+  whole object or the whole list, so the next save that works also saves what the failed one
+  held. `src/store/__tests__/storage.test.ts` holds this.
+- **What it does not cover.** Mode and theme are written by the UI SDK's own stores
+  (`src/store/appearance.ts`), and `markStarted` and `closeInstallHint` have their own `try`. A
+  failed write of those says nothing: the user sees the first-visit page or the install hint
+  again, or the default theme.
+
+Checked in Chromium by making `localStorage.setItem` throw: one toast for the first failed save,
+none for the next ones, the switch and a new item still shown, and the full list in storage after
+the first save that worked.
+
 ### Add a save
 
 1. Add the key to `src/store/const/storage-keys.ts` with the app's prefix and `:v1`.
@@ -207,6 +237,8 @@ every use. Both use `vi.stubGlobal`; undo it with `vi.unstubAllGlobals()` in `af
 | No write before the user starts | Any key with the prefix ends the first-visit page for good. |
 | `ensureStorage` runs before any loader, in the browser only | A loader that runs first throws where storage is blocked. In Node (the prerender) there is no `window`. |
 | Loaders and `writeJson` never throw | A loader runs while `App` renders. A throw there takes the whole app off the screen, at every launch. |
+| The failed-save report sits inside `writeJson` | A store that calls `writeJson` cannot skip it. Moved into the stores, the next store forgets it. |
+| `useSaveFailed` stops listening after its first toast | With full storage every save fails. Without the stop, every tap raises the toast again. |
 | Store functions are called from handlers | An updater may run twice; the second run would write again, or write a different id and time. |
 | The lazy `useState(loadSettings)` form | It reads storage once, on mount. `useState(loadSettings())` would read on every render. |
 | `requestPersistentStorage` after an action, once | See the rule above. |
@@ -222,9 +254,9 @@ Know these before you rely on it:
   an app used as one installed window this has not mattered. If your app will be open in two tabs,
   listen for the window's `storage` event in `App` and load the save again. lembrar's stores did
   this; the reference does not.
-- **A failed write is silent.** `writeJson` returns `false` and the store functions ignore it. The
-  change shows on screen and is gone after a reload. If losing a change would hurt, check the result
-  and tell the user.
+- **A failed write is not retried.** The user is told once (see "A save that fails"), and the
+  change is saved only if a later save works before the app closes. There is no queue and no
+  second try on a timer.
 - **No export and no sync.** The owner accepted per-device data. Do not add a backend to fix it; ask
   first.
 - **`localStorage` is for small data.** Images, audio or thousands of records belong in IndexedDB or
@@ -235,7 +267,7 @@ Know these before you rely on it:
 | File | What it holds |
 | --- | --- |
 | `src/store/const/storage-keys.ts` | Every key and the prefix |
-| `src/store/util/storage.ts` | `readJson`, `writeJson` |
+| `src/store/util/storage.ts` | `readJson`, `writeJson`, `onSaveFailed` |
 | `src/store/util/guards.ts` | `isRecord`, `isDate` |
 | `src/store/util/ensure-storage.ts` | The in-memory fallback for blocked storage |
 | `src/store/util/persist.ts` | `requestPersistentStorage` |
@@ -247,6 +279,7 @@ Know these before you rely on it:
 | `src/store/types/`, `src/store/const/` | Shapes, defaults and caps |
 | `src/store/__tests__/` | One test file per store; `util/memory-storage.ts` is the storage for tests |
 | `src/ui/app.tsx` | The owner: loads the saves, defines the actions |
+| `src/ui/use-save-failed.ts` | The one toast about a save that failed |
 | `src/ui/types/app.ts`, `src/ui/app-context.ts`, `src/ui/use-app.ts` | The shared state's type, context and hook |
 | `src/ui/util/search.ts`, `src/routes/_app/items.tsx` | View state in the URL |
 | `src/ui/new-item.tsx` | A draft in component state |
@@ -260,6 +293,9 @@ Know these before you rely on it:
   `localStorage.setItem` unguarded, in places inside a state updater. Two reviews listed it, and
   only its newer code was guarded. Rule now: every write goes through `writeJson` or its own `try`,
   and store functions run in handlers.
+- **A failed write said nothing.** The reference app first shipped `writeJson` returning `false`
+  and both stores ignoring it: the change showed on screen and was gone after a reload. Rule now:
+  `writeJson` reports the failure itself and the user is told once.
 - **A filter, a sort order and a scroll position lost on leaving a screen.** View state lived in
   component state, and the screen unmounted when the user went elsewhere (xcats, before PR #36).
   Rule now: the table at the top of this guide.

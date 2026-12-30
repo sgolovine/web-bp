@@ -10,7 +10,9 @@
     "keepThem": "Manter",
     "rules": "Como funciona, em resumo",
     "options": "O que esta tela pode fazer",
-    "needsYou": ", precisa de você"
+    "needsYou": ", precisa de você",
+    "saveFailed": "Essa mudança não foi salva",
+    "saveFailedNote": "Talvez este aparelho esteja sem espaço. Você pode continuar, mas a mudança pode se perder na próxima vez."
   },
   "nav": {
     "sections": "Seções",

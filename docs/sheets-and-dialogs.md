@@ -320,11 +320,14 @@ Load-bearing: the position uses `--bottom-nav-space`, the same variable the cont
 no bar. xcats repeated the bar's height by hand in this class; that is the thing not to do.
 
 Calling one: `toast('…')`, `toast.success('…')`, `toast.error(title, { id, description, action })`,
-`toast.dismiss(id)`. The reference app has three uses, and they show what a toast is for:
+`toast.dismiss(id)`. The reference app has four uses, and they show what a toast is for:
 
 - A language that failed to load, with a Retry action
   (`reference/src/ui/use-language-switch.ts`). The failure has no place on the screen the user is
   on.
+- A change that did not reach storage (`reference/src/ui/use-save-failed.ts`). It can happen on any
+  screen, it is said once, and it stays until closed (`duration: Number.POSITIVE_INFINITY`). See
+  `state-and-storage.md`.
 - "Updated to version X" after an update that went in without a prompt.
 - A result on the dev tools page.
 

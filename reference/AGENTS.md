@@ -38,7 +38,7 @@ Where a piece of state lives follows from who expects it back:
 - **In `localStorage`**, through `src/store/`: what the user made or chose. `App` owns the saves (items, settings) and the actions on them, and the routes read them with `useApp()` (`src/ui/use-app.ts`), so they survive moving between sections.
 - **In the component**: mid-action state, like the draft of a new item.
 
-Every key is in `src/store/const/storage-keys.ts`, as `starter:<thing>:v<N>`. A loader checks what it reads and falls back to the default; it never throws, since a broken save must not stop the app. A store function takes the current save and returns the next one, saved; call it from an event handler, not inside a state updater, which React may run twice. A new shape gets a new version number and a loader that reads the old one. The app asks the browser to keep its data (`requestPersistentStorage`) after the first action worth keeping, not at launch.
+Every key is in `src/store/const/storage-keys.ts`, as `starter:<thing>:v<N>`. A loader checks what it reads and falls back to the default; it never throws, since a broken save must not stop the app. A store function takes the current save and returns the next one, saved; call it from an event handler, not inside a state updater, which React may run twice. Every write goes through `writeJson` (`src/store/util/storage.ts`): it never throws, and when storage is full or blocked it tells `onSaveFailed`, so that the user reads one toast (`src/ui/use-save-failed.ts`) and the app goes on with what it holds in memory. A new shape gets a new version number and a loader that reads the old one. The app asks the browser to keep its data (`requestPersistentStorage`) after the first action worth keeping, not at launch.
 
 ## Screens
 

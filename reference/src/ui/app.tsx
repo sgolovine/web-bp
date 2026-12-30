@@ -20,6 +20,7 @@ import type { AppState } from './types/app';
 import { useFullScreenTask } from './use-full-screen';
 import { useLanguageSwitch } from './use-language-switch';
 import { useMediaQuery } from './use-media-query';
+import { useSaveFailed } from './use-save-failed';
 import { useSystemLanguage } from './use-system-language';
 import { isBelowSection, sectionOfPath, sectionTitle } from './util/sections';
 
@@ -43,6 +44,7 @@ export function App() {
     setSettings(setLanguage(loadSettings(), choice)),
   );
   useSystemLanguage(settings.language === 'system' && !language.pending);
+  useSaveFailed();
 
   // Each action hands the current save to its store function, which saves the next and returns
   // it. Not inside a state updater: React may run one twice, and a store function writes.

@@ -10,7 +10,9 @@
     "keepThem": "Keep them",
     "rules": "How it works, in short",
     "options": "What this screen can do",
-    "needsYou": ", needs you"
+    "needsYou": ", needs you",
+    "saveFailed": "That change wasn’t saved",
+    "saveFailedNote": "This device may be out of space. You can keep going, but the change may be gone next time."
   },
   "nav": {
     "sections": "Sections",
