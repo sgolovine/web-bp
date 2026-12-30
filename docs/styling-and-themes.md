@@ -175,6 +175,13 @@ The UI SDK's base styles go into a cascade layer named `ui-sdk`. Declaring that 
 Tailwind's layers makes every Tailwind utility win over it, whatever the selectors. That is why no
 `!important` is ever needed to restyle a component.
 
+`@ui-sdk/core/layer.css` is the UI SDK's own file for this, and its skill says to import it above
+Tailwind. In 0.1.0-beta.26 it declares the same layer and adds a few rules that markup rendered on
+the server needs before the page hydrates. The first line of the stylesheet repeats the
+declaration, so the order holds whatever is imported before that file, as the font is here. An
+earlier version of the package had no such file (see "What broke before"): read the skill inside
+`node_modules` for the version you have.
+
 The same rule cuts the other way for a library that brings CSS outside any layer: unlayered CSS
 beats every layer, so no Tailwind class can override it. vaul is the one such library here. The
 last block of `src/css/index.css` is therefore plain, unlayered CSS that out-specifies vaul's own
@@ -277,7 +284,11 @@ If you change the default theme, also set `theme_color` and `background_color` i
 - **A font import that pulled every alphabet.** `@fontsource/<font>/400.css` loads all subsets;
   `latin-400.css` loads one. In xcats the switch cut the font files from 38 to 10 and halved the
   CSS. A variable font package (`@fontsource-variable/*`) is one import for all weights, but look at
-  what the build emits whenever you add a font.
+  what the build emits whenever you add a font. The reference's one import emits six files, one
+  for each subset the package has (Latin, Latin Extended, Cyrillic, Cyrillic Extended, Vietnamese
+  and one more), 88 kB together. A browser fetches a subset only when the page has its letters;
+  the service worker precaches all six. That package ships no stylesheet for a single subset, so
+  the reference keeps them all.
 
 ## What to re-check because tools change
 

@@ -70,7 +70,10 @@ The plan holds:
   is nothing to open a pull request against yet. Every later step is a branch in a worktree and a
   pull request, each based on the one before while that is unmerged. Fourteen pull requests are
   many to review, so say which steps you would group. You open them; the owner merges;
-- what you will need from the owner outside the repository, and at which step.
+- what you will need from the owner outside the repository, and at which step;
+- the date web-bp was last verified, when it is more than two months back. It is under
+  [What was run to write this guide](#what-was-run-to-write-this-guide). The tools have moved since then, so expect more to differ from
+  these guides, and the owner may want web-bp checked first ([maintaining.md](maintaining.md)).
 
 ### Five questions, each with a default
 

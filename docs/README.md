@@ -23,9 +23,9 @@ Paths are under `reference/`, the model app.
 | --- | --- | --- |
 | Start a new app | [start-a-new-app.md](start-a-new-app.md) | `AGENTS.md`, the model for the new app's own |
 | Choose, add or upgrade a tool; get past a pnpm error | [stack.md](stack.md) | `pnpm-workspace.yaml` |
-| Set up the framework; add a route; put view state in the URL; move a screen; fix a hydration error | [app-shell.md](app-shell.md) | `vite.config.ts`, `src/routes/__root.tsx`, `src/routes/_app.tsx`, `src/ui/util/search.ts` |
+| Set up the framework; add a route; put view state in the URL; move a screen; fix a hydration error; show something when a route throws | [app-shell.md](app-shell.md) | `vite.config.ts`, `src/routes/__root.tsx`, `src/routes/_app.tsx`, `src/ui/util/search.ts`, `src/ui/error-screen.tsx` |
 | Build or change the bottom bar, the header or the desktop drawer; add a section | [navigation.md](navigation.md) | `src/ui/const/sections.ts`, `src/ui/section-nav.tsx`, `src/ui/app.tsx` |
-| Add a screen: a hub, a screen below it, a full-screen task; a list; the main button | [screens.md](screens.md) | `src/ui/sub-screen.tsx`, `src/ui/screen-header.tsx`, `src/ui/rows.tsx`, `src/ui/action-bar.tsx`, `src/ui/items.tsx`, `src/ui/new-item.tsx` |
+| Add a screen: a hub, a screen below it, a full-screen task; a list; the main button | [screens.md](screens.md) | `src/ui/sub-screen.tsx`, `src/ui/screen-header.tsx`, `src/ui/rows.tsx`, `src/ui/action-bar.tsx`, `src/ui/big-button.tsx`, `src/ui/items.tsx`, `src/ui/new-item.tsx` |
 | Add a sheet, a drawer, a dialog, a confirmation or a toast | [sheets-and-dialogs.md](sheets-and-dialogs.md) | `src/components/ui/drawer.tsx`, `src/ui/responsive-sheet.tsx`, `src/ui/confirm.tsx`, `src/ui/confirm-trigger.tsx` |
 | Fix a layout or touch problem on an iPhone; write the head tags; handle the notch or the keyboard | [mobile-and-ios.md](mobile-and-ios.md) | `src/routes/__root.tsx`, `src/css/index.css`, `src/ui/util/device.ts` |
 | Add a theme or a color; set up dark mode; add a font; decide where CSS goes | [styling-and-themes.md](styling-and-themes.md) | `src/css/index.css`, `src/themes/`, `src/store/appearance.ts`, `src/ui/theme-color-meta.tsx` |
@@ -63,7 +63,7 @@ The full table is [pitfalls.md](pitfalls.md). The ones that are asked about most
 | --- | --- |
 | [start-a-new-app.md](start-a-new-app.md) | The order of work for a new app: what to ask, the scaffold command, the tidy-up, the patterns in order, what the owner sets up outside the repository, what done means |
 | [stack.md](stack.md) | Each tool, why it was chosen, what was set aside, the version last verified, what is moving, how to check it again. The pnpm 12 rules |
-| [app-shell.md](app-shell.md) | TanStack Start in SPA mode, the root route's rules, the gates, routes, search params, redirects, scroll |
+| [app-shell.md](app-shell.md) | TanStack Start in SPA mode, the root route's rules, the gates, routes, search params, redirects, the error screen, scroll |
 | [navigation.md](navigation.md) | The bottom bar in full, the desktop drawer, the sections table, the header |
 | [screens.md](screens.md) | Hub, sub-screen, full-screen task; the big button; rows; words on screen; layout that does not move; the full-height page |
 | [sheets-and-dialogs.md](sheets-and-dialogs.md) | The vaul wrapper, the responsive sheet, confirmations and their switches, toasts |

@@ -98,6 +98,13 @@ Load-bearing:
 | The wrapper tracks `open` itself, controlled or not | It has to know, and vaul does not tell it. |
 | `autoFocus = true` by default | vaul leaves focus on the trigger by default, so that an input in the drawer does not raise the iOS keyboard. Without focus in the drawer, a keyboard user is still on the page under it. |
 | The grab handle is drawn in `DrawerContent`, for bottom drawers only | So no caller forgets it. |
+
+**The wrapper sets the oldest browser the app works in.** It needs the Popover API, which Safari
+has from 17, Chrome from 114 and Firefox from 125, and it has no fallback: in an older browser the
+effect throws and no drawer opens, which on a phone is every sheet and every confirmation. That
+is read from the compatibility tables; no old browser was run. Safari 17 as the floor is the
+owner's to accept ([maintaining.md](maintaining.md) lists it). The themes agree with it: their
+fallback for `light-dark()` covers Safari before 17.5 (`styling-and-themes.md`).
 | `max-h-[calc(100dvh-6rem)]` on a bottom drawer | In `dvh`, so the sheet does not hide under the browser's bars; 6rem short of the top, so the page behind stays visible. |
 
 Free to change: the overlay's tint, the radius, the handle's look, the side drawer's width

@@ -31,12 +31,14 @@ it), or **`AGENTS.md`** (only you hold it).
   in `src/routes/` are exempt, because TanStack Router gives their names meaning (`__root.tsx`,
   `items_.$itemId.tsx`); so is the generated `src/routeTree.gen.ts`, which lint skips.
 - **No single-letter names. Names say what the thing is**: `item`, `index`, `event`, not `i`, `e`.
-  *Part lint:* `useNamingConvention` checks variables, parameters and catch bindings for length. It
-  does not see a short name taken by shorthand destructuring (`const { x, y } = point`) or a
-  one-letter type parameter (`<T>`), and no tool checks that a name is descriptive. It does see a
-  renamed property (`{ x: l }`) and an array pattern (`[p, q]`). Name the two it misses too: rename
-  on the way out (`const { x: left, y: top } = point`) and give a type parameter a word (`<Result>`
-  in `scripts/perf/lock.ts`). The app's `AGENTS.md` says this in its naming rule, because lint
+  *Part lint:* `useNamingConvention` checks variables, parameters and catch bindings for length,
+  and nothing else. It does not see a short name taken by shorthand destructuring
+  (`const { x, y } = point`), a one-letter type parameter (`<T>`), or the name of a function, a
+  type, a class or an import namespace (`import * as z`): a file with one of each passed on 30
+  December 2026. No tool checks that a name is descriptive. It does see a renamed property
+  (`{ x: l }`) and an array pattern (`[p, q]`). Name what it misses too: rename on the way out
+  (`const { x: left, y: top } = point`) and give a type parameter a word (`<Result>` in
+  `scripts/perf/lock.ts`). The app's `AGENTS.md` says this in its naming rule, because lint
   passing does not. The two allowed short names are `_` for an unused parameter and `t` for
   i18next's translate function.
 
@@ -91,6 +93,12 @@ it), or **`AGENTS.md`** (only you hold it).
 - **No file that only re-exports.** Import from the module that defines the thing: `cn` from `'cn'`,
   not through a `src/lib/utils.ts`. *`AGENTS.md`.* An extra hop adds a name to learn and nothing
   else. `shadcn init` creates exactly such a file; `"utils": "cn"` in `components.json` stops it.
+- **A file that Node runs writes `.ts` in its relative imports.** That is `vite.config.ts` and
+  everything under `scripts/`: `import { SW_OPTIONS } from './const.ts'`. *`AGENTS.md`;*
+  `allowImportingTsExtensions` in `tsconfig.json` permits it. Node and Vite's config loader find a
+  file by its real name. In xcats `pnpm dev` printed a warning on every start until the config's
+  imports had the extension (PR #114), and a command that prints noise is one whose real warning
+  nobody reads. Code under `src/` goes through the bundler and writes none.
 - **Import what you use; do not pass it in so a test can swap it.** No `deps` object, no context, no
   factory and no extra parameter whose only reason is testing. A test that must not reach a real
   module replaces it with `vi.mock`. *`AGENTS.md`.* The owner had such a layer removed as more
@@ -132,7 +140,7 @@ it), or **`AGENTS.md`** (only you hold it).
 | Rule | Held by | Not caught |
 | --- | --- | --- |
 | Kebab-case file names | `style/useFilenamingConvention` | Nothing |
-| No single-letter names | `style/useNamingConvention` with `match` patterns | Short names from shorthand destructuring; type parameters; whether a name is descriptive |
+| No single-letter names | `style/useNamingConvention` with `match` patterns | Short names from shorthand destructuring; type parameters; the names of functions, types, classes and import namespaces; whether a name is descriptive |
 | Braces | `style/useBlockStatements` | Nothing |
 | Only `const` | `style/useConst`, `suspicious/noVar`, `biome-plugins/no-let.grit` | Nothing |
 | No reassignment | `biome-plugins/no-reassignment.grit`, `style/noParameterAssign`, `suspicious/noAssignInExpressions`, `style/noIncrementDecrement` | Nothing |

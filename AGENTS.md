@@ -26,7 +26,8 @@ Copying looks faster and costs more:
 - A copy also brings a whole sample app that has to be found and deleted, and code that nobody
   working on the new app has read.
 
-What to do instead takes a few minutes:
+What to do instead takes a few minutes. A new app gets a plan first, and no command runs before
+the owner says go ([docs/start-a-new-app.md](docs/start-a-new-app.md), "Before you start"). Then:
 
 1. **Scaffold fresh,** with the versions current that day:
 
@@ -58,6 +59,7 @@ that one guide is the order of work, and it sends you to each of the others when
 
 The request in front of you comes first. Then the `AGENTS.md` of the app you are working in.
 Then web-bp. Work in the app's repository, not here: do not edit web-bp while you build an app.
+What you find wrong in it goes in your report, and the owner decides what changes here.
 
 ## Which guide
 
@@ -66,7 +68,7 @@ Then web-bp. Work in the app's repository, not here: do not edit web-bp while yo
 | Start a new app | [docs/start-a-new-app.md](docs/start-a-new-app.md) |
 | Something is broken and you have a symptom | [docs/pitfalls.md](docs/pitfalls.md): search it |
 | A tool, a version, or pnpm stopping an install | [docs/stack.md](docs/stack.md) |
-| The framework setup, routes, state in the URL, redirects | [docs/app-shell.md](docs/app-shell.md) |
+| The framework setup, routes, state in the URL, redirects, the error screen | [docs/app-shell.md](docs/app-shell.md) |
 | The bottom bar, the header, the desktop drawer | [docs/navigation.md](docs/navigation.md) |
 | A new screen, a list, the main button | [docs/screens.md](docs/screens.md) |
 | A sheet, a drawer, a dialog, a confirmation, a toast | [docs/sheets-and-dialogs.md](docs/sheets-and-dialogs.md) |

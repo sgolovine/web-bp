@@ -16,7 +16,7 @@ All UI components are built on the [UI SDK](https://github.com/vercel-labs/ui) (
 
 ## Imports
 
-Import from the source module directly. Don't add files that only re-export something: import `cn` from `'cn'` (`components.json` makes shadcn do the same). `@/` is `src/` (`paths` in `tsconfig.json`, which Vite and Vitest read). Imports are kept in Biome's order: `pnpm format` sorts them and `pnpm format:check` fails when they are not.
+Import from the source module directly. Don't add files that only re-export something: import `cn` from `'cn'` (`components.json` makes shadcn do the same). `@/` is `src/` (`paths` in `tsconfig.json`, which Vite and Vitest read). Imports are kept in Biome's order: `pnpm format` sorts them and `pnpm format:check` fails when they are not. A file that Node runs, which is `vite.config.ts` and everything under `scripts/`, writes the `.ts` in its relative imports (`./const.ts`); code under `src/` writes none.
 
 ## App shell
 
@@ -93,7 +93,7 @@ What moves has an answer for Reduce Motion (`prefers-reduced-motion`). A slide, 
 `pnpm lint` enforces most of this with Biome (`biome.json` and the GritQL plugins in `biome-plugins/`):
 
 - **File names are kebab-case**: `app.tsx`, `item-detail.tsx`, `use-leave.ts`. The exceptions are the route files in `src/routes/`, named by TanStack Router's rules (`__root.tsx`, `items_.$itemId.tsx`), and the generated `src/routeTree.gen.ts`, which Biome skips (never edit it by hand; it is committed).
-- **No single-letter names** for variables, parameters or catch bindings: `item`, not `i`; `index`, not `i`; `event`, not `e`. `_` is fine for an unused parameter, and `t` for i18next's translate function. Avoid cryptic abbreviations too. The linter checks the length of the names it sees, and there are two it does not see: a name taken by shorthand destructuring (`const { x, y } = point`) and a type parameter (`<T>`). Those are on you: rename on the way out (`const { x: left, y: top } = point`) and give a type parameter a word (`<Result>`).
+- **No single-letter names** for variables, parameters or catch bindings: `item`, not `i`; `index`, not `i`; `event`, not `e`. `_` is fine for an unused parameter, and `t` for i18next's translate function. Avoid cryptic abbreviations too. The linter checks the length of variables, parameters and catch bindings only. It does not see a name taken by shorthand destructuring (`const { x, y } = point`), a type parameter (`<T>`), or the name of a function, a type, a class or an import namespace. Those are on you: rename on the way out (`const { x: left, y: top } = point`) and give a type parameter a word (`<Result>`).
 - **Braces on every `if`, `else` and loop**, also around a single `return`. A line added later can't fall outside the condition.
 
   ```ts

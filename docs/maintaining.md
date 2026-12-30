@@ -85,7 +85,7 @@ rules, and they apply to you.
   error. `@types/node` will show a newer major on purpose: it follows the Node in `.node-version`.
 - **Upgrade with a version that pnpm allows:** `pnpm add <package>@latest`, with `-D` for a dev
   dependency. For the exact pins add `-E`: `pnpm add -E @ui-sdk/react@latest @ui-sdk/core@latest`,
-  `pnpm add -D -E @biomejs/biome@latest`. pnpm will not take a version published less than a day
+  `pnpm add -D -E @biomejs/biome@latest`, `pnpm add -D -E playwright@latest`. pnpm will not take a version published less than a day
   ago; take what it gives.
 - **After a Biome upgrade** run `pnpm exec biome migrate --write`, so that `$schema` in
   `biome.json` names the new version.

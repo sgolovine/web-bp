@@ -59,7 +59,7 @@ A new app takes the versions current on the day it is scaffolded
 | UI SDK | Every component's behavior: dialogs, switches, selects, toasts | `@ui-sdk/react`, `@ui-sdk/core` 0.1.0-beta.26, exact |
 | vaul | Drawers and bottom sheets, behind one wrapper | 1.1.2 |
 | lucide | Icons | `lucide-react` 1.96.0 |
-| Geist | The font, variable, one subset | `@fontsource-variable/geist` 6.0.1 |
+| Geist | The font: variable, so one file holds every weight, in six subsets | `@fontsource-variable/geist` 6.0.1 |
 | i18next | Texts in more than one language | `i18next` 27.2.17, `react-i18next` 18.0.5, `i18next-browser-languagedetector` 8.3.2, `i18next-resources-to-backend` 1.3.1, `i18next-cli` 1.100.0 |
 | Biome | Lint, format, import order, and three GritQL rules | `@biomejs/biome` 2.6.12, exact |
 | Vitest | Unit tests, in Node | 5.1.2 |

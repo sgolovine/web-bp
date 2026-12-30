@@ -1,6 +1,6 @@
 ---
 name: web-bp
-description: Consult web-bp, the user's own guidance and reference code for their personal web apps (mobile-first PWAs on Cloudflare Pages, built with TanStack Start, Tailwind and shadcn/ui), before building or fixing one. Use when starting a new web app for the user; when adding or fixing a PWA or offline use, update notices, releases or changelogs, CI or deploys, a bottom bar or other navigation, settings or Info screens, sheets and dialogs, themes or dark mode, or i18n in one of their web apps; and when one of their apps has an iOS layout bug or an update that does not arrive.
+description: Consult web-bp, the user's own guidance and reference code for their personal web apps (mobile-first PWAs on Cloudflare Pages, built with TanStack Start, Tailwind and shadcn/ui), before building or fixing one. Use when starting a new web app for the user; when adding or fixing a PWA or offline use, update notices, releases or changelogs, CI or deploys, a bottom bar or other navigation, a new screen or a list, settings or Info screens, sheets and dialogs, themes or dark mode, saved data, routes or state in the URL, lint and code style, a performance check, or i18n in one of their web apps; and when one of their apps has an iOS layout bug or an update that does not arrive.
 ---
 
 # web-bp
@@ -22,7 +22,7 @@ Never copy web-bp's `reference/` folder to start an app, and never copy its `pac
 
 3. If neither gives you a folder with an `AGENTS.md` and a `docs/`, say so and ask where it is. Do not work from memory of it.
 
-Read web-bp; do not edit it while working on an app.
+Read web-bp; do not edit it while working on an app. What you find wrong in it goes in your report, and the user decides what changes there.
 
 ## Read
 

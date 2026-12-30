@@ -50,7 +50,8 @@ The tools move; the UI SDK ships a beta about every week.
 
 ## Installing the skill
 
-The skill is in this repository and is not installed anywhere. Two ways to install it:
+The skill is in this repository. On 30 December 2026 it was not installed anywhere. Two ways to
+install it:
 
 1. **A link,** so the skill stays here and changes with the guides. One link for each folder
    your agents read skills from, the same way your other skills are linked:
@@ -70,7 +71,9 @@ that repository was empty.
 
 ## Status
 
-As of 30 December 2026.
+As of 30 December 2026. When that date is more than two months back, run the quick check in
+[docs/maintaining.md](docs/maintaining.md) before the next app is started from here: it takes
+about ten minutes and says whether the guides still match the tools.
 
 **What passes**
 
