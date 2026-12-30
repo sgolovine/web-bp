@@ -139,7 +139,7 @@ previews for pull requests.
 | --- | --- | --- |
 | `on: push: branches: [main]` | Every merge starts a run | The run itself decides whether there is anything to release |
 | `workflow_dispatch` with the boolean input `major` | A run by hand, with a checkbox for the next major version | The only way to a major version, and the way to deploy when no release is due |
-| `concurrency: group: deploy`, `cancel-in-progress: false` | One run at a time, and a running one is never canceled | Each run may push to `main` |
+| `concurrency: group: deploy`, `cancel-in-progress: false` | One run at a time, and a running one is never canceled. A waiting one can be: see "The decision" | Each run may push to `main` |
 | `jobs: deploy:` with `runs-on: ubuntu-latest` | One job on GitHub's Linux runner | The scripts are bash |
 | `permissions: contents: write`, `deployments: write`, on the job | Push the release commit and tag; record a GitHub deployment | The second is for the `gitHubToken` input of the wrangler action |
 
@@ -218,9 +218,12 @@ deploy goes ahead because `run_attempt` is above 1. Without a rerun, the next pu
 it makes a release of its own.
 
 One thing about `concurrency` that was seen in lembrar: when several runs queue up in one group,
-GitHub keeps the running one and the newest waiting one, and drops waiting ones in between. Here
-that costs nothing. The run that survives works the release out from `main` as it is then, so it
-covers every merge, in one release in place of two.
+GitHub keeps the running one and the newest waiting one, and drops waiting ones in between. A
+dropped run shows as canceled in the list of runs. Here that loses no merge. The run that survives
+works the release out from the last tag up to `main` as it is then, so it covers every merge, in
+one release in place of two. What a dropped run can lose is what only a run by hand carries: the
+`major` checkbox, or a deploy when no release is due. If a run you started by hand was canceled
+while it waited, start it again.
 
 ### Testing a workflow before it is merged
 
@@ -413,7 +416,7 @@ app. xcats made twelve in one day.
 | The first production deploy would have failed late (lembrar) | There was no Pages project: the workflow does not create it | Step 1 of the setup |
 | The owner could not create the API token without help | The dashboard offers many permissions | Step 2 names the one: Account, Cloudflare Pages, Edit |
 | Production deploys stopped, and had not started again when this was written (lembrar) | A check of data outside the repository ran inside the deploy job and failed | Keep the deploy job to what the repository holds. A check of outside data blocks every fix behind it |
-| A waiting production run was canceled (lembrar) | Three pushes within minutes: GitHub drops a waiting run when a newer one queues in the same group | The release is worked out from `main` as it is, so a dropped run loses nothing |
+| A waiting production run was canceled (lembrar) | Three pushes within minutes: GitHub drops a waiting run when a newer one queues in the same group | The release is worked out from `main` as it is, so a dropped run loses no merge. A run by hand that was dropped is started again |
 | Eleven CI runs failed, all at the format check (xcats) | Biome also formats Markdown; docs were committed unformatted | Run `pnpm format` before you commit. The release script formats what it writes |
 | The site would have been deployed from the wrong folder after the move to TanStack Start | The build writes `dist/client` and `dist/server` | Rule 10: `dist/client`, and the `404.html` guard |
 | A file was served with two `Cache-Control` values (lembrar) | Pages joins the values of every header rule that matches | Rule 12 |

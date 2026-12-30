@@ -14,7 +14,11 @@ on:
         type: boolean
         default: false
 
-# one at a time and none dropped: each run may push a release to main
+# One run at a time, since each may push a release to main. GitHub keeps one run going and at
+# most one waiting: a newer run takes the waiting one's place, and that one shows as canceled.
+# That loses no merge. A release is worked out from the last tag up to the tip of main, so the
+# run that does start releases and deploys everything merged before it. Only a run started by
+# hand can be lost with its "major" checkbox: if that one was canceled, start it again.
 concurrency:
   group: deploy
   cancel-in-progress: false
