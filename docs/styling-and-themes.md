@@ -61,8 +61,10 @@ and taps, [settings-and-info.md](settings-and-info.md) for the Appearance screen
 - **Another look is a variant, not a fight.** A component that needs a second size or color gets a
   variant (`size="xl"` on `Button` in `src/components/ui/button.tsx`), not classes that override the
   ones it has.
-- **An animation has a `motion-reduce:` answer.** Some users get sick from motion; the system
-  setting must turn it off.
+- **What moves has a reduced-motion answer.** Some users get sick from motion; the system setting
+  must turn it off. A slide, a zoom or a spin goes behind `motion-safe:` or gets
+  `motion-reduce:transition-none`; a change of color or opacity may stay. The table of every
+  animation and its answer is in `mobile-and-ios.md`.
 
 **Layout and type**
 
@@ -170,6 +172,13 @@ The UI SDK's base styles go into a cascade layer named `ui-sdk`. Declaring that 
 Tailwind's layers makes every Tailwind utility win over it, whatever the selectors. That is why no
 `!important` is ever needed to restyle a component.
 
+The same rule cuts the other way for a library that brings CSS outside any layer: unlayered CSS
+beats every layer, so no Tailwind class can override it. vaul is the one such library here. The
+last block of `src/css/index.css` is therefore plain, unlayered CSS that out-specifies vaul's own
+selectors by one attribute, to give the drawers their reduced-motion fade. It is the one place in
+the app where specificity is counted on purpose. See "Reduced motion in the drawer" in
+`sheets-and-dialogs.md`.
+
 The other imports: `tw-animate-css` gives `animate-in`, `fade-in`, `slide-in-from-*` and the like;
 `shadcn/tailwind.css` (from the `shadcn` package, a dev dependency) gives the variants shadcn
 components use, such as `data-open:` and `data-disabled:`. There is no `tailwind.config.js` and no
@@ -226,7 +235,7 @@ If you change the default theme, also set `theme_color` and `background_color` i
 
 | File | What it holds |
 | --- | --- |
-| `src/css/index.css` | The one stylesheet: layer order, imports, the `dark` variant, the token map, the `color-scheme` rules, base styles |
+| `src/css/index.css` | The one stylesheet: layer order, imports, the `dark` variant, the token map, the `color-scheme` rules, base styles, the drawers' reduced-motion block |
 | `src/themes/const/tokens.ts` | The token list |
 | `src/themes/types/theme.ts` | `Token`, `TokenMap`, `Theme` |
 | `src/themes/neutral.ts`, `src/themes/ocean.ts` | The two themes |

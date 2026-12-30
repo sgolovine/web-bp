@@ -56,7 +56,9 @@ something works on iOS, either they have seen it on the phone or you say it was 
 10. **A bar at the bottom of a screen with a text field lifts itself above the keyboard.** iOS
     keeps the page's layout under the keyboard, so a bar at the bottom would sit behind it.
 11. **Tap targets are at least 44px.** Icon buttons are `size-11`; rows are 56px or more.
-12. **Every animation the app writes has a reduced-motion answer.** Usually no motion or a fade.
+12. **Everything that moves has a reduced-motion answer.** Usually no motion or a fade. That
+    includes what a generated component or a library animates: the user's setting does not care
+    who wrote the animation.
 13. **The app must start cleanly with empty storage at any time.** Safari can delete a site's data
     after seven days without a visit, and the installed app starts with a storage of its own. Tell
     iPhone users to install first, and ask the browser to keep the data after the first action
@@ -273,24 +275,50 @@ not been seen working on a device.
 
 ### Reduced motion
 
-Hand-written animation in the reference app always has a twin:
+With Reduce Motion on (`prefers-reduced-motion: reduce`), movement goes: slides, zooms, spins and
+changes of size. A change of color or opacity may stay, because it helps the user follow what
+happened. Every animation in the reference app has its answer:
 
 | Animation | Reduced-motion answer | File under `reference/src/` |
 | --- | --- | --- |
 | The pill behind the active section's icon | `motion-reduce:transition-none` | `ui/section-nav.tsx` |
 | The fade between two states in one cell | `motion-reduce:transition-none` | `ui/item-detail.tsx` |
 | The "Marked done" pill fading in | `motion-reduce:animate-none` | `ui/item-detail.tsx` |
-| The confirmation sliding up on phones | `motion-safe:` on the slide, `motion-reduce:` fades in its place | `components/ui/alert-dialog.tsx` |
+| The confirmation: sliding up on phones, zooming from `md` up | `motion-safe:` on the slide and on the zoom; the fade stays | `components/ui/alert-dialog.tsx` |
+| The dialog's zoom | `motion-safe:` on the zoom; the fade stays | `components/ui/dialog.tsx` |
+| A drawer sliding in and out | A 150 ms fade, in plain CSS | `css/index.css` |
+| The accordion's panel growing | `motion-safe:` on the animation, so it opens at once | `components/ui/accordion.tsx` |
+| The select's popup sliding and zooming | `motion-safe:` on both; the fade stays | `components/ui/select.tsx` |
+| A toast sliding up and away | `motion-reduce:transition-none`: there and gone at once | `components/ui/toast.tsx` |
+| The switch's thumb sliding across | `motion-reduce:transition-none` | `components/ui/switch.tsx` |
+| A spinner | `motion-safe:animate-spin`, or `motion-reduce:animate-none` | `components/ui/toast.tsx`, `ui/language-list.tsx`, `ui/update-sheet.tsx` |
+| The scroll to the install steps on the first-visit page | `behavior: 'auto'` when the query matches | `ui/landing/landing.tsx` |
 
-The pattern for something that must still appear: put the movement behind `motion-safe:` and give
-`motion-reduce:` a fade, as the alert dialog does. A thing that only decorates gets
-`motion-reduce:transition-none`.
+Three patterns cover them:
 
-Known gaps, not patterns to copy: the drawer's slide comes from vaul, which has no reduced-motion
-handling in 1.1.2; the generated dialog's zoom and the accordion have no twin; and the first-visit
-page scrolls to its install section with `behavior: 'smooth'` without asking. If your app must
-honor the setting fully, these are the places to close. In script, ask
-`window.matchMedia('(prefers-reduced-motion: reduce)').matches` before a smooth scroll.
+- **Something that must still be seen to arrive:** put the movement behind `motion-safe:` and keep
+  a fade, as the alert dialog does. tw-animate-css builds one animation from several classes, so
+  taking away `zoom-in-95` or `slide-in-from-bottom` leaves `fade-in-0` working.
+- **Something that only decorates:** `motion-reduce:transition-none` or
+  `motion-reduce:animate-none`.
+- **Motion started from script:** ask first. The query is a constant, `REDUCED_MOTION` in
+  `reference/src/ui/const/media.ts`:
+
+  ```ts
+  const reduced = window.matchMedia(REDUCED_MOTION).matches;
+  install.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  ```
+
+The generated components (`dialog.tsx`, `accordion.tsx`, `select.tsx`, `switch.tsx`, `toast.tsx`)
+come from shadcn without these answers. Each carries a local change with a comment, so look at
+`git diff` after `shadcn add` writes one again. The drawer is the hard case, because its slide
+belongs to vaul and no class can change it: see "Reduced motion in the drawer" in
+`sheets-and-dialogs.md`.
+
+What still moves, on purpose: a sheet follows the finger while it is dragged and settles back when
+it is let go short of closing, and a button shifts by one pixel while it is pressed.
+
+All of it was checked in Chromium with reduced motion emulated, and not on an iPhone.
 
 Smoothness is a separate subject. WebKit drops frames where Chromium does not, most of all under a
 `backdrop-filter` over moving content; see `performance.md`.
@@ -409,8 +437,9 @@ At the top of your results write the iOS version, the iPhone model, the URL and 
 
 **Motion**
 
-- [ ] Settings, Accessibility, Motion, Reduce Motion on: a confirmation fades in. Note what still
-      moves.
+- [ ] Settings, Accessibility, Motion, Reduce Motion on: a confirmation, a sheet and (on an iPad)
+      the menu from the left fade in and out, and each closes by its button, by a press outside
+      and by a drag. Nothing slides or zooms. Note what else still moves.
 
 Offline and updates have their own checks in `pwa.md` and `updates.md`.
 
@@ -427,6 +456,7 @@ Offline and updates have their own checks in `pwa.md` and `updates.md`.
 | `src/components/ui/input.tsx`, `src/components/ui/textarea.tsx` | 16px on phones |
 | `src/ui/new-item.tsx` | Keyboard attributes on fields |
 | `src/components/ui/alert-dialog.tsx` | `motion-safe:` and `motion-reduce:` side by side |
+| `src/css/index.css` (the last block), `src/ui/const/media.ts` | The drawers with Reduce Motion on; the query for script |
 | `src/ui/landing/landing.tsx`, `src/ui/landing/landing-install.tsx` | `svh`; the iPhone install steps and the install-first note |
 | `src/ui/install-hint.tsx`, `src/ui/util/device.ts` | The Safari-only hint; device detection |
 | `src/store/util/persist.ts` | Asking the browser to keep the data |

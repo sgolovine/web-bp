@@ -6,7 +6,7 @@ Starter is a small app that carries the patterns of web-bp: a mobile-first web a
 
 All UI components are built on the [UI SDK](https://github.com/vercel-labs/ui) (`@ui-sdk/react`, `@ui-sdk/core`). Use it whenever you add or change a UI component; don't reach for another component library or hand-roll the behavior.
 
-- **Start from shadcn/ui.** `components.json` sets the `ui-sdk` base, so shadcn components are UI SDK components with Tailwind styles. Add one with `pnpm exec shadcn add <name>`; it lands in `src/components/ui/`. Look before you overwrite one: `button.tsx` (the `xl` size, disabled styles), `alert-dialog.tsx` (a sheet on phones) and `drawer.tsx` carry local changes, each with a comment.
+- **Start from shadcn/ui.** `components.json` sets the `ui-sdk` base, so shadcn components are UI SDK components with Tailwind styles. Add one with `pnpm exec shadcn add <name>`; it lands in `src/components/ui/`. Look before you overwrite one: `button.tsx` (the `xl` size, disabled styles), `alert-dialog.tsx` (a sheet on phones) and `drawer.tsx` carry local changes, and so do `dialog.tsx`, `accordion.tsx`, `select.tsx`, `switch.tsx` and `toast.tsx` (what they do with Reduce Motion on), each with a comment.
 - **No shadcn component for it?** Use the UI SDK component directly from its entry (`import { Tabs } from "@ui-sdk/react/tabs"`), and if the UI SDK doesn't ship one either, build it from `@ui-sdk/core` behaviors.
 - **Drawers are the exception: they use [vaul](https://vaul.emilkowal.ski/).** `src/components/ui/drawer.tsx` wraps it (a shadcn-style API: `Drawer`, `DrawerContent`, `DrawerClose asChild` and so on) and renders each drawer into a wrapper in the top layer, so it stacks with the UI SDK's dialogs. Use it for every drawer and bottom sheet, not the UI SDK drawer; put `data-vaul-no-drag` on anything inside that takes its own drags.
 - **What a drawer opens renders inside its content**, and a drawer opened from a dialog inside that dialog's content, as `ScreenActions` does with its confirmation. Mounted apart they stack right and don't work: the dialog makes the drawer inert, or the drawer takes the dialog's presses. After any change to a dialog or the drawer, open both Layers benches on the dev tools page (`src/ui/dev-layers.tsx`).
@@ -84,7 +84,9 @@ Every stylesheet lives in `src/css/`, never beside the component that uses it (a
 2. **A CSS module** (`src/css/<name>.module.css`) where Tailwind can't express it.
 3. **Plain CSS** (`src/css/<name>.css`) only where neither works, such as global keyframes or selectors across components.
 
-No `!important`. A component that needs another look gets a variant (`size="xl"` on `Button`), not classes that fight the ones it has. An animation has a `motion-reduce:` answer.
+No `!important`. A component that needs another look gets a variant (`size="xl"` on `Button`), not classes that fight the ones it has.
+
+What moves has an answer for Reduce Motion (`prefers-reduced-motion`). A slide, a zoom, a spin or a change of size goes behind `motion-safe:`, and a fade stays where the thing must still be seen to arrive (`src/components/ui/alert-dialog.tsx`); what only decorates gets `motion-reduce:transition-none`. A change of color or opacity may stay. Script asks before it moves anything: `window.matchMedia(REDUCED_MOTION)` (`src/ui/const/media.ts`) before a smooth scroll. The drawers' answer is plain CSS at the end of `src/css/index.css`, because no class reaches vaul's own stylesheet: read its comment before you touch it.
 
 ## Code style
 

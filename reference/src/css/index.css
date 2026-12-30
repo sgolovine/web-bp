@@ -117,3 +117,38 @@
     user-select: none;
   }
 }
+
+/* The drawers with Reduce Motion on: the slide becomes a short fade, as in the alert dialog.
+   vaul brings its own stylesheet, outside any layer, and a Tailwind class, always in a layer,
+   loses to that whatever its selector. So this is plain CSS, each selector one attribute longer
+   than vaul's own; `data-slot` is ours (src/components/ui/drawer.tsx). The fade must be an
+   animation that exists: Radix unmounts a closed drawer when its animation ends, and a name
+   without keyframes never ends. A drag still moves the sheet and lets it settle back: vaul
+   sets that inline, where only `!important` could reach, and it follows the finger. A drawer
+   with snap points moves the same way and is not covered. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="drawer-content"][data-vaul-drawer][data-vaul-snap-points="false"][data-vaul-drawer-direction][data-state="open"] {
+    animation-name: drawer-fade-in;
+    animation-duration: 150ms;
+  }
+  [data-slot="drawer-content"][data-vaul-drawer][data-vaul-snap-points="false"][data-vaul-drawer-direction][data-state="closed"] {
+    animation-name: drawer-fade-out;
+    animation-duration: 150ms;
+  }
+  /* the dimmed page behind it fades already: only as briefly as the drawer now */
+  [data-slot="drawer-overlay"][data-vaul-overlay][data-vaul-snap-points="false"] {
+    animation-duration: 150ms;
+  }
+}
+
+@keyframes drawer-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes drawer-fade-out {
+  to {
+    opacity: 0;
+  }
+}

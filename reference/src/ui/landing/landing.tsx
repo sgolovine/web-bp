@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { installPrompt } from '../../install-prompt';
 import { BigButton } from '../big-button';
 import { APP_NAME } from '../const/app-name';
+import { REDUCED_MOTION } from '../const/media';
 import { deviceOf } from '../util/device';
 import { LandingInstall } from './landing-install';
 
@@ -18,7 +19,9 @@ export default function Landing({ onStart }: { onStart(): void }) {
   const install = useRef<HTMLHeadingElement>(null);
   const goToInstall = () => {
     install.current?.focus({ preventScroll: true });
-    install.current?.scrollIntoView({ behavior: 'smooth' });
+    // a glide down the page is motion too: with Reduce Motion on, jump there
+    const reduced = window.matchMedia(REDUCED_MOTION).matches;
+    install.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
   };
   return (
     <main className="flex flex-col px-5 text-[1.0625rem]/normal">

@@ -69,7 +69,8 @@ function AccordionContent({
 }) {
   return (
     <AccordionPanelPrimitive
-      className="overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up"
+      // a local change: `motion-safe:`, so with Reduce Motion on a panel opens and closes at once
+      className="overflow-hidden text-sm motion-safe:data-open:animate-accordion-down motion-safe:data-closed:animate-accordion-up"
       {...props}
     >
       <div

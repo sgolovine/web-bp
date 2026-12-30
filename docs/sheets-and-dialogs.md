@@ -110,6 +110,49 @@ like a toaster or a chat widget: a press inside a persistent layer never dismiss
 confirmation opened from a drawer sits inside the drawer's DOM, so pressing outside the
 confirmation no longer gave the safe answer. Do not switch to it for drawers.
 
+### Reduced motion in the drawer
+
+vaul 1.1.2 has no answer for `prefers-reduced-motion`: its drawers slide for half a second whatever
+the user's setting. The reference app replaces the slide with a 150 ms fade, in plain CSS at the
+end of `reference/src/css/index.css`:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="drawer-content"][data-vaul-drawer][data-vaul-snap-points="false"][data-vaul-drawer-direction][data-state="open"] {
+    animation-name: drawer-fade-in;
+    animation-duration: 150ms;
+  }
+  [data-slot="drawer-content"][data-vaul-drawer][data-vaul-snap-points="false"][data-vaul-drawer-direction][data-state="closed"] {
+    animation-name: drawer-fade-out;
+    animation-duration: 150ms;
+  }
+  [data-slot="drawer-overlay"][data-vaul-overlay][data-vaul-snap-points="false"] {
+    animation-duration: 150ms;
+  }
+}
+```
+
+with `drawer-fade-in` and `drawer-fade-out` as two `@keyframes` on `opacity` below it.
+
+Load-bearing:
+
+| Detail | Why |
+| --- | --- |
+| Plain CSS outside any `@layer`, not classes on `DrawerContent` | vaul injects its own `<style>` element, outside any cascade layer. Every Tailwind class is in a layer, and unlayered CSS beats layered CSS whatever the selectors. A `motion-reduce:` class on the drawer does nothing. |
+| Five attribute selectors on the panel, three on the overlay | vaul's own rules have four and two, and its `<style>` comes after the app's stylesheet, so a rule of equal weight loses. One attribute more wins without `!important`. `data-slot` is the wrapper's own attribute. |
+| The fade is an animation with keyframes that exist | Radix, under vaul, unmounts a closed drawer when its animation ends. An `animation-name` with no keyframes never ends: the closed drawer stays mounted, the wrapper stays in the top layer, and the page under it cannot be pressed. `animation-name: none` is safe too (Radix then unmounts at once), but nothing fades. |
+| The overlay's duration is shortened as well | It fades already. Left at half a second it would dim the page long after the panel had gone. |
+
+What it leaves: a sheet still follows the finger while it is dragged, and settles back when it is
+let go short of closing. vaul sets that transition inline, where only `!important` could reach
+it, and it is the user's own movement. A drawer with snap points moves by the same inline
+transitions and is not covered; the reference app has none.
+
+Checked in Chromium with reduced motion emulated, for a bottom drawer and the drawer from the
+left: closing with the button, with Escape, by pressing outside, by a drag, and by a link that
+changes `open`, the drawer is unmounted and the wrapper hidden after about 200 ms. Without the
+setting it takes about 550 ms, as before. Not checked on an iPhone.
+
 ### The render-inside rule
 
 The wrapper fixes the order. It cannot fix this:
@@ -224,8 +267,8 @@ motion-safe:max-md:data-open:slide-in-from-bottom motion-safe:max-md:data-closed
 motion-reduce:data-open:fade-in-0 motion-reduce:data-closed:fade-out-0
 ```
 
-with the `md:` classes of the centered dialog beside them. Only the placement differs. The footer
-puts the two answers side by side at equal width on phones
+with the `md:` classes of the centered dialog beside them (its zoom is `motion-safe:` too). Only
+the placement differs. The footer puts the two answers side by side at equal width on phones
 (`flex gap-2 *:min-w-0 *:flex-1 md:justify-end md:*:flex-none`), and `ConfirmSheet` renders each
 answer as a `BigButton` on phones and a normal `Button` from `md` up, through the `render` prop.
 
@@ -238,7 +281,8 @@ Load-bearing:
   `details.reason === 'outside-press'`. Escape already closes it.
 - **It is not a drawer.** A confirmation built on the vaul drawer would lose the alert dialog role
   and could be dragged away. Keep the alert dialog and place it with classes.
-- **`motion-safe:` on the slide, `motion-reduce:` on the fade.** See `mobile-and-ios.md`.
+- **`motion-safe:` on the slide and on the desktop zoom, `motion-reduce:` on the fade.** See
+  `mobile-and-ios.md`.
 
 Free to change: the words, the radius, whether the acting answer is styled `destructive`.
 
@@ -304,7 +348,8 @@ and a sheet.
 | `src/ui/screen-actions.tsx` | A drawer of rows, with a confirmation rendered inside it |
 | `src/ui/section-nav.tsx` | A drawer from the left |
 | `src/ui/dev-layers.tsx` | The Layers bench: both stacking orders |
-| `src/components/ui/dialog.tsx`, `src/components/ui/toast.tsx` | The generated dialog and toast |
+| `src/components/ui/dialog.tsx`, `src/components/ui/toast.tsx` | The generated dialog and toast, each with its reduced-motion change |
+| `src/css/index.css` (the last block) | The drawers with Reduce Motion on |
 | `src/routes/__root.tsx` | Where the toaster is mounted |
 
 ## What broke before
@@ -313,6 +358,7 @@ and a sheet.
 | --- | --- | --- |
 | A bottom sheet opened from a dialog appeared behind it | Two overlay systems: top layer and `z-index` | The wrapper (xcats PR #59) |
 | The sheet vanished without its slide-out | The wrapper was hidden when `open` turned false | Shown while it has children |
+| With Reduce Motion on, every sheet still slid in and out | vaul has no reduced-motion handling, and no class can override its stylesheet | The plain CSS block in `src/css/index.css` |
 | After opening a sheet, Tab moved through the page under it | vaul leaves focus on the trigger | `autoFocus` on in the wrapper |
 | Pressing outside a confirmation opened from a drawer did nothing | The drawer was a persistent layer | The observer wrapper, not `bindPersistentLayer` |
 | A drawer over a dialog showed and could not be used; or the other way round | They were mounted apart | Rule 4 |
@@ -358,7 +404,13 @@ Other things to check:
 
 - **`shadcn add` overwrites local changes.** `pnpm exec shadcn add drawer` for the UI SDK base
   installs a drawer built on the UI SDK, not on vaul: it would replace the wrapper. `add
-  alert-dialog` would drop the bottom-sheet placement. Look at `git diff` after any `add`.
+  alert-dialog` would drop the bottom-sheet placement, and `add dialog` the `motion-safe:` on its
+  zoom. Look at `git diff` after any `add`.
+- **vaul's own stylesheet, after an upgrade.** The reduced-motion block counts on vaul's selectors
+  (four attributes on the panel, two on the overlay) and on its attribute names. Read the CSS at
+  the top of `node_modules/vaul/dist/index.mjs`, then close a drawer with reduced motion emulated
+  (in Chromium's dev tools: Rendering, "Emulate CSS media feature prefers-reduced-motion") and
+  check that `[data-slot="drawer-content"]` leaves the DOM.
 - **The alert dialog's dismissal API.** `onDismissAttempt` and the reason `'outside-press'` are
   from UI SDK 0.1.0-beta.26, which is still a beta. Read
   `node_modules/@ui-sdk/react/docs/components/alert-dialog.md`, and after an upgrade press outside
