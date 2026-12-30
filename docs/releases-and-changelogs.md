@@ -351,7 +351,7 @@ own.
 | Symptom | Cause | The rule that prevents it |
 | --- | --- | --- |
 | Every user was offered an update after a push that changed only docs | Every merge was deployed, and every build differs | Rule 1 and rule 7: nothing in `APP_PATHS`, no release, no deploy |
-| A pull request changed the app and told users nothing | Agents forget the note | `pnpm release:check` in CI and in the checks list; `Internal` when there is nothing to say |
+| A pull request changed the app and told users nothing | Agents forget the note | `pnpm release:check` in CI, on every pull request; `Internal` when there is nothing to say |
 | Eleven CI runs failed at the format check | Biome also formats Markdown, and docs were committed unformatted | Rule 12 for what the script writes. For your own files, run `pnpm format` before you commit |
 | The workflow could read the wrong text as the version | `pnpm --silent` can still print, for example an install | Rule 11: `node_modules/.bin/tsx` directly; only the version on stdout |
 | The pending folder vanished after a release | git keeps no empty folders | `changelog/pending/.gitkeep`, which the script leaves |
