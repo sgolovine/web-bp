@@ -17,6 +17,10 @@ const section = (page: Page, path: string) => page.locator(`nav a[href="${path}"
  * clicks and typing, found by role or by address) and end each step on what the user would see.
  * `smoke: true` only for common, fast paths. A journey for a screen the base doesn't have names
  * the screen's file in `featureFile`.
+ *
+ * A step that loads the page, the launch or a reload, passes `{ fromLoad: true }`, as both steps
+ * of `items-start` do: it is timed from the start of that load. Without it the run stops and
+ * says so, because the step's start was read from the clock of a page that is gone.
  */
 export const scenarios: Readonly<Record<string, Scenario>> = {
   // launch: how long until the list is there, cold and with the files cached
@@ -25,11 +29,15 @@ export const scenarios: Readonly<Record<string, Scenario>> = {
     items: 100,
     smoke: true,
     async run(page, measure) {
-      await measure('startup', () => firstRow(page));
-      await measure('warm-reload', async () => {
-        await page.reload({ waitUntil: 'commit' });
-        await firstRow(page);
-      });
+      await measure('startup', () => firstRow(page), { fromLoad: true });
+      await measure(
+        'warm-reload',
+        async () => {
+          await page.reload({ waitUntil: 'commit' });
+          await firstRow(page);
+        },
+        { fromLoad: true },
+      );
     },
   },
   // moving between the sections, each a lazy chunk the first time

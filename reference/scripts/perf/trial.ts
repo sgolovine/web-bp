@@ -21,9 +21,6 @@ declare global {
   }
 }
 
-/** The steps whose clock starts with the document, not with an action on it. */
-const FROM_NAVIGATION = ['startup', 'warm-reload'];
-
 /**
  * Runs one journey once on one build, in a browser profile of its own: a phone-sized screen, the
  * journey's save in storage, English, UTC, and no service worker, so that every file comes from
@@ -61,7 +58,7 @@ export async function runTrial(
     const errors = new Set<string>();
     page.on('pageerror', (error) => errors.add(error.message));
     const phases = new Map<string, Frames>();
-    const atStartup = new Map<string, number>();
+    const atLaunch = new Map<string, number>();
     try {
       // The idle frame time, on a page that does nothing: what "a slow frame" is measured
       // against. A machine that can't keep it steady can't measure anything else either.
@@ -80,20 +77,41 @@ export async function runTrial(
       }
 
       await page.goto(origin + scenario.route, { waitUntil: 'commit' });
-      await scenario.run(page, async (phase, action) => {
+      await scenario.run(page, async (phase, action, { fromLoad = false } = {}) => {
         if (phases.has(phase)) {
           throw new Error(`Duplicate phase ${phase}`);
         }
-        const start = FROM_NAVIGATION.includes(phase)
-          ? 0
-          : await page.evaluate(() => performance.now());
+        // Every document has a clock of its own, which starts at 0 when it begins to load. A
+        // step that loads one is timed from there (`fromLoad`); any other from its action.
+        const before = fromLoad
+          ? null
+          : await page.evaluate(() => ({
+              origin: performance.timeOrigin,
+              now: performance.now(),
+            }));
         await action();
-        phases.set(phase, await page.evaluate((time) => window.readFrames(time), start));
-        if (phase === 'startup') {
-          // What a launch downloads. Read now and not at the end: after a reload the files
-          // come from the browser's cache, and those count as no bytes.
+        const after = await page.evaluate(async (start) => {
+          const [load] = performance.getEntriesByType('navigation');
+          return {
+            origin: performance.timeOrigin,
+            // false after a reload
+            launched: (load as PerformanceNavigationTiming | undefined)?.type === 'navigate',
+            frames: await window.readFrames(start),
+          };
+        }, before?.now ?? 0);
+        // The start was read from a clock that is gone, so the time would be wrong, by a little
+        // or a lot, and nothing else would say so.
+        if (before && after.origin !== before.origin) {
+          throw new Error(
+            `The step "${phase}" loaded the page anew: pass { fromLoad: true } to measure() (scripts/perf/scenarios.ts)`,
+          );
+        }
+        phases.set(phase, after.frames);
+        if (fromLoad && after.launched) {
+          // What a launch downloads. Read now and not at the end, and not for a reload: then
+          // the files come from the browser's cache, and those can count as no bytes.
           const { jsBytes } = await readResources(page);
-          atStartup.set('startup.jsBytes', jsBytes);
+          atLaunch.set(`${phase}.jsBytes`, jsBytes);
         }
       });
       // an error the page threw is a broken journey, whatever its timings say
@@ -102,7 +120,7 @@ export async function runTrial(
       }
       return {
         cadence,
-        resources: { ...(await readResources(page)), ...Object.fromEntries(atStartup) },
+        resources: { ...(await readResources(page)), ...Object.fromEntries(atLaunch) },
         phases: Object.fromEntries(
           [...phases].map(([name, frames]) => [name, summarize(frames, cadence)]),
         ),

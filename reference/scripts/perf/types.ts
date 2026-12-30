@@ -25,7 +25,10 @@ export interface Trial {
   readonly cadence: number;
   /** The steps by name, in the order they ran. */
   readonly phases: Readonly<Record<string, Sample>>;
-  /** Sizes at the end: DOM nodes and the JavaScript loaded. For reading, never judged. */
+  /**
+   * Sizes at the end, DOM nodes and the JavaScript loaded, and the JavaScript a measured launch
+   * downloaded. For reading, never judged.
+   */
   readonly resources: Readonly<Record<string, number>>;
 }
 
@@ -59,8 +62,17 @@ export interface Row {
  */
 export type Status = 'pass' | 'info' | 'inconclusive' | 'warning';
 
-/** Times a step: runs `action`, which must end with a check that the step is done. */
-export type Measure = (phase: string, action: () => Promise<unknown>) => Promise<void>;
+/**
+ * Times a step: runs `action`, which must end with a check that the step is done. The clock
+ * starts at the action. A step that loads the document, a launch or a reload, says so with
+ * `fromLoad`: its clock starts with that load, since the old document's clock is gone. A launch
+ * measured that way also gets a `<step>.jsBytes` row: the JavaScript a launch downloads.
+ */
+export type Measure = (
+  phase: string,
+  action: () => Promise<unknown>,
+  options?: { readonly fromLoad?: boolean },
+) => Promise<void>;
 
 /** One journey: what a user does, and how the script knows each step worked. */
 export interface Scenario {

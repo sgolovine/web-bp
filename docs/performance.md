@@ -150,9 +150,9 @@ For each step of a journey:
 
 And for the journey as a whole, for reading only: `nodes`, the number of DOM nodes, and `jsBytes`,
 the bytes of JavaScript loaded (`scripts/perf/read-resources.ts`). Both are read at the end of the
-journey. A journey with a step named `startup` also gets `startup.jsBytes`, read right after that
-step: it is what a launch downloads. A jump in any of them is worth a look even when the times
-pass.
+journey. A journey that measures its launch also gets `<step>.jsBytes`, read right after that
+step: in `items-start` it is `startup.jsBytes`, and it is what a launch downloads. A jump in any of
+them is worth a look even when the times pass.
 
 ### How a result is judged
 
@@ -217,11 +217,13 @@ How to write one, from the comment at the top of that file and what went wrong b
   can break a journey; run the gate after changing one.
 - **Setup stays outside `measure`.** Waiting for the list before the first click is not part of
   the step.
-- **A step that loads or reloads the document has its name in `FROM_NAVIGATION`**
-  (`scripts/perf/trial.ts`; today `startup` and `warm-reload`). Its clock starts with the document
-  and not with the action. Under any other name the start is read from the old document's clock,
-  and the step reports a wrong time or the run stops with "Invalid measurement". Name the first
-  cold load `startup`: that name is also what reads `startup.jsBytes`.
+- **A step that loads or reloads the document passes `{ fromLoad: true }`** as the third argument
+  of `measure`, as both steps of `items-start` do. Its clock then starts with that load and not
+  with the action: every document has a clock of its own, and the old one's is gone after a
+  reload. Leave it out and the run stops with "The step … loaded the page anew" and the name of
+  the option (`scripts/perf/trial.ts` compares the document's time origin before and after the
+  step). The names of the steps mean nothing to the harness. A launch measured this way is also
+  what gives the `<step>.jsBytes` row; a reload gives none.
 - **Do not measure the script's own speed.** Typing a name came out at 130 ms or 260 ms on the
   same build, a frame or two for each key, so `new-item` types outside the measured part.
 - **`smoke: true` only for common, fast paths.** The quick run is the one every change gets.
@@ -258,7 +260,7 @@ that cannot fail is worse than none.
 - **Slow frames are not judged in the reference's three journeys today.** Every step in them is
   shorter than 34 frames, so only time is judged. A journey with a long scroll or drag would be.
 - **`jsBytes` is not what a launch downloads in a journey that reloads.** It is read at the end,
-  and after a reload the browser reports 0 for files it took from its cache. Read
+  and after a reload the browser can report 0 for files it took from its cache. Read
   `startup.jsBytes` there.
 
 One finding from running it on the reference app, left as it is: saving into a full list of 500
@@ -368,7 +370,8 @@ running at the same time. Rules 3 and 5.
 | The app froze on an iPhone and had to be killed | A full-screen state waited forever on a worker or a chunk, with no way out | Rules 18 and 19 |
 | An 11-second cold launch with a large save | 5,000 items, each mounted with its own canvas | Rules 16 and 20 |
 | A restored scroll position pointed at other rows | A scrollbar appeared and made the content narrower | Rule 17 |
-| The JavaScript size read 0 | It was read after a reload, when the files came from the cache | `startup.jsBytes`, read right after the `startup` step |
+| The JavaScript size read 0 | It was read after a reload, when the files came from the cache | `startup.jsBytes`, read right after the launch step |
+| Trap, guarded since a review of the reference app: a step that reloaded the page reported a wrong time, or the run stopped with "Invalid measurement" | The harness knew two step names whose clock starts with the document. A reload under any other name was timed from the old document's clock | The step says it itself with `{ fromLoad: true }`, and a step that loads a document without it stops the run |
 
 ## What to re-check because tools change
 
@@ -427,5 +430,5 @@ Last verified here: Playwright 1.66.1 with its Chromium, Vite 8.4.6, Node 24, De
 - The frame drops: xcats PR #86. The freeze: PR #85. The tiles and the scrollbar gutter: PR #58.
 - lembrar has no performance check.
 - New in the reference app: the lock inside the script, the refusal to run outside the repository
-  root, slow frames judged only in long steps, JavaScript bytes read right after startup, and
-  typing left out of the measured part.
+  root, slow frames judged only in long steps, JavaScript bytes read right after startup, typing
+  left out of the measured part, and `fromLoad` in place of a list of step names in the harness.
