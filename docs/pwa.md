@@ -90,7 +90,7 @@ with that list, and puts its own runtime beside it as `workbox-<hash>.js`.
 export const SW_OPTIONS: GenerateSWOptions = {
   globDirectory: SITE_DIR,
   globPatterns: ['**/*.{html,js,css,woff2,png,svg,webmanifest}'],
-  globIgnores: ['sw.js', 'workbox-*.js', 'assets/landing-*', ...unusedLocaleGlobs(/* … */)],
+  globIgnores: ['sw.js', 'workbox-*.js', `${FIRST_VISIT_CHUNK}*`, ...unusedLocaleGlobs(/* … */)],
   swDest: `${SITE_DIR}/sw.js`,
   navigateFallback: `/${SHELL}`,
   dontCacheBustURLsMatching: /^assets\//,
@@ -110,14 +110,18 @@ export const SW_OPTIONS: GenerateSWOptions = {
 | no `skipWaiting` | A new worker waits for "Update now" | See `updates.md`, rule 1 |
 | `sourcemap: false` | No map file for the worker in the site | Free to change |
 
-After `generateSW` returns, the script does three things, and each is load-bearing:
+The script checks four things, and each is load-bearing. The first comes before `generateSW`
+runs, the others after it returns:
 
+- **It throws unless `dist/client` holds a file that starts with `FIRST_VISIT_CHUNK`**
+  (`assets/landing-`). See "What is cached, and what is not" below for why.
 - **It prints every warning and exits with 1 if there was one.** The default limit is 2 MiB a file
   (`maximumFileSizeToCacheInBytes`). If a file really must be that big, raise the limit on purpose
   in `const.ts`; do not drop the check.
 - **It reads `sw.js` back and throws unless it holds `url:"index.html"`.** Without the shell in the
   precache no navigation works offline.
-- **It throws if `sw.js` names anything in `NEVER_PRECACHED`** (`releases.json`, `assets/landing-`).
+- **It throws if `sw.js` names anything in `NEVER_PRECACHED`** (`releases.json` and
+  `FIRST_VISIT_CHUNK`).
 
 It ends with one line, which is worth reading after a change. On the day this was written:
 
@@ -150,12 +154,17 @@ network for nothing but `releases.json`.
 | `assets/locale-<code>.*.js` for languages the build does not offer | A draft language is in dev builds only. Its chunk is still built, and would cost every user its download |
 | `sw.js`, `workbox-*.js` | The browser keeps the worker itself |
 
-Two of those depend on file names, and that is a sharp edge:
+Two of those depend on file names:
 
-- **The first-visit chunk is left out by its name.** Vite names a lazy chunk after its module, so
-  `src/ui/landing/landing.tsx` becomes `assets/landing-<hash>.js`. Rename the file and the glob
-  matches nothing: the chunk is precached, and the build's check, which looks for the same name,
-  stays green. Change the glob and `NEVER_PRECACHED` together with the file name.
+- **The first-visit chunk is left out by its name, and the build stops when no file has that
+  name.** Vite names a lazy chunk after its module, so `src/ui/landing/landing.tsx` becomes
+  `assets/landing-<hash>.js`. The start of that name is one constant, `FIRST_VISIT_CHUNK` in
+  `scripts/build-sw/const.ts`, which the glob and `NEVER_PRECACHED` are both made from. Rename the
+  file, or import the page statically so that it is no longer a chunk of its own, and the glob
+  matches nothing: the page would be precached under another name, for users who never see it.
+  The check that `sw.js` does not name the chunk cannot see that, since it looks for the same
+  name. So `build-sw.ts` first looks for the file itself and fails with what to change. That
+  check was added after a review; before it, a rename left the build green.
 - **The language chunks are named on purpose.** `localeChunkName` in
   `scripts/build-sw/locale-chunks.ts` is given to Vite as `chunkFileNames` in `vite.config.ts`, and
   names each translation chunk `assets/locale-<code>.<namespace>-[hash].js`. Without it every
@@ -410,7 +419,7 @@ Last verified here: `workbox-build` 7.4.1, Vite 8.4.6, `wrangler` 4.177.0, in Ch
   pnpm build                                        # ends with "precaches <n> files"
   grep -c 'url:"index.html"' dist/client/sw.js      # 1
   grep -c 'releases.json' dist/client/sw.js         # 0
-  ls dist/client/assets | grep -c '^landing-'       # 1: the chunk still has that name
+  ls dist/client/assets | grep -c '^landing-'       # 1: the build fails when it is 0
   ```
 
 - **`navigateFallback: '/index.html'` on the real host.** Cloudflare Pages answers a request for

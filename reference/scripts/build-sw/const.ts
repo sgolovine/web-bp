@@ -10,6 +10,13 @@ export const SITE_DIR = 'dist/client';
 export const SHELL = 'index.html';
 
 /**
+ * How the file of the first-visit page begins. Vite names a lazy chunk after its source file,
+ * src/ui/landing/landing.tsx, so this follows a rename of that file. The build stops when no
+ * file starts like this (build-sw.ts).
+ */
+export const FIRST_VISIT_CHUNK = 'assets/landing-';
+
+/**
  * The service worker: it precaches the whole site, lazy chunks and fonts included, so the app
  * works offline after the first visit. src/pwa.ts registers it and offers each new deploy in
  * the update sheet.
@@ -27,7 +34,7 @@ export const SW_OPTIONS: GenerateSWOptions = {
     'workbox-*.js',
     // the first-visit page: whoever is past it never needs it, and without a network the app
     // opens in its place (src/ui/first-visit.tsx)
-    'assets/landing-*',
+    `${FIRST_VISIT_CHUNK}*`,
     // nor the languages this build doesn't offer, which would cost every user their download
     ...unusedLocaleGlobs(
       languagesIn(LANGUAGES, { dev: false, drafts: process.env.VITE_DRAFT_LANGUAGES === '1' }),
@@ -47,4 +54,4 @@ export const SW_OPTIONS: GenerateSWOptions = {
 };
 
 /** What the written worker must not name: checked after each build, so a wider glob can't slip in. */
-export const NEVER_PRECACHED: readonly string[] = ['releases.json', 'assets/landing-'];
+export const NEVER_PRECACHED: readonly string[] = ['releases.json', FIRST_VISIT_CHUNK];

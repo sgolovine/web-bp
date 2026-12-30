@@ -176,6 +176,7 @@ device.
 | A file is missing offline and the build was green (lembrar) | Workbox leaves a file over 2 MiB out of the precache and only warns | Any Workbox warning fails the build | [pwa.md](pwa.md), rule 3 |
 | A screen opens offline only if it was visited before | Its chunk was not in the precache, and there is no caching at runtime | Precache the whole site | [pwa.md](pwa.md), rule 2 |
 | A blank page where the first-visit page should be, offline or right after a deploy | Its lazy chunk could not be loaded | The `catch` on the import: the app starts in its place | [pwa.md](pwa.md) |
+| Trap: after the first-visit page's file is renamed, every user downloads that page with the precache, and the build is green | The chunk is left out of the precache by its file name, and the check looked for the same name | The service worker build fails when no file has that name | [pwa.md](pwa.md), "What is cached, and what is not" |
 | Trap: nothing about offline or updates can be seen in `pnpm dev` | The dev server registers no service worker | Check offline and updates on the build | [pwa.md](pwa.md), "Check it offline" |
 | Trap: a phone on the local network gets the app with no service worker | A service worker needs HTTPS; `http://localhost` is the only exception | Install, offline and updates on a phone need the deployed site | [pwa.md](pwa.md) |
 | An icon tool stayed in the dependencies for a job done once (lembrar) | It was added to make the icons and never removed | Icons are made once and committed. No icon tool is a dependency | [pwa.md](pwa.md), rule 9 |

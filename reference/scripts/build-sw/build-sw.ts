@@ -10,11 +10,20 @@
  * Any Workbox warning (such as a file too large to precache) fails the build, since that file
  * would be missing offline.
  */
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { generateSW } from 'workbox-build';
-import { NEVER_PRECACHED, SHELL, SW_OPTIONS } from './const.ts';
+import { FIRST_VISIT_CHUNK, NEVER_PRECACHED, SHELL, SITE_DIR, SW_OPTIONS } from './const.ts';
 
 try {
+  // The first-visit page is left out of the precache by the name of its file. With no such
+  // file, the page was renamed, or is no longer a chunk of its own: it would then be precached
+  // under another name, for users who never see it, and every check below would still pass.
+  if (globSync(`${FIRST_VISIT_CHUNK}*`, { cwd: SITE_DIR }).length === 0) {
+    throw new Error(
+      `no ${FIRST_VISIT_CHUNK}* in ${SITE_DIR}: if the first-visit page's file was renamed, set FIRST_VISIT_CHUNK in const.ts to its new name; if the page is no longer a lazy chunk, make it one again`,
+    );
+  }
+
   const { count, size, warnings } = await generateSW(SW_OPTIONS);
   for (const warning of warnings) {
     console.error(`build-sw: ${warning}`);
