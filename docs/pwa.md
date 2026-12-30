@@ -412,9 +412,11 @@ Last verified here: `workbox-build` 7.4.1, Vite 8.4.6, `wrangler` 4.177.0, in Ch
   `index.html` by that name and it works in production in both source apps. It has not been seen
   on a deploy of the reference app. On the first deploy, load the site, go offline, and reload on
   a deep link.
-- **Which iOS browsers can install.** `src/ui/util/device.ts` treats Safari as the only one. Since
-  iOS 16.4 other browsers may offer Add to Home Screen from their own Share sheet. That was not
-  checked here. Check it on a phone before you write the steps for a new app.
+- **Which iOS browsers can install.** The hint and the steps are written for Safari, where their
+  words were tried. Since iOS 16.4 another browser can offer Add to Home Screen from its own Share
+  menu; the comment in `src/ui/util/device.ts` says what is known. Which browsers do today, and
+  where each keeps the menu, was not checked. To show the hint in one, install the app from it on
+  a phone first.
 - **The install steps on screen.** Apple and Google rename the menu items. Read the steps in
   `src/i18n/locales/en/ui.json` under `landing.install` against a current phone.
 - **Chrome's install criteria.** They decide whether `beforeinstallprompt` fires at all. After a

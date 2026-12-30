@@ -157,8 +157,8 @@ again for half an hour. The worker file is a few kilobytes, so a check every fiv
 little.
 
 The function takes `nav`, `doc`, `win`, `loaded` and `reload` as options with real defaults, so
-that `src/__tests__/pwa.test.ts` can drive it without a browser. Whether browser objects should be
-parameters is not settled; see `code-style.md` before you copy that shape.
+that `src/__tests__/pwa.test.ts` can drive it without a browser. That is the accepted form for a
+browser object a test must replace, and for nothing else; see "Tests" in `code-style.md`.
 
 ### What the service worker does
 
