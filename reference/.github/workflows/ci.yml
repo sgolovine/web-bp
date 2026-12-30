@@ -36,6 +36,7 @@ jobs:
         run: pnpm release:check --base "$BASE"
       - name: Lint
         run: pnpm lint
+      # also fails on imports that are out of order, which the lint step does not look at
       - name: Format
         run: pnpm format:check
       - name: Typecheck

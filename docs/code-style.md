@@ -99,8 +99,8 @@ it), or **`AGENTS.md`** (only you hold it).
   in these guides live day to day.
 - **American English** in every text a user reads, in comments and in docs.
 - **Formatting is not a choice.** Two spaces, 100 columns, single quotes: `pnpm format` writes it
-  and `pnpm format:check` fails on a difference. Imports are sorted too, by a different command:
-  `pnpm exec biome check --write .` sorts them and `pnpm check` fails when they are not.
+  and `pnpm format:check` fails on a difference. The order of imports is part of it: the same two
+  commands sort them and fail when they are not sorted.
 
 ### Breaking a rule
 
@@ -157,9 +157,10 @@ no Prettier.
 - `css.parser.tailwindDirectives: true` lets Biome read `@theme` and `@custom-variant`.
 - Two overrides: `src/routes/**` turns the file name rule off; test files outside `__tests__` may
   not import `vitest`.
-- `assist.actions.source.organizeImports: "on"` sorts imports. Only `biome check` applies it: `pnpm
-  check` fails on unsorted imports, while `pnpm lint` and `pnpm format:check` do not look at import
-  order.
+- `assist.actions.source.organizeImports: "on"` sorts imports. Biome calls this an assist, and only
+  `biome check` runs assists: `biome lint` and `biome format` never look at import order. That is
+  why the `format` and `format:check` scripts are `biome check` with the linter turned off (see "The
+  checks" below).
 
 Biome has no rule for where a file sits. The `__tests__` rule works by a trick worth knowing: it
 bans the one import every test file needs, in every test file that is in the wrong place. The
@@ -259,11 +260,23 @@ say so in a comment.
 ### The checks
 
 `pnpm lint`, `pnpm format:check`, `pnpm typecheck` and `pnpm test` are four of the checks every
-app's `AGENTS.md` lists; run all of the list before you call work done. `pnpm check` (`biome check
-.`) is lint, format and import order in one command, and the only one of the three that checks
-import order, so run it too. The list in `AGENTS.md` is also what the owner's merge tooling reads to
-decide whether a pull request may land, so it must name every check and match CI. See
-[ci-and-deploy.md](ci-and-deploy.md).
+app's `AGENTS.md` lists; run all of the list before you call work done. The list in `AGENTS.md` is
+also what the owner's merge tooling reads to decide whether a pull request may land, so it must name
+every check and match CI. See [ci-and-deploy.md](ci-and-deploy.md).
+
+Biome's three jobs are split over two of those checks:
+
+| Script | Command | Fails on |
+| --- | --- | --- |
+| `lint` | `biome lint .` | A broken rule |
+| `format:check` | `biome check --linter-enabled=false .` | Formatting, and imports out of order |
+| `format` | `biome check --write --linter-enabled=false .` | Nothing: it fixes what `format:check` finds |
+| `check` | `biome check .` | All three at once; a shortcut, not a listed check |
+
+Import order sits with formatting because both have one right answer that a command can write.
+`pnpm format` never applies a lint fix: a fix that changes what code does must be read by whoever
+makes it. `scripts/release/release.ts` calls `biome format` directly, on a JSON file and a Markdown
+file, where there are no imports to sort.
 
 ### Set it up in a new app
 
@@ -273,11 +286,12 @@ decide whether a pull request may land, so it must name every check and match CI
 2. Write `biome.json` after the reference's, and copy the three `.grit` files. Check each option
    name against `node_modules/@biomejs/biome/configuration_schema.json` for the version you
    installed.
-3. Add the scripts: `lint` (`biome lint .`), `format` (`biome format --write .`), `format:check`
-   (`biome format .`), `check` (`biome check .`).
+3. Add the four scripts from the table in "The checks" above. Copy the commands exactly:
+   `format:check` as plain `biome format .` does not check import order.
 4. Do this **in the first commit, before any feature code.** Then prove each rule fires: write one
    line that breaks it, see the error, delete the line. A plugin that silently matches nothing looks
-   the same as clean code.
+   the same as clean code. Do the same for import order: swap two imports and see `pnpm
+   format:check` fail.
 5. Write the rules lint can't hold into the app's `AGENTS.md`, each with its reason. The reference's
    `AGENTS.md` is the model.
 
@@ -292,6 +306,7 @@ decide whether a pull request may land, so it must name every check and match CI
 | The `t` exception in the naming pattern | i18next's function is named `t` everywhere, including in its own docs and types. |
 | `"lib": ["ES2023", …]` in `tsconfig.json` | `toSorted`, `toReversed` and `with` exist only from ES2023. |
 | The reason after every `biome-ignore` | It is the record of why the rule gave way. Biome rejects a suppression that has no colon and reason after the rule's name. |
+| `biome check --linter-enabled=false` in `format` and `format:check` | `biome format` does not sort or check imports. With it, no listed check and no CI step fails on unsorted imports. |
 
 Free to change: line width, quote style and indent, if the owner asks; which recommended rules are
 off; how areas under `src/` are named.
@@ -342,6 +357,10 @@ off; how areas under `src/` are named.
   `format:check` in CI from the first commit, so `main` is always clean and `pnpm format` changes
   only what you touched. If it changes more, stop and report it; do not commit the noise into your
   change.
+- **Imports were sorted by a setting that no check ran.** The reference app had `organizeImports`
+  on, and `lint` and `format:check` as `biome lint .` and `biome format .`. Neither runs an assist,
+  so a file with unsorted imports passed every listed check and CI. Rule now: `format:check` is
+  `biome check` without the linter, and a new setting is proved with a file that breaks it.
 - **Thirty lint warnings that everyone ignored.** xcats let warnings stand, and each pull request
   quoted "the same warnings as `main`". Rule now: a new app starts at zero warnings and stays there.
   Fix the cause or suppress the line with a reason.
@@ -358,6 +377,10 @@ off; how areas under `src/` are named.
 - **GritQL plugins match Biome's own syntax tree names** (`JsAssignmentExpression`,
   `JsModuleSource`), not ESLint's. They can change with a major version. After an upgrade, repeat
   step 4 of the setup: break each rule once and see it fire.
+- **Which Biome command runs the import sorter.** In 2.6 only `biome check` does, and
+  `--linter-enabled=false` is the flag that leaves the linter out (`pnpm exec biome check --help`).
+  After an upgrade, swap two imports in any file and see `pnpm format:check` fail and `pnpm format`
+  put them back.
 - **New built-in rules may replace a plugin.** Search the schema for a rule that bans `let` or
   assignment outright before you copy the plugins. A built-in rule gives better messages and editor
   fixes.

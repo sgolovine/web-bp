@@ -16,7 +16,7 @@ All UI components are built on the [UI SDK](https://github.com/vercel-labs/ui) (
 
 ## Imports
 
-Import from the source module directly. Don't add files that only re-export something: import `cn` from `'cn'` (`components.json` makes shadcn do the same). `@/` is `src/` (`paths` in `tsconfig.json`, which Vite and Vitest read).
+Import from the source module directly. Don't add files that only re-export something: import `cn` from `'cn'` (`components.json` makes shadcn do the same). `@/` is `src/` (`paths` in `tsconfig.json`, which Vite and Vitest read). Imports are kept in Biome's order: `pnpm format` sorts them and `pnpm format:check` fails when they are not.
 
 ## App shell
 
@@ -208,7 +208,7 @@ pnpm check:updates
 pnpm perf
 ```
 
-Run every check before you call the work done. `pnpm format` fixes the formatting, also of Markdown and JSON. `pnpm dev` serves on port 5273 and `pnpm preview` on 4273.
+Run every check before you call the work done. `pnpm format:check` fails on formatting, also of Markdown and JSON, and on imports that are out of order; `pnpm format` fixes both and changes nothing else. `pnpm lint` does not look at either. `pnpm dev` serves on port 5273 and `pnpm preview` on 4273.
 
 The last two drive Chromium (`pnpm exec playwright install chromium`, once). `check:updates` needs the build before it. `perf` needs a git history with the base in it, and takes a few minutes; on a change that touches no app path it has nothing to find.
 
