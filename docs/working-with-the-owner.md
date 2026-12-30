@@ -335,8 +335,9 @@ Open, with what this repository does meanwhile:
   repeat it.
 - **How to close the iPhone gap.** A checklist, a simulator, a preview link: never decided. Here:
   say what was not checked.
-- **Does "import dependencies directly" cover browser globals?** Never asked. See
-  [code-style.md](code-style.md).
+- **Does "import dependencies directly" cover browser globals?** Never asked. Here: a browser
+  object a test must replace may be a parameter with the real object as its default, because both
+  source apps still write it that way. See "Tests" in [code-style.md](code-style.md).
 
 ## Where it came from
 
