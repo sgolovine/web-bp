@@ -55,8 +55,8 @@ else is the UI SDK.
 14. **A toast is for news that has no place on the screen.** It does not confirm a tap (the screen
     shows that itself; see "Nothing moves" in `screens.md`), and it never carries a decision. The
     update prompt in xcats started as a toast and was replaced by a sheet.
-15. **After any change to a dialog or the drawer, open both Layers benches** on the dev tools page.
-    Stacking breaks without any error.
+15. **After any change to a dialog or the drawer, open both orders of the Layers bench** (Dialog
+    first, Drawer first) on the dev tools page. Stacking breaks without any error.
 
 ## How it works
 
@@ -204,9 +204,11 @@ runs; if you see it, that is the place to look.
 
 Load-bearing:
 
-- **`title` and `description` are required props.** Both components need them for screen readers.
-  When a description would only repeat the title on screen, hide it with `sr-only`; do not leave
-  it out.
+- **`title` and `description` are required props.** Both components need them for screen readers,
+  and `ResponsiveSheet` shows the description under the title. In a drawer or a dialog you put
+  together yourself, where a description would only repeat the title on screen, hide it with
+  `sr-only`, as the drawer of sections does (`reference/src/ui/section-nav.tsx`); do not leave it
+  out.
 - **The title stays put and the body scrolls.** The header is `shrink-0`, the body has `min-h-0`
   and the overflow. A sheet with long content must not push its own "Done" button off the screen.
 - **`useMediaQuery(DESKTOP)` picks the component**, because a drawer and a dialog are different
@@ -323,8 +325,10 @@ translated):
 ```
 
 Load-bearing: the position uses `--bottom-nav-space`, the same variable the content is padded by
-(see `navigation.md`), so a toast sits above the bottom bar and drops to the edge where there is
-no bar. xcats repeated the bar's height by hand in this class; that is the thing not to do.
+(see `navigation.md`), so a toast sits above the bottom bar, and from `md` up, where there is no
+bar, at the edge. On a full-screen task it does not drop: the shell sets the variable to `0px` on
+its own element, and the toaster is mounted in the root route, outside it. xcats repeated the
+bar's height by hand in this class; that is the thing not to do.
 
 Calling one: `toast('…')`, `toast.success('…')`, `toast.error(title, { id, description, action })`,
 `toast.dismiss(id)`. The reference app has four uses, and they show what a toast is for:
@@ -443,7 +447,8 @@ Other things to check:
 
 - vaul and the top-layer wrapper: xcats PR #59. The `bindPersistentLayer` trial and the
   render-inside rule: the reference app.
-- Sheet on phones, dialog on desktop: xcats, from its first day.
+- Sheet on phones, dialog on desktop, for the sheets that hold content (a card, a shop, a
+  picker): xcats, from its first day. Its confirmations and info sheets were not among them.
 - Confirmations as a bottom sheet with big buttons: lembrar. Confirmations with a switch each
   (`ConfirmId`, `useAsksFirst`, `ConfirmTrigger`): xcats.
 - No native `confirm()`: lembrar.

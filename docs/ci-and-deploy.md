@@ -58,7 +58,11 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
    otherwise, also under `--frozen-lockfile` in CI. `pnpm approve-builds` writes it under
    `permissions`, as `build: true` or `build: false` ([stack.md](stack.md), rule 2).
 8. **A step's script holds no `${{ }}`.** Values reach it through `env`. The script is then plain
-   bash that a test can run, and a branch name can never become shell code.
+   bash that a test can run, and a branch name can never become shell code in it. An action's
+   `with:` input is not a script, and the rule does not reach it: the deploy step's `command`
+   holds the project's name and the branch's name as expressions. That workflow runs on a push
+   to `main` or by hand, so the name is `main` or a branch that somebody with write access
+   chose. How the action runs that line was not looked at.
 9. **The release commit and its tag are pushed together, or not at all.** `git push --atomic`, and
    the tag is never created locally first.
 10. **Deploy `dist/client`, and fail if it holds a `404.html`.** Pages answers an unknown path with
@@ -81,9 +85,12 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 
 ### Set it up
 
-Six things, in this order. The last column says who can do it. Where it says "owner", an agent
-cannot: the step needs the owner's Cloudflare login, a value only they may see, or a repository
-setting. Never ask for a token in chat, and never read one back.
+Six things, all of them before `deploy.yml` reaches `main`. The order among them is free: in a
+new app the first tag is pushed early, when the release files land
+([start-a-new-app.md](start-a-new-app.md) says when each is due). The last column says who can do
+it. Where it says "owner", an agent cannot: the step needs the owner's Cloudflare login, a value
+only they may see, or a repository setting. Never ask for a token in chat, and never read one
+back.
 
 | # | What | How | Who |
 | --- | --- | --- | --- |
@@ -406,9 +413,12 @@ lists.
 
 ### Limits to know
 
-Cloudflare Pages, Free plan, as read in December 2026: 20,000 files in a site, 25 MiB a file, 500
-deploys a month. The last one meets the release design: one deploy for each merge that changes the
-app. xcats made twelve in one day.
+Cloudflare Pages, Free plan, as its limits page read on 30 December 2026: 20,000 files in a site,
+25 MiB a file, 500 builds a month, and a deployment kept for 30 days or while it is among the 100
+most recent. The page speaks of the builds Pages runs itself on a push to a connected repository.
+It does not say whether an upload by wrangler, which is what this workflow does, counts as one.
+Plan as if it does: the release design makes one deploy for each merge that changes the app, and
+xcats made twelve in one day.
 
 ### What was set aside
 

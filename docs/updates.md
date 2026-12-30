@@ -308,8 +308,9 @@ while `asked` is ahead of `answered`.
 Load-bearing:
 
 - **"Update now" saves the new version as seen before it reloads** (`saveLastVersion` in
-  `UpdatePrompt`). The user has just read those notes; without the save they come up again after
-  the reload.
+  `UpdatePrompt`), when the notes had loaded. The user has just read those notes; without the
+  save they come up again after the reload. When they had not loaded, nothing is saved, and
+  `WhatsNew` shows them after the reload: the user has not read them yet.
 - **`WhatsNew` saves the version only after the quiet moment.** An app closed before the sheet
   could open tells it at the next launch.
 - **It loads notes up to `APP_VERSION` and not past it.** A newer deploy is the prompt's to offer.

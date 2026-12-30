@@ -20,9 +20,9 @@ Starter uses [i18next](https://www.i18next.com) and `react-i18next`. English is 
 
 ## Keys
 
-- **Nested by screen, named for what the text does**, not for what it says: `items.empty`, `menu.info.versionLabel`. A key called `noItemsYet` is wrong the day the text changes.
+- **Nested by screen, named for what the text does**, not for what it says: `items.empty`, `menu.info.version`. A key called `noItemsYet` is wrong the day the text changes.
 - The top-level groups are fixed, in this order: `common`, `nav`, `home`, `items`, `menu`, `confirm`, `update`, `install`, `landing`, `error`. A new area adds its group to `GROUPS` in `scripts/i18n/__tests__/locales.test.ts`, so a typo can't start a second group for the same screen.
-- `common` is for words several areas use with the same meaning (`common.back`, `close`, `cancel`, `done`, `delete`, `keepIt`, `keepThem`). When unsure, use your own group: the same English word can need two translations.
+- `common` is for words several areas use with the same meaning (`common.back`, `close`, `done`, `delete`, `keepIt`, `keepThem`). When unsure, use your own group: the same English word can need two translations.
 - **Never build a key from pieces** (`t('menu.' + id)`): the checks can't see it and the types can't either. Use a table of whole keys (below).
 - `_` is reserved for plurals. Don't use it in a name.
 
@@ -124,7 +124,7 @@ If two branches change `ui.json`, keep both sides of the conflict, then run `pnp
 2. Run `pnpm i18n:sync` to create its file.
 3. Translate it.
 4. Run `pnpm i18n:check` and `pnpm test`, then look at each screen in a dev build.
-5. Have a fluent reader check it, and change `draft` to `ready`.
+5. Tell the owner it is a draft and what a fluent reader should check. It becomes `ready` when one has, and the owner says so: don't make that change on your own.
 
 A `draft` language is in dev builds only: production neither offers nor detects it. With one language to offer, the Menu has no Language row and `/menu/language` goes back to the Menu. List a language with two scripts by its script (`zh-Hans`), see `closestLanguage` in `available.ts`.
 

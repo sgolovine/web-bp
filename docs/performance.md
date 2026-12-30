@@ -17,8 +17,10 @@ when you change the probe or the scoring, and when you build anything that anima
 can grow, heavy work for each item, or a full-screen flow that waits for something. Also when the
 owner says it drops frames or froze on their phone.
 
-The gate is an extra: the owner asked for it by name, an app works without it, and a first version
-of an app can take it up when there is something worth timing.
+The gate is the last pattern a new app takes up (step 15 in
+[start-a-new-app.md](start-a-new-app.md)), and nothing else waits for it. The owner asked for it
+by name; an app works and deploys without it, and it has something to time only once there are
+screens.
 
 **What is proven and what is not.** The gate runs in headless Chromium on a desktop, at a phone's
 screen size. It was run on the reference app in a scratch repository: every journey passed, the
@@ -69,9 +71,11 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 12. **No `backdrop-filter` over anything that animates, and none behind a full-screen cover.**
     WebKit redraws the blur on every frame that something under it changes.
 13. **What is covered stops.** When a full-screen cover is up, hide or pause the page behind it.
+    Nobody sees it, and its animations still take their share of every frame.
 14. **Never write, on every frame, a custom property that a paint property depends on.** Each
     write restyles and repaints. Move things with `transform`.
-15. **No `filter: drop-shadow` on an element that moves.** Use a plain `box-shadow`.
+15. **No `filter: drop-shadow` on an element that moves.** Use a plain `box-shadow`. It was one
+    of four causes of a drag at 7 frames a second in WebKit that Chromium did not show.
 16. **A list that can grow is capped or virtualized, and is tried with a large save in the first
     week.** The dev tools seed one.
 17. **A list that scrolls in a region of its own gets `scrollbar-gutter: stable`.** A scrollbar that

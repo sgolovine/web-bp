@@ -90,9 +90,9 @@ rules, and they apply to you.
 - **After a Biome upgrade** run `pnpm exec biome migrate --write`, so that `$schema` in
   `biome.json` names the new version.
 - **After a Playwright upgrade** run `pnpm exec playwright install chromium`.
-- **After a UI SDK or vaul change** open every sheet, dialog and confirmation, and both Layers
-  benches on the dev tools page (`reference/src/ui/dev-layers.tsx`). The stacking of drawers and
-  dialogs is what a UI SDK release breaks first, and no automatic check covers it.
+- **After a UI SDK or vaul change** open every sheet, dialog and confirmation, and both orders of
+  the Layers bench on the dev tools page (`reference/src/ui/dev-layers.tsx`). The stacking of
+  drawers and dialogs is what a UI SDK release breaks first, and no automatic check covers it.
 - **If an install stops with `ERR_PNPM_IGNORED_BUILDS`,** a new dependency wants to run an install
   script. Decide that one package and write why beside the decision ([stack.md](stack.md)).
 

@@ -48,8 +48,7 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
    this, and each new screen had to be added to all three.
 9. **An unknown path goes Home, from the root route's `notFoundComponent`.** The host serves the app
    for every path, so the app must answer for every path. Do not add a catch-all `$.tsx` route file
-   (the kebab-case file name rule rejects it, and it is not needed) and do not use `NotFoundRoute`
-   (deprecated).
+   (it is not needed: the root route already answers) and do not use `NotFoundRoute` (deprecated).
 10. **View state that a link, Back or a reload should keep lives in validated search params.** A
     sort order, a filter, which part of a list is showing. A validator returns every key, with
     `undefined` for an invalid value and for a default. So a bad value falls back to the default
@@ -92,7 +91,9 @@ Load-bearing:
 - `tanstackStart()` comes before `viteReact()`. The Start skill in the package says so.
 - `dist/client` is the whole site. `dist/server` is also produced and is never deployed.
 
-Free to change: the port numbers, the `define` entries, the chunk settings.
+Free to change: the port numbers. Not free: the `define` entry is how the app knows its version
+(`releases-and-changelogs.md`), `chunkFileNames` names the language chunks for the service worker
+(`pwa.md`), and `chunkSizeWarningLimit` is the first bundle's alarm (`performance.md`).
 
 Three facts about the output that other guides depend on:
 
@@ -284,9 +285,12 @@ Load-bearing:
 
 - **Every redirect uses `replace: true`.** Otherwise Back lands on the old address and bounces
   forward again, and the user cannot leave.
-- **The old search param must stay in the validator.** Validation runs before `beforeLoad`. If the
-  validator drops the old key, the redirect never sees it and the old link silently shows the
-  default view. This happened in xcats.
+- **The old search param must stay in the validator.** Validation runs before `beforeLoad`, and
+  the guard then gets the old key checked and in the search's type, like any other. In xcats the
+  validator did not return it, the redirect never saw it, and the old link silently showed the
+  default view. The installed router (1.172.1) merges the validator's result over the raw search,
+  as said above, so there a key left out would reach the guard raw and outside the type. Do not
+  build on either: name the key.
 - **A guard that reads a save checks `typeof window` first.** The dev server matches routes in
   Node, which has no save; the browser runs the guard again. A guard reads the save directly
   (`loadSettings()`), because `beforeLoad` runs outside the component that shares the settings.
@@ -305,6 +309,11 @@ from what threw:
 | A screen (`/items`), while rendering or because its chunk did not load | The error screen between the app's bars. The header and the section links still work |
 | The shell (`App`, the `_app` layout) | The error screen in place of the whole app. Toasts still show |
 | Something in the root route (a gate, the first-visit page, the update prompt) | The error screen alone in the document. The stylesheet and the theme are still there, because `shellComponent` is outside the boundary |
+
+A chunk that did not load gets one try more before that. The router reloads the page by itself,
+once for each file (it keeps a mark in `sessionStorage`), and the error screen shows only when the
+file is still missing after the reload. This is read from the router's source
+(`lazyRouteComponent`, 1.172.1) and was not tried.
 
 `ErrorScreen` (`reference/src/ui/error-screen.tsx`) is built for the third row, which is the
 hardest:
@@ -371,8 +380,9 @@ full-height page's list.
 
 Every way out of a screen below a section goes through `useLeave`
 (`reference/src/ui/use-leave.ts`): history back when the router can go back, otherwise a
-`replace` navigation to the section. The second case is a deep link or a reload, where there is no
-entry to go back to. `screens.md` covers the screens that use it.
+`replace` navigation to the section. The second case is a screen opened from a link, in a new tab
+or from a bookmark, where there is no entry of the app to go back to. `screens.md` covers the
+screens that use it.
 
 ## Reference files
 

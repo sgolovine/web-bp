@@ -153,7 +153,7 @@ network for nothing but `releases.json`.
 | --- | --- |
 | `releases.json` | The running app is the old version. The next version's notes can only come from the network |
 | `assets/landing-*` | The first-visit page. Whoever is past it never needs it, and if it can't be loaded the app opens in its place |
-| `assets/locale-<code>.*.js` for languages the build does not offer | A draft language is in dev builds only. Its chunk is still built, and would cost every user its download |
+| `assets/locale-<code>.*.js` for languages the build does not offer | A draft language is in dev builds, and in a build made with `VITE_DRAFT_LANGUAGES=1`, which precaches it too. In any other build its chunk is still built, and would cost every user its download |
 | `sw.js`, `workbox-*.js` | The browser keeps the worker itself |
 
 Two of those depend on file names:
@@ -304,7 +304,9 @@ Load-bearing:
   it never download it, and it is left out of the precache.
 - **A failed load of that chunk starts the app.** The `import()` has a `catch` that gives a
   component which presses Start by itself. Offline, or after a deploy replaced the file, the user
-  gets the app and not a blank page.
+  gets the app and not a blank page. That Start is saved like any other, so this user never sees
+  the page, and with it the advice to install first; on an iPhone the hint on Home is what is
+  left to say it.
 - **`Suspense` has `fallback={null}`.** Nothing flashes before the page.
 
 Where storage is blocked, `hasStarted()` is false on every visit and the page comes back each

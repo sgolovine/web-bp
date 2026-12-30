@@ -278,8 +278,9 @@ Each of these took several requests to put right. The guide named at the end hol
    that froze, dropped frames. Rule: use the patterns in [mobile-and-ios.md](mobile-and-ios.md) as
    they are, do not change one you can't test, and say in every report what was not checked on a
    device.
-2. **Updates that did not arrive.** Four reports in two weeks that an installed app kept running old
-   code. Unit tests with a fake service worker passed the whole time. Rule: the update flow in
+2. **Updates that did not arrive.** Four rounds of fixes in two weeks, each after a report that
+   an installed app kept running old code or said too little about what had changed. Unit tests
+   with a fake service worker passed the whole time. Rule: the update flow in
    [updates.md](updates.md), and its check against real builds.
 3. **Fourteen failed deploys in a row.** A deploy workflow was merged before the hosting project and
    its secrets existed, untested. It failed 14 times over eleven hours. The same thing had happened
