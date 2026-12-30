@@ -373,7 +373,7 @@ and a sheet.
 | With Reduce Motion on, every sheet still slid in and out | vaul has no reduced-motion handling, and no class can override its stylesheet | The plain CSS block in `src/css/index.css` |
 | After opening a sheet, Tab moved through the page under it | vaul leaves focus on the trigger | `autoFocus` on in the wrapper |
 | Pressing outside a confirmation opened from a drawer did nothing | The drawer was a persistent layer | The observer wrapper, not `bindPersistentLayer` |
-| A drawer over a dialog showed and could not be used; or the other way round | They were mounted apart | Rule 4 |
+| A drawer over a dialog showed and could not be used; or the other way around | They were mounted apart | Rule 4 |
 | A dialog opened too high on iPhone, partly under the status bar, its backdrop cut off | It was rendered inside a bar with `backdrop-filter` | Rule 6 (xcats PR #27) |
 | The browser's own "confirm" box in an installed app | `window.confirm()` | Rule 7 |
 | A centered popup for a question on a phone, redone as a bottom sheet four days later | An agent chose a centered dialog where the app already had a bottom sheet | Rule 8 |

@@ -23,7 +23,7 @@ export const FIRST_VISIT_CHUNK = 'assets/landing-';
  *
  * releases.json stays out of it on purpose (`json` is not in the patterns): the running app is
  * the old version, so the next one's notes must come from the network. Precached, the update
- * sheet would show the old notes for ever.
+ * sheet would show the old notes forever.
  */
 export const SW_OPTIONS: GenerateSWOptions = {
   globDirectory: SITE_DIR,

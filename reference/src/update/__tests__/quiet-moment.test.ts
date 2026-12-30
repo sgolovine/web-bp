@@ -119,7 +119,7 @@ describe('quietMoment', () => {
     await vi.advanceTimersByTimeAsync(QUIET_MS);
     expect(came).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
-    // giving up afterwards does no harm
+    // giving up afterward does no harm
     controller.abort();
     expect(came).toHaveBeenCalledOnce();
   });

@@ -364,7 +364,7 @@ date.
 - **For:** a script that runs after `vite build` and writes `dist/client/sw.js` with the list of
   files to keep offline ([pwa.md](pwa.md)).
 - **Why a script:** the prerendered `index.html` is written after both Vite builds finish, so only
-  a step that runs afterwards sees the whole site.
+  a step that runs afterward sees the whole site.
 - **Set aside:** `vite-plugin-pwa`. It writes no worker in a TanStack Start build. Its issue #902
   and TanStack/router issue #4988 were both still open on 30 December 2026. Also set aside:
   `workbox-window` in the app. It stops announcing updates after the first one in a page that has
