@@ -325,7 +325,7 @@ date.
 
 ### Biome
 
-- **For:** `pnpm lint`, `pnpm format:check`, and import order (`pnpm check`). It also formats
+- **For:** `pnpm lint` and `pnpm format:check`, which also checks import order. It also formats
   Markdown and JSON and lints SVG. Three GritQL plugins in `reference/biome-plugins/` hold rules
   Biome has no setting for ([code-style.md](code-style.md)).
 - **Why:** one fast tool, and plugins that can hold the owner's own rules. xcats added it late
@@ -431,6 +431,88 @@ date.
 - **Check:** `gh release list --repo actions/checkout --limit 1`, and the same for
   `actions/setup-node`, `pnpm/action-setup` and `cloudflare/wrangler-action`. Then watch the first
   real run of each workflow in a new app.
+
+## What the scaffold gave
+
+A record to compare a fresh scaffold with ([maintaining.md](maintaining.md)). The command was
+`pnpm dlx shadcn@latest init -t start -b ui-sdk -p nova -n foo --no-monorepo --no-rtl --no-pointer
+-y`, run with `shadcn` 4.24.1 on 29 and 30 December 2026. Both runs gave the same.
+
+It made a folder `foo` with its own git repository and one commit, "feat: initial commit".
+
+`package.json`, with no `version` and no `packageManager`:
+
+```json
+{
+  "scripts": {
+    "dev": "vite dev --port 3000",
+    "generate-routes": "tsr generate",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx}\"",
+    "check": "prettier --check \"**/*.{ts,tsx,js,jsx}\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^6.0.1",
+    "@tailwindcss/vite": "^4",
+    "@tanstack/react-devtools": "latest",
+    "@tanstack/react-router": "latest",
+    "@tanstack/react-router-devtools": "latest",
+    "@tanstack/react-start": "latest",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shadcn": "^4.24.1",
+    "tailwindcss": "^4",
+    "tw-animate-css": "^1.5.0"
+  },
+  "devDependencies": {
+    "@tanstack/devtools-vite": "latest",
+    "@tanstack/eslint-config": "latest",
+    "@tanstack/router-cli": "^1.167.45",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "eslint": "^10",
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "^6.0.2",
+    "vite": "^8"
+  }
+}
+```
+
+The files, apart from `package.json` and the lockfile:
+
+```
+.cta.json  .gitignore  .npmrc  .prettierignore  .prettierrc  README.md  components.json
+eslint.config.js  pnpm-workspace.yaml  tsconfig.json  tsr.config.json  vite.config.ts
+public/favicon.ico  public/manifest.json  public/robots.txt
+src/components/ui/button.tsx  src/lib/utils.ts  src/logo.svg  src/routeTree.gen.ts
+src/router.tsx  src/routes/__root.tsx  src/routes/index.tsx  src/styles.css
+```
+
+What is in them that the tidy-up changes:
+
+| File | What it held |
+| --- | --- |
+| `.npmrc` | `legacy-peer-deps=true` |
+| `pnpm-workspace.yaml` | `allowBuilds`: `esbuild: true`, `lightningcss: true`, `unrs-resolver: true`, `msw: false` |
+| `components.json` | `"style": "ui-sdk-nova"`, `"css": "src/styles.css"`, `"utils": "@/lib/utils"` |
+| `vite.config.ts` | `plugins: [devtools(), tailwindcss(), tanstackStart(), viteReact()]` and `resolve: { tsconfigPaths: true }`. No SPA mode |
+| `src/routes/__root.tsx` | The TanStack devtools in the body; the title "TanStack Start Starter" |
+| `src/lib/utils.ts` | `export { cn } from "cn"`. Nothing imports it: `button.tsx` imports `cn` from the package |
+| `tsconfig.json` | `lib` ES2022, `types: ["vite/client"]`, `verbatimModuleSyntax: true`, `paths` with no `baseUrl`; `include` names `eslint.config.js` and `prettier.config.js` |
+
+After each install pnpm printed "Agent skills awaiting approval: @tanstack/react-router,
+@tanstack/react-start, @ui-sdk/core."
 
 ## What is moving
 
