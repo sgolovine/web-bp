@@ -79,12 +79,14 @@ function LanguageRow({
         </span>
         {children}
       </span>
-      {/* always in the row, so that it moves nothing when it shows */}
+      {/* Always in the row, so that it moves nothing when it shows. It turns only while its row
+          is loading: hidden by opacity alone, every row's would spin for as long as the screen
+          is open, also under a sheet's blur, which costs frames on a phone. */}
       <LoaderCircleIcon
         role="img"
         aria-label={loading ? t('menu.language.loading') : undefined}
         aria-hidden={!loading}
-        className={`size-4 shrink-0 text-muted-foreground motion-safe:animate-spin ${loading ? '' : 'opacity-0'}`}
+        className={`size-4 shrink-0 text-muted-foreground ${loading ? 'motion-safe:animate-spin' : 'opacity-0'}`}
       />
       <RadioGroupItem value={choice} />
     </label>

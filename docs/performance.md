@@ -283,12 +283,14 @@ The fix hid the app once the cover was up, dropped the blur behind it, moved wit
 only, and used a plain `box-shadow`. It then ran at about 50 frames a second in WebKit on Linux.
 Nobody measured it on the phone.
 
-The reference app keeps the small blur that the generated dialog and drawer overlays come with.
-Almost nothing on its pages keeps animating under an open sheet. The one exception is the Language
-screen: each row holds a spinner that always spins and is only hidden with `opacity-0`
-(`src/ui/language-list.tsx`), and that screen's info sheet and the update sheet open over it.
-Nobody has looked at that on an iPhone. If your pages animate, pause them while something is open,
-or take the blur out of the overlay.
+The reference app keeps the small blur that the generated dialog and drawer overlays come with,
+and nothing on its pages keeps animating under an open sheet. It had one such thing, and it shows
+how easily this comes in: each row of the Language screen keeps room for a spinner, so that
+nothing moves when it shows, and the spinner had its `animate-spin` class all the time and was
+only hidden with `opacity-0`. A hidden animation still runs. The class is now there only while
+that row loads (`src/ui/language-list.tsx`). To look for the same thing on a screen of yours, run
+`document.getAnimations().length` in the console while nothing should be moving. If your pages
+must animate, pause them while something is open, or take the blur out of the overlay.
 
 A related trap from the same family, in `sheets-and-dialogs.md`: a dialog rendered inside an
 element with `backdrop-filter` is placed wrongly on iOS.
