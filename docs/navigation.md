@@ -66,6 +66,13 @@ Screens below a section (the back arrow, the cross) are in `screens.md`. Routes 
 17. **No `backdrop-filter` on the bar or the header.** Their backgrounds are opaque. On iOS a
     dialog rendered inside an ancestor with `backdrop-filter` opened in the wrong place, and a blur
     over moving content cost frames.
+18. **A first section that will have screens below it gets a path of its own, and `/` redirects to
+    it.** A link is lit on the paths under its own, and no path is under `/` in that sense: a Home
+    at `/` goes dark on `/counters/abc`, and rule 6 is broken. A section at `/` is for a hub with
+    no screen under its path, as the reference's Home and lembrar's are. xcats gave every section
+    a path and redirected `/`. Decide it in the plan: a path that shipped has to keep working. This
+    is the default until the owner confirms it ([maintaining.md](maintaining.md), "Waiting for
+    the owner").
 
 ## How it works
 
@@ -92,6 +99,8 @@ export const SECTIONS: readonly Section[] = [
 - `countLabel` is the key of the words that go with a count, for a screen reader. Any section can
   have one. It must be a plural that says the count (`nav.itemsOpen` is ", {{count}} to do"); the
   type accepts any key, so the test below reads each label with a count of 3 and looks for the 3.
+  An app whose sections count nothing leaves the counts out whole: the field, the `counts` prop
+  of the bar and the drawer, the badge and that test case.
 
 Three helpers in `reference/src/ui/util/sections.ts` read the table: `sectionOfPath` (which section
 a path belongs to), `isBelowSection` (whether the path is a screen below a hub) and `sectionTitle`
@@ -190,15 +199,41 @@ lit only while the URL holds the same values. That last part, and that an exact 
 `includeSearch: false` goes dark on `/?x=1`, is read from the router's source
 (`resolveIsActive` in `@tanstack/react-router`), not tried.
 
-**Not covered: a section at `/` with screens below it.** A link is lit on paths under its own, and
-nothing is under `/` in that sense, so on `/counters/abc` a Home at `/` is dark and rule 6 is
-broken. The reference never meets it: its Home has no screen below. A trial app did, and set
-`aria-current` on the section links by hand for that one case, from the section the path belongs
-to (`sectionOfPath` already knows it), which goes against rule 5 in letter. The other ways are a
-first section with a path of its own (`/counters`, with `/` redirecting there, as xcats had) or
-screens below Home that live under another section's path. Which one the pattern should be is not
-decided; it is on the owner's list in [maintaining.md](maintaining.md). Until then say in your
-plan which you take.
+### When the first section has screens below it
+
+Rule 18. The reference's Home has none: its big button leads to `/items/new`, which lights Items.
+An app whose first section is a list with a screen for each entry is the other case, and a common
+one. Its first section gets a path, and `src/routes/_app/index.tsx` only redirects:
+
+```tsx
+import { createFileRoute, redirect } from '@tanstack/react-router';
+
+/** `/` has no section of its own: it goes to the first one. */
+export const Route = createFileRoute('/_app/')({
+  beforeLoad: () => {
+    // replace: Back must not land on `/` and bounce forward again
+    throw redirect({ to: '/counters', replace: true });
+  },
+});
+```
+
+What goes with it:
+
+- The section's row in `SECTIONS` has `to: '/counters'`, and its screens live under that path
+  (`/counters/$counterId`). No row has `to: '/'`, so `activeOptions` gives every link
+  `exact: false`, and the router lights the first section on its sub-screens as on any other.
+  Nothing sets `aria-current` by hand.
+- `notFoundComponent` in the root route goes straight there: `<Navigate to="/counters" replace />`.
+- The manifest's `start_url` and `id` stay `/` ([pwa.md](pwa.md)). The installed app opens at `/`
+  and the redirect takes it on; `id` never changes.
+- `sectionOfPath` needs no change: a path it does not know still belongs to the first section.
+
+This is xcats' route file, with its section's name changed; xcats ran it in TanStack Start's SPA
+mode with `start_url` at `/` and the unknown-path redirect above. The reference has no such route
+at `/`, so its checks do not cover it. The same `beforeLoad` form is the reference's moved-screen
+route, `src/routes/_app/menu_.theme.tsx`, which they do cover. The trial app met this case before
+the rule existed and set `aria-current` by hand; that is the way not to take, because it leaves
+two things deciding which link is lit.
 
 ### The space the bar takes
 
@@ -305,18 +340,23 @@ breakpoint.
 
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `src/ui/const/sections.ts`, `src/ui/types/sections.ts` | The table and its type |
-| `src/ui/util/sections.ts` | Section of a path, below a section, the name on screen |
-| `src/ui/section-nav.tsx` | `SectionNav` (the bar), `SectionMenu` (the drawer), `activeOptions` |
-| `src/ui/const/tap-target.ts` | `TAP_TARGET`, the four tap classes |
-| `src/ui/app.tsx` | The header, `<main>` and its padding, where the bar is left out |
-| `src/css/index.css` | `--bottom-nav-height`, `--bottom-nav-space` |
-| `src/ui/const/media.ts`, `src/ui/use-media-query.ts` | The one breakpoint |
-| `src/ui/action-bar.tsx` | A bar that sits above the bottom bar |
-| `src/components/ui/drawer.tsx` | The drawer the menu uses |
-| `src/ui/__tests__/sections.test.ts` | The limits, as a test |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `src/ui/const/sections.ts` | Changed: the rows, to your sections | The table |
+| `src/ui/types/sections.ts` | Changed: without `countLabel`, when no section counts anything | Its type |
+| `src/ui/util/sections.ts` | As it is | Section of a path, below a section, the name on screen |
+| `src/ui/section-nav.tsx` | Changed: without the counts, when no section counts anything | `SectionNav` (the bar), `SectionMenu` (the drawer), `activeOptions` |
+| `src/ui/const/tap-target.ts` | As it is | `TAP_TARGET`, the four tap classes |
+| `src/ui/app.tsx` | As a model | The header, `<main>` and its padding, where the bar is left out |
+| `src/css/index.css` | As it is | `--bottom-nav-height`, `--bottom-nav-space` |
+| `src/ui/const/media.ts`, `src/ui/use-media-query.ts` | As it is | The one breakpoint |
+| `src/ui/action-bar.tsx` | As it is | A bar that sits above the bottom bar |
+| `src/components/ui/drawer.tsx` | As it is | The drawer the menu uses |
+| `src/components/ui/badge.tsx` | Not taken: `shadcn add` writes yours | The count on a bar item |
+| `src/ui/__tests__/sections.test.ts` | Changed: the names of your sections | The limits, as a test |
 
 ## What broke before
 
@@ -328,6 +368,7 @@ breakpoint.
 | `!important` warnings from the linter on every pull request | Bar styles fighting a copied tab-trigger class | Rule 16 |
 | A dialog opened too high, partly under the status bar, on iPhone | It was rendered inside a bar with `backdrop-filter` | Rule 17 |
 | A new section missing from one of the places that listed sections | No table | Rule 1 |
+| The first section's link was dark on that section's own sub-screens | The section was at `/`, and no path is below `/` for the router's active check | Rule 18: a path of its own, `/` redirects |
 | The desktop navigation was rebuilt three times in two weeks (sidebar, drawer, renamed item) | Its shape was never settled with the owner | Rule 14 is the settled answer. For anything beyond it, ask the owner before building |
 
 ## What to re-check because tools change
@@ -364,6 +405,8 @@ breakpoint.
 - The fixed position, the height variable and the left and right safe areas: lembrar.
 - The sections table, `--bottom-nav-space` beside `--bottom-nav-height`, and `exact` for `/`: new in
   the reference app. xcats had no section at `/` and used `exact: false` throughout.
+- Rule 18 and the redirect at `/`: xcats' `src/routes/_app/index.tsx`. Made a rule after the trial
+  port of 30 December 2026, whose list was at `/` with a screen below it.
 - The left drawer on desktop: xcats PR #59; "Settings" there: xcats PR #88. Confirmed by the owner
   for new apps.
 - The gap under the bar: xcats PR #25 (wrong diagnosis) and PR #31 (the fix).
