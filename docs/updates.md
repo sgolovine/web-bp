@@ -333,8 +333,9 @@ Load-bearing:
 
 - **Once "Update now" is pressed, both buttons are disabled and the sheet cannot be closed.** The
   reload is on its way and closing would not stop it.
-- **The version badges carry words for a screen reader** ("You have 0.4.2, the update is 0.6.0").
-  The arrow alone says nothing to one.
+- **The version badges carry words for a screen reader:** "You have 0.4.2" in the first and "the
+  update is 0.6.0" in the second. The arrow alone says nothing to one. No screen reader was run,
+  so how the two are read together was not heard.
 - **The notes scroll inside the sheet and the buttons stay in view,** with the bottom safe area
   added to the footer on phones.
 - **The icon is `/pwa-192x192.png`,** which is precached, so the sheet is whole offline.

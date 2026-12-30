@@ -162,7 +162,7 @@ function Versions({
     );
   }
   // Two badges and an arrow say it to the eye; the words are there for a screen reader, which
-  // hears "You have 0.4.2, the update is 0.6.0".
+  // gets "You have 0.4.2" and then "the update is 0.6.0".
   const words = <span className="sr-only" />;
   return (
     <span className="flex items-center gap-2 tabular-nums">
