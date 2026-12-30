@@ -288,15 +288,22 @@ Free to change: the words, the radius, whether the acting answer is styled `dest
 
 ### The switch for each confirmation
 
-A confirmation is identified by a `ConfirmId`. Adding one touches five places, and the types point
-at each one you miss:
+A confirmation is identified by a `ConfirmId`. Adding one starts in one place, and the type
+checker then points at each of the others:
 
-1. The `ConfirmId` union in `reference/src/store/types/settings.ts`.
-2. `CONFIRM_IDS` in `reference/src/store/const/settings.ts`: the order of the switches.
-3. `DEFAULT_SETTINGS.confirm` in the same file: `true`.
-4. `CONFIRM_WORDS` in `reference/src/ui/const/confirm.ts`: the keys of the switch's name and note.
+1. `CONFIRM_IDS` in `reference/src/store/const/settings.ts`: the list, in the order of the
+   switches. Add the new id here. The type `ConfirmId`
+   (`reference/src/store/types/settings.ts`) is made from this list,
+   `(typeof CONFIRM_IDS)[number]`, so there is no second list to forget.
+2. `DEFAULT_SETTINGS.confirm` in the same file: `true`. A missing id is a type error.
+3. `CONFIRM_WORDS` in `reference/src/ui/const/confirm.ts`: the keys of the switch's name and note.
    It is checked with `satisfies Record<ConfirmId, …>`, so a missing id is a type error.
-5. The texts in the English locale file (see `i18n.md`).
+4. The texts in the English locale file (see `i18n.md`). The two keys are typed, so a key that
+   is not in the file is a type error too.
+
+Load-bearing: the type comes from the list, not the list from the type. With the union written
+out and the list typed `readonly ConfirmId[]`, as it was here at first, an id added to the union
+and left out of the list compiled, got no switch, and asked first for good.
 
 The Confirmations screen (`reference/src/ui/confirmations.tsx`) maps `CONFIRM_IDS` to switch rows
 and needs no change. The settings loader treats a confirmation as off only when the save says
@@ -328,7 +335,9 @@ Calling one: `toast('…')`, `toast.success('…')`, `toast.error(title, { id, d
 - A change that did not reach storage (`reference/src/ui/use-save-failed.ts`). It can happen on any
   screen, it is said once, and it stays until closed (`duration: Number.POSITIVE_INFINITY`). See
   `state-and-storage.md`.
-- "Updated to version X" after an update that went in without a prompt.
+- "Starter was updated to 0.2.0", after an update that went in without a prompt, and only
+  when that version has no user notes or they could not be loaded
+  (`reference/src/ui/whats-new.tsx`). With notes, the update sheet shows them. See `updates.md`.
 - A result on the dev tools page.
 
 What a toast is not for: confirming an action the screen already shows, anything the user must

@@ -1,7 +1,11 @@
 import type { LanguageChoice } from '../../i18n/languages';
+import type { CONFIRM_IDS } from '../const/settings';
 
-/** An action that asks before it happens, unless the user turns its confirmation off. */
-export type ConfirmId = 'deleteItem' | 'deleteDone' | 'discardDraft' | 'devTools';
+/**
+ * An action that asks before it happens, unless the user turns its confirmation off. One of
+ * `CONFIRM_IDS`: add a new one to that list.
+ */
+export type ConfirmId = (typeof CONFIRM_IDS)[number];
 
 /** The user's settings, persisted in localStorage (`settings.ts`). */
 export interface Settings {

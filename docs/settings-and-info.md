@@ -161,12 +161,12 @@ are made, and how the choice is on the page before the first paint, is in `styli
 
 Load-bearing:
 
-- **The list is the source.** A new confirmation gets its switch by being added to `ConfirmId`
-  and `CONFIRM_IDS` (`src/store/types/settings.ts`, `src/store/const/settings.ts`). The types then
-  demand its label and note in `src/ui/const/confirm.ts`, and its default in `DEFAULT_SETTINGS`.
-  `CONFIRM_IDS` is the one place nothing checks: it is typed as a list of ids, not as all of them.
-  Leave the new id out and there is no switch, the loader drops the id, and the action asks first
-  for good.
+- **The list is the source.** A new confirmation gets its switch by being added to `CONFIRM_IDS`
+  (`src/store/const/settings.ts`). The type `ConfirmId` is made from that list
+  (`src/store/types/settings.ts`), so the types then demand its default in `DEFAULT_SETTINGS` and
+  its label and note in `src/ui/const/confirm.ts`. Keep it that way round. With the type written
+  out and the list beside it, an id left out of the list has no switch, the loader drops it, and
+  the action asks first for good, with nothing red.
 - **Every one starts on.**
 - **The switch for the dev tools question is in the same list.** It is a confirmation like the
   others.
