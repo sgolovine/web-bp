@@ -19,14 +19,16 @@ installed app does with a new deploy is in `updates.md`.
 
 **Do the setup outside the repository first.** The deploy needs a hosting project, two secrets, one
 variable and one git tag that no pull request can create. Both source apps merged the workflow
-before those existed, and both got a wall of failed runs: 14 in a row in xcats, 18 in lembrar,
-where the owner asked twice why builds were failing. "Set it up" below is written to be handed to
-the owner. It comes before the workflow file reaches `main`.
+before those existed, and both got a wall of failed runs: 18 in lembrar, where the owner asked twice
+why builds were failing, and 14 in a row in xcats, where the action's own install of wrangler failed
+first and the missing setup would have failed next. "Set it up" below is written to be handed to the
+owner. It comes before the workflow file reaches `main`.
 
 **What is proven and what is not.** Nobody has run either workflow of the reference app on GitHub,
-and nobody has deployed it to Cloudflare. What was checked: the YAML parses, every shell step
-passes `shellcheck` and runs under bash against a scratch repository with a bare remote
-(`scripts/release/__tests__/workflow.test.ts`), the deploy command's flags exist in the installed
+and nobody has deployed it to Cloudflare. What was checked: the YAML parses, the scripts pass
+`shellcheck`, the four multi-line scripts of `deploy.yml` run under bash against a scratch
+repository with a bare remote (`scripts/release/__tests__/workflow.test.ts`), no `run:` line of
+either file holds a `${{ }}` expression, the deploy command's flags exist in the installed
 wrangler, and the built site was served by wrangler's local Pages emulator with the real
 `_headers`. In xcats the deploy workflow had 60 successful runs and no failure once it was set
 up. "The first real run" below lists what to watch.
@@ -88,7 +90,7 @@ setting. Never ask for a token in chat, and never read one back.
 | 2 | A Cloudflare API token | Dashboard, My Profile, API Tokens, Create Token, Create Custom Token. Permission: **Account, Cloudflare Pages, Edit**. Account resources: include their account. Cloudflare shows the token once | Owner |
 | 3 | The token and the account id as repository secrets | `gh secret set CLOUDFLARE_API_TOKEN` and `gh secret set CLOUDFLARE_ACCOUNT_ID`. Each asks for the value at a prompt, so it stays out of the shell history. The account id is on the Workers & Pages overview page, or in `pnpm exec wrangler whoami` | Owner |
 | 4 | The project's name as a repository variable | `gh variable set CLOUDFLARE_PROJECT_NAME --body '<name>'` | Agent, with the owner's go-ahead. It is not a secret |
-| 5 | The first release tag | On the commit whose `package.json` has that version: `git tag v0.1.0`, then `git push origin v0.1.0` | Agent, with the owner's go-ahead. It is a push |
+| 5 | The first release tag | On the commit whose `package.json` has that version: `git tag v0.1.0`, then `git push origin v0.1.0`. `public/releases.json` and `CHANGELOG.md` must already hold that version: see "The first release of a new app" in `releases-and-changelogs.md` | Agent, with the owner's go-ahead. It is a push |
 | 6 | `main` accepts the workflow's push, and pull requests merge with a merge commit | Repository settings. If `main` is protected, GitHub Actions needs an exception: the release commit is pushed with the workflow's own token | Owner |
 
 Then check what can be checked without seeing a secret:
@@ -102,8 +104,11 @@ git ls-remote --tags origin 'v*'        # the first tag
 
 Only then merge `deploy.yml`. `ci.yml` needs none of this and can go in first.
 
-If the workflow is merged early anyway, its first step fails and names what is missing, and no
-release is made. That limits the damage; it is not a plan.
+If the workflow is merged early anyway, its first step fails while a secret or the variable is
+missing, names each one, and no release is made. That limits the damage; it is not a plan. Nothing
+checks for the Pages project or the tag. Without the project, a release is pushed and the deploy
+then fails, which is the state rule 2 is there to prevent. Without the tag, the Release step
+fails.
 
 What the project name does: the site is at `https://<name>.pages.dev`. `--production-branch main`
 makes a deploy with `--branch=main` the production one. Any other branch name gives a preview.
@@ -134,8 +139,9 @@ previews for pull requests.
 | --- | --- | --- |
 | `on: push: branches: [main]` | Every merge starts a run | The run itself decides whether there is anything to release |
 | `workflow_dispatch` with the boolean input `major` | A run by hand, with a checkbox for the next major version | The only way to a major version, and the way to deploy when no release is due |
-| `concurrency: group: deploy`, `cancel-in-progress: false` | One run at a time, and a running one is never cancelled | Each run may push to `main` |
-| `permissions: contents: write`, `deployments: write` | Push the release commit and tag; record a GitHub deployment | The second is for the `gitHubToken` input of the Pages action |
+| `concurrency: group: deploy`, `cancel-in-progress: false` | One run at a time, and a running one is never canceled | Each run may push to `main` |
+| `jobs: deploy:` with `runs-on: ubuntu-latest` | One job on GitHub's Linux runner | The scripts are bash |
+| `permissions: contents: write`, `deployments: write`, on the job | Push the release commit and tag; record a GitHub deployment | The second is for the `gitHubToken` input of the wrangler action |
 
 **The steps**
 
@@ -148,8 +154,12 @@ previews for pull requests.
 | "Decide whether to deploy" (`id: deploy`) | Writes `due=true` or `due=false`, and a notice when it is false | See below |
 | `pnpm install --frozen-lockfile` again | Only when due | The release step may have moved the checkout to a newer `main` with another lockfile |
 | `pnpm build` | Only when due | Builds the release commit, so the app's version is the new one |
-| "Prepare the site" | Fails if `dist/client/404.html` exists; copies `infra/pages/_headers` to `dist/client/_headers` | Rule 10 |
-| "Deploy to Cloudflare Pages" | `cloudflare/wrangler-action@v4` with `apiToken`, `accountId`, `gitHubToken` and the command below | No `wranglerVersion` (rule 6) |
+| "Prepare the site" | Only when due. Fails if `dist/client/404.html` exists; copies `infra/pages/_headers` to `dist/client/_headers` | Rule 10 |
+| "Deploy to Cloudflare Pages" | Only when due. `cloudflare/wrangler-action@v4` with `apiToken`, `accountId`, `gitHubToken` and the command below | No `wranglerVersion` (rule 6) |
+
+"Only when due" is `if: steps.deploy.outputs.due == 'true'`, written on each of the last four
+steps. Leave it off "Prepare the site" and that step fails at `cp` on every run without a release,
+since nothing was built.
 
 ```yaml
 command: pages deploy dist/client --project-name=${{ vars.CLOUDFLARE_PROJECT_NAME }} --branch=${{ github.ref_name }}
@@ -165,7 +175,8 @@ env:
   MAJOR: ${{ inputs.major && github.run_attempt == 1 }}
 ```
 
-Its script sets the commit author to GitHub's Actions bot and then tries up to three times:
+Its script sets the commit author to GitHub's Actions bot, puts `--major` into the array `flags`
+when `MAJOR` is `true`, and then tries up to three times:
 
 1. `git fetch --tags origin main` and `git reset --hard origin/main`. The release is worked out
    from `main` as it is now, never from the commit that started the run.
@@ -215,20 +226,22 @@ covers every merge, in one release in place of two.
 
 A workflow cannot be run before it is on GitHub, so the reference tests what it can:
 
-- **Each `run:` script is read out of the YAML and run with bash** in a scratch repository with a
-  bare remote (`scripts/release/__tests__/workflow.test.ts`, with helpers in
-  `scripts/release/__tests__/util/workflow.ts`). The cases: the release commit and tag are pushed
+- **The four multi-line scripts of `deploy.yml` are read out of the YAML and run with bash** in a
+  scratch repository with a bare remote (`scripts/release/__tests__/workflow.test.ts`; the YAML
+  reader is `scripts/release/__tests__/util/workflow.ts` and the scratch repository is
+  `scripts/release/__tests__/util/scratch.ts`). The one-line steps and `ci.yml` are not run. The
+  cases: the release commit and tag are pushed
   and the version is passed on; a rerun makes no second release and the deploy is still due;
   nothing is pushed for a docs-only merge; the release is worked out again when `main` moved, and
   the lost try leaves no tag; a major release; a broken notes file fails and pushes nothing; and
   the three small steps ("Check the setup", "Decide whether to deploy", "Prepare the site").
-- **One test fails if any script holds `${{`** (rule 8). That is what makes the first point
-  possible.
+- **One test fails if any `run:` line of either workflow holds `${{`** (rule 8). That is what
+  makes the first point possible.
 - **By hand:** parse the YAML, run `shellcheck` on the scripts, and read
   `pnpm exec wrangler pages deploy --help` for the flags the command uses.
 
 What none of this can show: the triggers, the `${{ }}` expressions, the three setup actions, the
-Pages action, and whether GitHub accepts the push. Those wait for the first real run.
+wrangler action, and whether GitHub accepts the push. Those wait for the first real run.
 
 ### The first real run
 
@@ -269,7 +282,7 @@ phone in `pwa.md` and `updates.md`.
 
 ### The headers
 
-`infra/pages/_headers`, in full:
+The rules of `infra/pages/_headers`, without its comments:
 
 ```
 /assets/*
@@ -332,7 +345,7 @@ allowBuilds:
   workerd: true
 ```
 
-The Pages action looks for a wrangler in the checkout. With none, or when `wranglerVersion` asks
+The wrangler action looks for a wrangler in the checkout. With none, or when `wranglerVersion` asks
 for a version, it runs the package manager to add one. With pnpm that fails twice over: it changes
 `package.json` in CI, and pnpm stops at `workerd`'s undecided install script with
 `ERR_PNPM_IGNORED_BUILDS`. With the dev dependency the action installs nothing, and you also get
@@ -386,7 +399,7 @@ app. xcats made twelve in one day.
 | `pnpm-workspace.yaml` | `allowBuilds`, with the reason for `workerd` |
 | `package.json` | `packageManager`, the scripts CI calls, `wrangler` in `devDependencies` |
 | `.node-version` | The Node version for CI and for your machine |
-| `scripts/release/__tests__/workflow.test.ts`, `scripts/release/__tests__/util/workflow.ts` | Running the workflow's shell steps in a test |
+| `scripts/release/__tests__/workflow.test.ts`, `scripts/release/__tests__/util/workflow.ts`, `scripts/release/__tests__/util/scratch.ts` | Running the deploy workflow's scripts in a test: the cases, the YAML reader, the scratch repository |
 | `scripts/release/release.ts` | What the Release step runs |
 | `AGENTS.md`, "Releases and deploys" and "Checks" | The setup steps and the checks list an app gives its agents |
 
@@ -394,13 +407,13 @@ app. xcats made twelve in one day.
 
 | Symptom | Cause | The rule that prevents it |
 | --- | --- | --- |
-| Every deploy run failed, 14 in a row, from the merge that added the workflow. The owner noticed hours later (xcats) | The Pages action was given `wranglerVersion: "4"`, ran `pnpm add wrangler@4`, and pnpm refused `workerd`'s install script. The workflow had been merged untested | Rules 6 and 7; rule 1 |
+| Every deploy run failed, 14 in a row, from the merge that added the workflow. The owner noticed hours later (xcats) | The wrangler action was given `wranglerVersion: "4"`, ran `pnpm add wrangler@4`, and pnpm refused `workerd`'s install script. The workflow had been merged untested | Rules 6 and 7; rule 1 |
 | The next run would have failed at login anyway (xcats) | No secrets, no variable, no Pages project | Rule 1, and "Check the setup" (rule 2) |
 | 18 failed runs, and the owner asked twice why builds were failing (lembrar) | The workflow ran on every push and pull request before its inputs existed | Rule 1 |
 | The first production deploy would have failed late (lembrar) | There was no Pages project: the workflow does not create it | Step 1 of the setup |
 | The owner could not create the API token without help | The dashboard offers many permissions | Step 2 names the one: Account, Cloudflare Pages, Edit |
 | Production deploys stopped, and had not started again when this was written (lembrar) | A check of data outside the repository ran inside the deploy job and failed | Keep the deploy job to what the repository holds. A check of outside data blocks every fix behind it |
-| A waiting production run was cancelled (lembrar) | Three pushes within minutes: GitHub drops a waiting run when a newer one queues in the same group | The release is worked out from `main` as it is, so a dropped run loses nothing |
+| A waiting production run was canceled (lembrar) | Three pushes within minutes: GitHub drops a waiting run when a newer one queues in the same group | The release is worked out from `main` as it is, so a dropped run loses nothing |
 | Eleven CI runs failed, all at the format check (xcats) | Biome also formats Markdown; docs were committed unformatted | Run `pnpm format` before you commit. The release script formats what it writes |
 | The site would have been deployed from the wrong folder after the move to TanStack Start | The build writes `dist/client` and `dist/server` | Rule 10: `dist/client`, and the `404.html` guard |
 | A file was served with two `Cache-Control` values (lembrar) | Pages joins the values of every header rule that matches | Rule 12 |

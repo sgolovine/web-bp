@@ -34,8 +34,9 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 ### The gate
 
 1. **Run `pnpm perf` before you call a change to the app done.** Report the base it compared
-   with, any warning, and the path of `report.md`. Use `pnpm perf:full` for a change to shared
-   rendering, navigation or storage.
+   with, any warning, and the path of `report.md`. A warning that repeats goes at the top of your
+   report, where the owner will see it: fixing it or keeping it is their decision. Use
+   `pnpm perf:full` for a change to shared rendering, navigation or storage.
 2. **It is not in CI. Agents are the gate.** xcats first had a GitHub workflow for it, and the
    owner asked for it to be kept out of GitHub and run by agents before they finish. No reason was
    given. What the runs show: one takes minutes and two production builds, its numbers mean
@@ -53,7 +54,8 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
    more. In a shorter step one frame is worth 5 to 25 points, and two builds of the same code
    differ by more than the threshold.
 7. **A step ends on what the user would see, and its check fails if the step stops working.** Use
-   the controls a user uses. Keep setup outside the measured part.
+   the controls a user uses. Keep setup outside the measured part, and do not time the script's
+   own speed, such as its typing.
 8. **Add a journey with the feature** that brings a new interaction or a costly path. A journey
    written later measures nothing about the change that made it slow.
 9. **Check the checker.** `pnpm perf:verify` blocks a page for 200 ms and expects a warning. Run it
@@ -72,15 +74,15 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 15. **No `filter: drop-shadow` on an element that moves.** Use a plain `box-shadow`.
 16. **A list that can grow is capped or virtualized, and is tried with a large save in the first
     week.** The dev tools seed one.
-17. **A scrolling region of its own gets `scrollbar-gutter: stable`.** A scrollbar that appears
-    makes the content narrower, rows flow again, and a restored scroll position points somewhere
-    else.
+17. **A list that scrolls in a region of its own gets `scrollbar-gutter: stable`.** A scrollbar that
+    appears makes the content narrower, rows flow again, and a restored scroll position points
+    somewhere else.
 18. **Every wait has a timeout and a fallback, and every full-screen state keeps a way out.** A
     button that stays disabled until something finishes is a dead end when it never finishes.
 19. **A failed `import()` leads somewhere.** After a deploy the file an old page asks for may be
     gone.
 20. **Heavy work for each item shows a placeholder at once, runs only for what is on screen, and
-    can be cancelled.** A heavy screen that is rarely used is a lazy chunk.
+    can be canceled.** A heavy screen that is rarely used is a lazy chunk.
 21. **A component that ticks keeps its own clock.** A timer in a parent renders the whole screen
     every second.
 
@@ -95,14 +97,15 @@ git fetch origin main
 pnpm perf                                  # the quick run: journeys marked smoke, 5 pairs
 pnpm perf:full                             # every journey, 15 pairs
 pnpm perf --base <ref>                     # for a stacked branch: its parent
-pnpm perf --scenario <id> --trace          # one journey, with a Playwright trace
+pnpm perf --scenario <id> --trace          # one journey, and a trace of the candidate
 ```
 
 `scripts/perf/perf.ts`, step by step:
 
-1. It refuses to start anywhere but the repository root (`assertAtRoot`), and waits for the lock.
+1. It refuses to start anywhere but the repository root (`assertAtRoot`).
 2. The base is `git merge-base HEAD origin/main`, or of `--base`: where your branch left the base,
-   so what the base gained since is not held against you.
+   so what the base gained since is not held against you. It makes the results folder, and then
+   waits for the lock. Nothing is built or measured before it has the lock.
 3. The base is built in a clone in the temp folder (`git clone --shared --no-checkout`, then
    `pnpm install --frozen-lockfile` and `pnpm build`). It runs the base's own code and install
    scripts, so choose a base you trust.
@@ -140,14 +143,16 @@ For each step of a journey:
 
 | Metric | What it is | Judged |
 | --- | --- | --- |
-| `ms` | From the start of the action to the first frame after its check passed | Yes |
+| `ms` | From the start of the action to the first frame after its check passed. For a step that loads the document, from the start of that load | Yes |
 | `slowPercent` | The share of frames that took over 1.5 times the idle frame | Only in a step of 34 frames or more |
 | `worst` | The longest gap between two frames | No, `info` |
 | `longTasks` | Main-thread tasks of 50 ms or more | No, `info` |
 
-And for the journey as a whole, for reading only: the number of DOM nodes and the bytes of
-JavaScript loaded (`scripts/perf/read-resources.ts`). A jump in either is worth a look even when
-the times pass.
+And for the journey as a whole, for reading only: `nodes`, the number of DOM nodes, and `jsBytes`,
+the bytes of JavaScript loaded (`scripts/perf/read-resources.ts`). Both are read at the end of the
+journey. A journey with a step named `startup` also gets `startup.jsBytes`, read right after that
+step: it is what a launch downloads. A jump in any of them is worth a look even when the times
+pass.
 
 ### How a result is judged
 
@@ -171,7 +176,9 @@ with the command to replay that journey above it.
 When you get a warning:
 
 1. Reproduce it: `pnpm perf --scenario <id> --trace --base <the base from the report>`. Open the
-   trace it saves in `perf-results/` with `pnpm exec playwright show-trace <file>`.
+   trace it saves in `perf-results/` with `pnpm exec playwright show-trace <file>`. The trace is of
+   the candidate only, recorded in one more trial after the scoring, so that recording does not
+   slow what is measured.
 2. If it does not come back, say so in your report, with both results.
 3. If it does, fix it, or say why the change is worth the cost, at the top of your report. xcats
    found a real one this way: a screen went from about 45 ms to 113 ms, in every rerun. It was
@@ -210,6 +217,11 @@ How to write one, from the comment at the top of that file and what went wrong b
   can break a journey; run the gate after changing one.
 - **Setup stays outside `measure`.** Waiting for the list before the first click is not part of
   the step.
+- **A step that loads or reloads the document has its name in `FROM_NAVIGATION`**
+  (`scripts/perf/trial.ts`; today `startup` and `warm-reload`). Its clock starts with the document
+  and not with the action. Under any other name the start is read from the old document's clock,
+  and the step reports a wrong time or the run stops with "Invalid measurement". Name the first
+  cold load `startup`: that name is also what reads `startup.jsBytes`.
 - **Do not measure the script's own speed.** Typing a name came out at 130 ms or 260 ms on the
   same build, a frame or two for each key, so `new-item` types outside the measured part.
 - **`smoke: true` only for common, fast paths.** The quick run is the one every change gets.
@@ -245,8 +257,9 @@ that cannot fail is worse than none.
 - **No service worker.** It is blocked, so offline start is not timed.
 - **Slow frames are not judged in the reference's three journeys today.** Every step in them is
   shorter than 34 frames, so only time is judged. A journey with a long scroll or drag would be.
-- **JavaScript bytes are read right after startup.** After a reload the browser reports 0 for
-  files it took from its cache, so the number is recorded once, at the start.
+- **`jsBytes` is not what a launch downloads in a journey that reloads.** It is read at the end,
+  and after a reload the browser reports 0 for files it took from its cache. Read
+  `startup.jsBytes` there.
 
 One finding from running it on the reference app, left as it is: saving into a full list of 500
 items takes about half a second, with one frame gap of about 280 ms. The list is not virtualized;
@@ -269,8 +282,11 @@ only, and used a plain `box-shadow`. It then ran at about 50 frames a second in 
 Nobody measured it on the phone.
 
 The reference app keeps the small blur that the generated dialog and drawer overlays come with.
-Its pages have nothing that keeps animating under an open sheet. If yours do, pause them while
-something is open, or take the blur out of the overlay.
+Almost nothing on its pages keeps animating under an open sheet. The one exception is the Language
+screen: each row holds a spinner that always spins and is only hidden with `opacity-0`
+(`src/ui/language-list.tsx`), and that screen's info sheet and the update sheet open over it.
+Nobody has looked at that on an iPhone. If your pages animate, pause them while something is open,
+or take the blur out of the overlay.
 
 A related trap from the same family, in `sheets-and-dialogs.md`: a dialog rendered inside an
 element with `backdrop-filter` is placed wrongly on iOS.
@@ -278,7 +294,7 @@ element with `backdrop-filter` is placed wrongly on iOS.
 **The frozen app (xcats PR #85).** On the iPhone the app stopped answering and had to be killed. A
 full-screen flow had a button that was disabled until an image finished rendering, with no
 timeout and no close button. Two things could keep the render from finishing: a web worker that
-died without a word, whose promise was awaited for ever, and a lazy chunk that no longer existed
+died without a word, whose promise was awaited forever, and a lazy chunk that no longer existed
 because a deploy had replaced the files under an open app. Five versions went out that day.
 
 The fix is rules 18 and 19: unlock after five seconds, keep a way out on every full-screen state,
@@ -297,8 +313,9 @@ virtualized, and seed a large save from the dev tools in the first week (`SEED_C
 **The scrollbar and the restored scroll (xcats PR #58).** A scroller got its scrollbar only once
 the content was taller than the screen. The grid became narrower, rows flowed again, and the
 restored scroll offset pointed at other rows. Rule 17. In the reference the page itself scrolls
-on most screens; the one scroller of its own, the Items list, has `[scrollbar-gutter:stable]`
-(`src/ui/items.tsx`).
+on most screens. The one page with a scroller of its own, the Items list, has
+`[scrollbar-gutter:stable]` (`src/ui/items.tsx`). The scrolling parts of its sheets and drawers do
+not: they restore no position and hold no grid.
 
 **Noise taken for a slowdown (xcats, four threads).** Warnings that were another agent's build
 running at the same time. Rules 3 and 5.
@@ -342,14 +359,14 @@ running at the same time. Rules 3 and 5.
 | A branch compared with itself came out 85 ms slower | Two measuring runs, or a build, on the machine at once | Rule 3: the lock is inside the script |
 | A warning that was gone on the next run | Noise | Rule 5: a second batch, and `inconclusive` |
 | Slow-frame warnings on short steps, run after run, on the same code | One frame was worth more than the threshold | Rule 6: judged only from 34 frames |
-| A typing step took 130 ms or 260 ms on the same build | It timed the script's key presses | Rule 7: not measured |
-| A real slowdown, the same in every rerun, was reported and never picked up | A warning is advice, and it was one line in a long report | Rule 1: report it where it is seen; the owner decides |
+| A typing step took 130 ms or 260 ms on the same build | It timed the script's key presses | Rule 7: the script's own speed is not timed |
+| A real slowdown, the same in every rerun, was reported and never picked up | A warning is advice, and it was one line in a long report | Rule 1: at the top of the report; the owner decides |
 | The journeys broke when unrelated UI changed | They find controls by English names, and the first-visit page stood in front | `en-US`, and the "started" key in the fixture |
 | Dragging at 7 or 8 frames a second on an iPhone, smooth in Chromium | Animations under a full-screen blur; a custom property written every frame; `drop-shadow` on moving elements | Rules 12 to 15 |
-| The app froze on an iPhone and had to be killed | A full-screen state waited for ever on a worker or a chunk, with no way out | Rules 18 and 19 |
+| The app froze on an iPhone and had to be killed | A full-screen state waited forever on a worker or a chunk, with no way out | Rules 18 and 19 |
 | An 11-second cold launch with a large save | 5,000 items, each mounted with its own canvas | Rules 16 and 20 |
 | A restored scroll position pointed at other rows | A scrollbar appeared and made the content narrower | Rule 17 |
-| The JavaScript size read 0 | It was read after a reload, when the files came from the cache | Read once, right after startup |
+| The JavaScript size read 0 | It was read after a reload, when the files came from the cache | `startup.jsBytes`, read right after the `startup` step |
 
 ## What to re-check because tools change
 
@@ -372,8 +389,26 @@ Last verified here: Playwright 1.66.1 with its Chromium, Vite 8.4.6, Node 24, De
   `scripts/perf/const.ts` are too tight for it.
 - **That Vite's `preview()` with `configFile: false` still serves plain files.** The command
   `vite preview` in a TanStack Start project starts the framework's server, which is not what
-  users get. After a Vite major, open one of the two origins a run prints and check that an
-  unknown path gives the app's shell.
+  users get. A run prints no address and closes both servers at its end, so after a Vite major
+  start the same server by hand, after `pnpm build`:
+
+  ```sh
+  node --input-type=module -e "
+  import { preview } from 'vite';
+  const server = await preview({
+    configFile: false,
+    build: { outDir: 'dist/client' },
+    preview: { host: '127.0.0.1', port: 0 },
+  });
+  const [url] = server.resolvedUrls.local;
+  const shell = await (await fetch(url)).text();
+  const other = await fetch(url + 'no/such/path');
+  console.log(other.status, (await other.text()) === shell);
+  await server.close();
+  "
+  ```
+
+  It must print `200 true`: an unknown path gives the app's shell.
 - **The long-task observer.** `longTasks` comes from a `PerformanceObserver` that Chromium has. In
   another browser the column may be empty.
 - **WebKit and `backdrop-filter`.** Rule 12 is what WebKit did in December 2026. If you want a

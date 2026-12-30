@@ -5,7 +5,9 @@
 The last section of every app is the Menu. It is called "Menu" in the bottom bar on phones and
 "Settings" with a gear from `md` up. It is a hub: one row for each screen that belongs to no other
 section. In the reference app those are Appearance, Confirmations, Language, Info and, once turned
-on, Dev tools.
+on, Dev tools. The Language row shows only when a build offers two languages or more. The
+reference's second language is a draft, so its production build has no such row: look at it in
+`pnpm dev`, or build with `VITE_DRAFT_LANGUAGES=1`.
 
 Read this when you start a new app (the Menu comes with the shell), when you add a setting or a
 row to the Menu, when an action starts to ask before it happens (it needs a switch), when the
@@ -112,8 +114,10 @@ it.
 
 ### The rows
 
-All in `src/ui/rows.tsx`. The class lists and their load-bearing parts are in `screens.md`; this
-is which one to reach for.
+The row components are in `src/ui/rows.tsx`. The radio rows and the cards are written where they
+are used (`src/ui/appearance.tsx`, `src/ui/language-list.tsx`), around the `RadioGroup` from
+`src/components/ui/radio-group.tsx`. The class lists and their load-bearing parts are in
+`screens.md`; this is which one to reach for.
 
 | The setting is | Use | In the reference |
 | --- | --- | --- |
@@ -122,7 +126,7 @@ is which one to reach for.
 | One of a few that must be seen to be picked | A `RadioGroup` of cards | The themes on Appearance |
 | Something that happens at a tap | `ActionRow`: a label and a note that reports how it went, read out when it changes | The Version row, "Check for updates" |
 | A screen of its own | `HubLink` | The Menu |
-| A heading over a group of rows | `SettingsGroup` | Every settings screen |
+| A heading over a group of rows | `SettingsGroup` | Confirmations, both groups on Info, the mode on Appearance |
 
 `FactRow`, a row that only shows a fact, is in the file and has no caller today. The version was
 a fact once and became an action when the owner asked for its notes. If nothing in your app needs
@@ -160,7 +164,9 @@ Load-bearing:
 - **The list is the source.** A new confirmation gets its switch by being added to `ConfirmId`
   and `CONFIRM_IDS` (`src/store/types/settings.ts`, `src/store/const/settings.ts`). The types then
   demand its label and note in `src/ui/const/confirm.ts`, and its default in `DEFAULT_SETTINGS`.
-  You cannot add one and forget the switch.
+  `CONFIRM_IDS` is the one place nothing checks: it is typed as a list of ids, not as all of them.
+  Leave the new id out and there is no switch, the loader drops the id, and the action asks first
+  for good.
 - **Every one starts on.**
 - **The switch for the dev tools question is in the same list.** It is a confirmation like the
   others.
@@ -183,8 +189,9 @@ is in the Menu only when the build offers more than one language. Everything els
   owner's only tool, on a phone, for finding out why an update did not come. See `updates.md`.
 - **Advanced:** the dev tools switch.
 
-The lines behind Info's button say, in words for a user, how updates work: a new version downloads
-by itself, and it goes in when they choose or when the app is closed.
+The three lines behind Info's button say, in words for a user, how updates work (a new version
+downloads by itself, and it goes in when they choose or when the app is closed) and that the dev
+tools change their own save with no undo.
 
 ### Dev tools
 
@@ -203,6 +210,7 @@ with no trigger inside.
 
 ```ts
 export function requireDevTools(): void {
+  // the dev server matches routes in Node, which has no save: the browser asks again
   if (typeof window === 'undefined') {
     return;
   }
@@ -256,7 +264,9 @@ settings, with everything needed to see what the device was doing.
 
 1. Add the field to `Settings`, its default to `DEFAULT_SETTINGS`, and its repair to the loader
    (`state-and-storage.md`). An old save without the field must load.
-2. Add a setter where the app holds its settings, next to `setConfirm` and `setDevTools`.
+2. Add a setter in three places, next to `setConfirm` and `setDevTools` in each: the store function
+   in `src/store/settings.ts`, the action's type in `AppState` (`src/ui/types/app.ts`), and the
+   action itself in `src/ui/app.tsx`.
 3. Put it on a screen. A new group on an existing screen is a `SettingsGroup`. A new screen is a
    route file, a component, a `HubLink` in the Menu with a status helper, and the lines behind its
    info button.
