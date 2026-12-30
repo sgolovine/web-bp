@@ -14,6 +14,10 @@ export interface Section {
   title: ParseKeys;
   /** Another icon and name from md up, where the Menu is called Settings. */
   desktop?: { icon: LucideIcon; title: ParseKeys };
-  /** The key of the words that go with its count, for a screen reader: a badge never stands without them. */
-  countLabel?: 'nav.itemsOpen';
+  /**
+   * The key of the words that go with its count, for a screen reader: a badge never stands
+   * without them. Any section can have one. It must be a plural that says the count
+   * (`nav.itemsOpen` reads ", 3 to do"), which the type can't tell: the sections test reads each.
+   */
+  countLabel?: ParseKeys;
 }

@@ -88,21 +88,23 @@ export const SECTIONS: readonly Section[] = [
 
 - `to` is the hub. `title` is a translation key, not text (see `i18n.md`).
 - `desktop` is another icon and name from `md` up. Only the Menu uses it. The path stays `/menu`.
-- `countLabel` is the key of the words that go with a count, for a screen reader.
+- `countLabel` is the key of the words that go with a count, for a screen reader. Any section can
+  have one. It must be a plural that says the count (`nav.itemsOpen` is ", {{count}} to do"); the
+  type accepts any key, so the test below reads each label with a count of 3 and looks for the 3.
 
 Three helpers in `reference/src/ui/util/sections.ts` read the table: `sectionOfPath` (which section
 a path belongs to), `isBelowSection` (whether the path is a screen below a hub) and `sectionTitle`
 (the name, "Settings" on desktop).
 
 A test holds rule 2 and rule 3 (`reference/src/ui/__tests__/sections.test.ts`): at most five
-sections, the last one is `menu`, and each English name matches `/^\S{1,9}$/`, one word of nine
-characters at most. Keep that test, and check other languages by eye at 320px: a translation can be
+sections, the last one is `menu`, each English name matches `/^\S{1,9}$/`, one word of nine
+characters at most, and each count label says its count. Keep that test, and check other languages by eye at 320px: a translation can be
 longer.
 
 **To add a section:** add a row before the Menu, add its id to `SectionId`, add the route file
 `src/routes/_app/<name>.tsx`, add its name under `nav` in the English locale file. If it has a
-count, add a `countLabel` key (the `Section` type lists the keys allowed) and pass the number in
-`counts` from `App`. Run the tests and look at the bar at 320px. Nothing in the bar or the drawer
+count, add its words as a plural under `nav` (`nav.<name>Waiting_one`, `_other`), name that key in
+`countLabel`, and pass the number in `counts` from `App`. Run the tests and look at the bar at 320px. Nothing in the bar or the drawer
 changes.
 
 ### The bottom bar

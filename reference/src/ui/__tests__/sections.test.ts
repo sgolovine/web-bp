@@ -1,6 +1,7 @@
 import { t } from 'i18next';
 import { describe, expect, it } from 'vitest';
 import { SECTIONS } from '../const/sections';
+import type { Section } from '../types/sections';
 import { isBelowSection, sectionOfPath, sectionTitle } from '../util/sections';
 
 describe('the sections', () => {
@@ -13,6 +14,20 @@ describe('the sections', () => {
     for (const section of SECTIONS) {
       expect(t(section.title)).toMatch(/^\S{1,9}$/);
     }
+  });
+
+  it('put a count into words: each count label is a plural that says the number', () => {
+    const labels = SECTIONS.flatMap((section) => section.countLabel ?? []);
+    expect(labels).toContain('nav.itemsOpen');
+    for (const label of labels) {
+      expect(t(label, { count: 3 })).toContain('3');
+    }
+  });
+
+  it('can have a count in any section: the label is any key, not the one of Items', () => {
+    // `satisfies` is the test: `pnpm typecheck` fails here if the type narrows again
+    const counted = { ...SECTIONS[0], countLabel: 'home.status' } satisfies Section;
+    expect(t(counted.countLabel, { count: 2 })).toBe('2 items to do');
   });
 });
 
