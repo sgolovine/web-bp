@@ -115,29 +115,36 @@ until the decision is made.
 What to do: decide that one package, and write down why.
 
 ```sh
-pnpm approve-builds workerd      # yes for this package; it runs the script now
-pnpm install --frozen-lockfile   # must exit 0: this is what CI runs
+pnpm approve-builds workerd        # yes for this package; it runs the script now
+pnpm approve-builds '!@swc/core'   # no for this one
+pnpm install --frozen-lockfile     # must exit 0: this is what CI runs
 ```
 
-pnpm 12.15.0 records the decision in `pnpm-workspace.yaml` as:
+pnpm 12.15.0 records each decision in `pnpm-workspace.yaml` under `permissions`:
 
 ```yaml
 permissions:
+  '@swc/core':
+    build: false
   workerd:
     build: true
 ```
 
-The scaffold and the reference app write the same decision in another form, `allowBuilds`, which
-pnpm 12.15.0 accepts as well (a clean `pnpm install --frozen-lockfile` passed with each form):
+The scaffold writes its own two decisions in an older form, `allowBuilds`, and pnpm 12.15.0 reads
+both forms from one file:
 
 ```yaml
 allowBuilds:
   esbuild: true
   lightningcss: true
-  workerd: true
 ```
 
-Use the form your pnpm writes. Decisions made so far, and why:
+So a new app's file has both blocks, and so has `reference/pnpm-workspace.yaml`: the scaffold's
+two under `allowBuilds`, and every decision made since under `permissions`, beside the
+`skills: false` entries of rule 3. Leave each where it was written. A clean
+`pnpm install --frozen-lockfile` passed with that file, and stopped with `ERR_PNPM_IGNORED_BUILDS`
+when the `workerd` entry or the `@swc/core` entry was taken out. Add a comment above each
+decision that says why. Decisions made so far:
 
 | Package | Decision | Why |
 | --- | --- | --- |
@@ -527,7 +534,7 @@ The short list to look at first when something does not match a guide.
 | Cloudflare | New projects are pointed to Workers static assets | Stay on Pages until the owner decides |
 | vaul | No release since December 2024; marked unmaintained | Keep it behind the one wrapper, so it can be replaced in one file |
 | The scaffold | It ships ESLint, Prettier, devtools, TypeScript 6 and `"latest"` ranges | Tidy it ([start-a-new-app.md](start-a-new-app.md)). Expect the list to change |
-| pnpm | 12.31.0 is out; 12.15.0 is pinned. `approve-builds` writes its decisions under `permissions`, the scaffold under `allowBuilds` | Either form works on 12.15.0. Use the one your pnpm writes |
+| pnpm | 12.31.0 is out; 12.15.0 is pinned. `approve-builds` writes its decisions under `permissions`, the scaffold under `allowBuilds` | Both forms work in one file on 12.15.0, and the reference has both. Leave each decision where pnpm or the scaffold wrote it |
 | The registry | In one day: `lucide-react` 1.97.0, `i18next-cli` 1.100.1, `tsx` 4.23.18 | Expected. Take what pnpm allows |
 
 ## What was run

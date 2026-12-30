@@ -1,21 +1,26 @@
 # One project, no workspace packages.
 packages: []
 
-# pnpm refuses an install script that has no decision here, also in CI. Decide each one.
+# pnpm refuses an install script that has no decision in this file, also in CI. Decide each one.
+# The scaffold wrote these two in this form.
 allowBuilds:
-  # i18next-cli's parser: its install script only checks for the binary pnpm already installed
-  "@swc/core": false
   esbuild: true
   lightningcss: true
-  # wrangler's local runtime. The deploy action uses the repo's own wrangler, so its install
-  # must pass under --frozen-lockfile: left undecided, this one entry failed every deploy.
-  workerd: true
 
-# The agent skills these packages ship are read from node_modules (see AGENTS.md), not linked into the repo.
+# The form `pnpm approve-builds <package>` and `pnpm approve '!<package>'` write: `build` is an
+# install script, `skills` the agent skills a package ships.
 permissions:
+  # i18next-cli's parser: its install script only checks for the binary pnpm already installed
+  "@swc/core":
+    build: false
+  # The skills of these three are read from node_modules (see AGENTS.md), not linked into the repo.
   "@tanstack/react-router":
     skills: false
   "@tanstack/react-start":
     skills: false
   "@ui-sdk/core":
     skills: false
+  # wrangler's local runtime. The deploy action uses the repo's own wrangler, so its install
+  # must pass under --frozen-lockfile: left undecided, this one entry failed every deploy.
+  workerd:
+    build: true

@@ -54,8 +54,9 @@ reference app's `package.json` or lockfile (see `start-a-new-app.md`).
 6. **`wrangler` is a dev dependency, and the action is given no `wranglerVersion`.** The action
    then uses the installed copy. Asked for a version, it installs one itself with pnpm, and pnpm
    refuses the install script of `workerd`. That was the 14 failed deploys.
-7. **Every install script has a decision in `allowBuilds`.** pnpm 12 fails the install otherwise,
-   also under `--frozen-lockfile` in CI.
+7. **Every install script has a decision in `pnpm-workspace.yaml`.** pnpm 12 fails the install
+   otherwise, also under `--frozen-lockfile` in CI. `pnpm approve-builds` writes it under
+   `permissions`, as `build: true` or `build: false` ([stack.md](stack.md), rule 2).
 8. **A step's script holds no `${{ }}`.** Values reach it through `env`. The script is then plain
    bash that a test can run, and a branch name can never become shell code.
 9. **The release commit and its tag are pushed together, or not at all.** `git push --atomic`, and
@@ -123,7 +124,7 @@ makes a deploy with `--branch=main` the production one. Any other branch name gi
 | `actions/checkout@v7` with `fetch-depth: 0` | The whole history and the tags | The notes check compares the branch with where it left its base. A shallow clone has no such commit |
 | `pnpm/action-setup@v6` with `cache: true`, before `setup-node` | Installs the pnpm named in `packageManager` and caches the store | No version in the workflow to drift from `package.json` |
 | `actions/setup-node@v7` with `node-version-file: .node-version` | Installs the Node the repository names | Rule 13 |
-| `pnpm install --frozen-lockfile` | Installs exactly the lockfile | Fails when the lockfile is behind `package.json`, or an install script has no `allowBuilds` decision |
+| `pnpm install --frozen-lockfile` | Installs exactly the lockfile | Fails when the lockfile is behind `package.json`, or an install script has no decision in `pnpm-workspace.yaml` |
 | "User notes": `if: github.event_name == 'pull_request'`, `env: BASE: origin/${{ github.base_ref }}`, `pnpm release:check --base "$BASE"` | Fails a pull request that changes the app and adds no user notes | It is the first check. Only on pull requests: on `main` there is no base to compare with |
 | "Lint", "Format", "Typecheck", "Languages", "Test" | `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm i18n:check`, `pnpm test` | One named step each, so the run shows which check failed |
 | "Build": `pnpm build` | The production build, with the service worker step | Rule 3. xcats' CI had no build |
@@ -257,7 +258,7 @@ On the first pull request:
       saves a cache.
 - [ ] `actions/setup-node@v7` reads `.node-version`.
 - [ ] `pnpm install --frozen-lockfile` passes. If it stops with `ERR_PNPM_IGNORED_BUILDS`, a
-      package has no `allowBuilds` decision.
+      package has no decision in `pnpm-workspace.yaml`.
 - [ ] "User notes" finds `origin/<base>` and passes or fails for the right reason.
 
 On the first merge that changes the app:
@@ -344,8 +345,9 @@ failed `import()` must lead somewhere.
 `wrangler` is in `devDependencies`, and `pnpm-workspace.yaml` decides `workerd`'s install script:
 
 ```yaml
-allowBuilds:
-  workerd: true
+permissions:
+  workerd:
+    build: true
 ```
 
 The wrangler action looks for a wrangler in the checkout. With none, or when `wranglerVersion` asks
@@ -428,7 +430,7 @@ app. xcats made twelve in one day.
 | `.github/workflows/ci.yml` | The checks |
 | `.github/workflows/deploy.yml` | Setup check, release, the decision, build, deploy |
 | `infra/pages/_headers` | The cache rules |
-| `pnpm-workspace.yaml` | `allowBuilds`, with the reason for `workerd` |
+| `pnpm-workspace.yaml` | The install script decisions, with the reason for `workerd` |
 | `package.json` | `packageManager`, the scripts CI calls, `wrangler` in `devDependencies` |
 | `.node-version` | The Node version for CI and for your machine |
 | `scripts/release/__tests__/workflow.test.ts`, `scripts/release/__tests__/util/workflow.ts`, `scripts/release/__tests__/util/scratch.ts` | Running the deploy workflow's scripts in a test: the cases, the YAML reader, the scratch repository |

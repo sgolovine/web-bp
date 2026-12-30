@@ -124,7 +124,7 @@ Every text a user can read is translated: `t('items.empty')`, with the English i
 
 ## Dependencies
 
-pnpm, with the version pinned in `packageManager`; Node 24 (`.node-version`). pnpm refuses an install script that has no decision under `allowBuilds` in `pnpm-workspace.yaml`: decide each one there, with a word on why. If pnpm refuses a version as too new, take the newest one it allows; don't turn the rule off. `@biomejs/biome` is pinned exactly, since its version is also in `biome.json`'s `$schema`.
+pnpm, with the version pinned in `packageManager`; Node 24 (`.node-version`). pnpm refuses an install script that has no decision in `pnpm-workspace.yaml`: decide each one, with a word on why beside it. `pnpm approve-builds <package>` writes a yes and `pnpm approve-builds '!<package>'` a no, as `build: true` or `build: false` under `permissions`; the two entries under `allowBuilds` are the scaffold's, in an older form that works as well. If pnpm refuses a version as too new, take the newest one it allows; don't turn the rule off. `@biomejs/biome` is pinned exactly, since its version is also in `biome.json`'s `$schema`.
 
 ## Offline and the service worker
 
@@ -184,7 +184,7 @@ The deploy workflow needs these once, outside the repository. Do them before the
 5. **The first release tag**, on the commit whose `package.json` has that version: `git tag v0.1.0`, then `git push origin v0.1.0`. `public/releases.json` and `CHANGELOG.md` already hold that version.
 6. **`main` must accept the workflow's push.** The release commit is pushed with the workflow's own token, so a rule that protects `main` needs an exception for GitHub Actions.
 
-`wrangler` is a dev dependency on purpose: the deploy action uses the one it finds and otherwise installs its own, which pnpm refuses. That is also why `workerd` has an entry under `allowBuilds`.
+`wrangler` is a dev dependency on purpose: the deploy action uses the one it finds and otherwise installs its own, which pnpm refuses. That is also why `workerd` has a decision in `pnpm-workspace.yaml`.
 
 ## Performance
 

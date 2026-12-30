@@ -291,9 +291,11 @@ pnpm approve-builds workerd      # the decision, written to pnpm-workspace.yaml
 pnpm install --frozen-lockfile   # exit 0
 ```
 
-Add a comment beside the decision in `pnpm-workspace.yaml` that says why it is there
-(`reference/pnpm-workspace.yaml` has the wording). To look at the built site the way the host
-serves it:
+pnpm writes the decision under `permissions:` (`workerd:`, then `build: true`), beside the
+`skills: false` entries of step 1. The scaffold's own two decisions stay under `allowBuilds`:
+both forms work in one file ([stack.md](stack.md), rule 2). Add a comment above the decision that
+says why it is there (`reference/pnpm-workspace.yaml` has the wording). To look at the built site
+the way the host serves it:
 
 ```sh
 pnpm build
