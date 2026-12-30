@@ -33,9 +33,9 @@ wrangler, and the built site was served by wrangler's local Pages emulator with 
 `_headers`. In xcats the deploy workflow had 60 successful runs and no failure once it was set
 up. "The first real run" below lists what to watch.
 
-Paths in this guide are under `reference/`, the model app. Read the file a section points to, then
-write the pattern fresh in your project with the versions current that day. Do not copy the
-reference app's `package.json` or lockfile (see `start-a-new-app.md`).
+Paths in this guide are under `reference/`, the model app. Take its files one pattern at a time,
+the way the table under [Reference files](#reference-files) marks each. Never take its
+`package.json` or lockfile: a copy carries old versions into your app (see `start-a-new-app.md`).
 
 ## The rules
 
@@ -411,17 +411,24 @@ date is set, and any past date does: a site without Functions runs no Worker cod
 keeps running until you stop it, and it writes its state to `.wrangler/`, which `.gitignore`
 lists.
 
-Started in the background, it is a chain: the script's shell, Wrangler, and `workerd`, which
-holds the port. Stop it by Wrangler's command line, then look at the port:
+Started in the background, it is a chain: pnpm, the script's shell, Wrangler, and `workerd`,
+which holds the port. Stop it by the port, not by a command's text: find what listens there and
+end its parent, which is Wrangler:
 
 ```sh
-pkill -f 'pages dev dist/client --port 4273'
-ss -ltn | grep 4273      # prints nothing when it is gone
+listener=$(ss -ltnpH 'sport = :4273' | grep -o 'pid=[0-9]*' | cut -d= -f2)
+kill $(ps -o ppid= -p "$listener")   # Wrangler; the shell, pnpm and workerd go with it
+ss -ltnH 'sport = :4273'             # prints nothing when it is gone
 ```
 
-Ending what listens on the port is not enough: Wrangler starts another `workerd` (seen on 30
-December 2026). A match on the text `pnpm preview` ends only the shell, and a trial port left a
-server running that way.
+Run on 30 December 2026 on Linux with Wrangler 4.177.0: the port was free and no process of the
+chain was left. Two ways that do not work, both seen that day:
+
+- **Ending the listener itself,** which is also what `fuser -k 4273/tcp` does: Wrangler starts
+  another `workerd` on the same port.
+- **A match on a command's text.** A trial port matched the text it had typed to start the
+  server; that ended the script's shell and left Wrangler and `workerd` running. A looser text
+  can also end another project's server: the port is the one thing that is yours.
 
 ### Limits to know
 
@@ -447,17 +454,23 @@ xcats made twelve in one day.
 
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `.github/workflows/ci.yml` | The checks |
-| `.github/workflows/deploy.yml` | Setup check, release, the decision, build, deploy |
-| `infra/pages/_headers` | The cache rules |
-| `pnpm-workspace.yaml` | The install script decisions, with the reason for `workerd` |
-| `package.json` | `packageManager`, the scripts CI calls, `wrangler` in `devDependencies` |
-| `.node-version` | The Node version for CI and for your machine |
-| `scripts/release/__tests__/workflow.test.ts`, `scripts/release/__tests__/util/workflow.ts`, `scripts/release/__tests__/util/scratch.ts` | Running the deploy workflow's scripts in a test: the cases, the YAML reader, the scratch repository |
-| `scripts/release/release.ts` | What the Release step runs |
-| `AGENTS.md`, "Releases and deploys" and "Checks" | The setup steps and the checks list an app gives its agents |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+The two workflows are marked from the files alone: no port has taken them, and they have never
+run on GitHub.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `.github/workflows/ci.yml` | As it is | The checks |
+| `.github/workflows/deploy.yml` | As it is | Setup check, release, the decision, build, deploy |
+| `infra/pages/_headers` | As it is | The cache rules |
+| `pnpm-workspace.yaml` | Not taken: the scaffold and pnpm write yours | The install script decisions, with the reason for `workerd` |
+| `package.json`, `pnpm-lock.yaml` | Not taken: pnpm writes yours | `packageManager`, the scripts CI calls, `wrangler` in `devDependencies` |
+| `.node-version` | Not taken: a command of step 1 writes it | The Node version for CI and for your machine |
+| `scripts/release/__tests__/workflow.test.ts`, `scripts/release/__tests__/util/workflow.ts` | As it is | Running the deploy workflow's scripts in a test: the cases, the YAML reader |
+| `scripts/release/__tests__/util/scratch.ts` | Changed: the temp folder's name | The scratch repository |
+| `scripts/release/release.ts` | As it is | What the Release step runs |
+| `AGENTS.md` | As a model | "Releases and deploys" and "Checks": the setup steps and the checks list an app gives its agents |
 
 ## What broke before
 

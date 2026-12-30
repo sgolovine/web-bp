@@ -340,10 +340,12 @@ bar, at the edge. On a full-screen task it does not drop: the shell sets the var
 its own element, and the toaster is mounted in the root route, outside it. xcats repeated the
 bar's height by hand in this class; that is the thing not to do.
 
-Not settled: a toast knows about the bottom bar and not about an `ActionBar`. On a screen with a
-big button it sits where that button is, and one that stays until it is closed, like the
-failed-save toast, covers the screen's main action until then. A trial port met this. It is on
-the owner's list in [maintaining.md](maintaining.md): look at it on a phone before changing it.
+A toast knows about the bottom bar and not about an `ActionBar`. On a screen with a big button it
+sits where that button is, and one that stays until it is closed, like the failed-save toast,
+covers the screen's main action until then. A trial port met this. The default is to leave it:
+do not move the toaster or teach it about the action bar before someone has looked at it on a
+phone. The owner has not confirmed this; it is on their list in
+[maintaining.md](maintaining.md).
 
 Calling one: `toast('…')`, `toast.success('…')`, `toast.error(title, { id, description, action })`,
 `toast.dismiss(id)`. The reference app has four uses, and they show what a toast is for:
@@ -363,25 +365,74 @@ What a toast is not for: confirming an action the screen already shows, anything
 answer, anything they need to read at their own pace. Those are a status in place, a confirmation
 and a sheet.
 
+### Local changes to generated components
+
+The components in `src/components/ui/` are not taken from the reference: `pnpm exec shadcn add
+<name>` writes each with today's shadcn, and the reference's file shows what was changed in it by
+hand. Only `drawer.tsx` is not generated (it is the vaul wrapper, above).
+
+The method, for one component:
+
+```sh
+printf 'n\n' | pnpm exec shadcn add <name> -y   # "no" to overwriting a component you have
+pnpm format
+diff src/components/ui/<name>.tsx <web-bp>/reference/src/components/ui/<name>.tsx
+```
+
+The diff is the list of local changes. Apply each one whose reason below still holds, and leave
+the rest of the file as today's shadcn wrote it. With the versions of 30 December 2026 (shadcn
+4.24.1, UI SDK 0.1.0-beta.26) the twelve components were generated again in a fresh scaffold, and
+this is every difference:
+
+| Component | Local change | Why |
+| --- | --- | --- |
+| `accordion` | `motion-safe:` before the panel's two `animate-accordion-*` classes | Reduce Motion: the panel opens and closes at once |
+| `alert-dialog` | The content is a sheet at the bottom on phones (the `max-md:` classes, with the bottom safe area) and the centered dialog from `md`; the slide and the zoom are `motion-safe:` | The answers are where the thumb is; Reduce Motion |
+| `alert-dialog` | `AlertDialogAction` and `AlertDialogCancel` take `render`, with a `Button` as the default, and the action closes with `value="confirm"` | `Confirm` passes its own buttons through `render` and reads that value |
+| `alert-dialog` | No `size` prop and no `AlertDialogMedia`; the header, footer and title have plain classes | Nothing uses them: one look for every confirmation |
+| `badge` | `[&>svg]:size-3!` became `[&>svg]:size-3` | No `!important`, also not in a generated component (`styling-and-themes.md`) |
+| `button` | The sizes `xl` (56px) and `icon-xl` (44px) | The big button and an icon button on a phone |
+| `button` | `disabled:opacity-50` became `data-disabled:opacity-50`, and a compound variant shows the disabled big primary button muted | A button that stays focusable while disabled has `aria-disabled` and no `disabled` attribute (`screens.md`) |
+| `dialog` | `motion-safe:` on the zoom | Reduce Motion: the dialog only fades |
+| `dialog` | "Close", twice, became `t('common.close')` | Lint: no text typed into a component |
+| `dialog` | `after:absolute after:-inset-2 after:content-['']` on the close button | A 44px target for a button drawn at 28px |
+| `input`, `textarea` | A comment on `text-base` | None in the code: 16px on phones is the generator's |
+| `label` | A `biome-ignore` line for `lint/a11y/noLabelWithoutControl` | Lint: the caller names the control with `htmlFor` |
+| `radio-group` | None | |
+| `select` | `motion-safe:` on the popup's slide and zoom | Reduce Motion: the popup only fades |
+| `switch` | `motion-reduce:transition-none` on the thumb | Reduce Motion: the thumb does not slide |
+| `toast` | `motion-reduce:transition-none` on the toast, `motion-safe:animate-spin` on the spinner | Reduce Motion |
+| `toast` | `aria-label="Close toast"` became `t('common.closeToast')` | Lint: no text typed into a component |
+| `toast` | `ToastIcon`'s `let` and five reassignments became `toastIconFor`, a function that returns | Lint: the `no-let` and `no-reassignment` rules |
+| `toast` | `relative` and `after:absolute after:inset-x-0 after:-inset-y-2 after:content-['']` on the action | A target 44px tall for a button drawn at 28px |
+
+The first line `'use client'` is on some of today's files and not on the reference's, and the
+other way round. It does nothing in an app without server components: leave it as generated.
+`pnpm format` writes `import type` in `button.tsx` by itself. The two texts need the keys
+`common.close` and `common.closeToast` in the English file.
+
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `src/components/ui/drawer.tsx` | The vaul wrapper; its comment is the rule in short |
-| `src/ui/responsive-sheet.tsx` | The one sheet |
-| `src/ui/util/focus-content.ts` | Focus on the sheet itself |
-| `src/ui/confirm.tsx`, `src/ui/confirm-trigger.tsx` | The confirmation and its button |
-| `src/components/ui/alert-dialog.tsx` | The bottom-sheet placement on phones |
-| `src/ui/use-asks-first.ts`, `src/ui/const/confirm.ts` | Reading a switch; the words of each switch |
-| `src/store/types/settings.ts`, `src/store/const/settings.ts` | `ConfirmId`, `CONFIRM_IDS`, the defaults |
-| `src/ui/confirmations.tsx` | The screen of switches |
-| `src/ui/info-button.tsx` | A responsive sheet in use |
-| `src/ui/screen-actions.tsx` | A drawer of rows, with a confirmation rendered inside it |
-| `src/ui/section-nav.tsx` | A drawer from the left |
-| `src/ui/dev-layers.tsx` | The Layers bench: both stacking orders |
-| `src/components/ui/dialog.tsx`, `src/components/ui/toast.tsx` | The generated dialog and toast, each with its reduced-motion change |
-| `src/css/index.css` (the last block) | The drawers with Reduce Motion on |
-| `src/routes/__root.tsx` | Where the toaster is mounted |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `src/components/ui/drawer.tsx` | As it is | The vaul wrapper; its comment is the rule in short |
+| `src/css/index.css` | As it is | Its last block: the drawers with Reduce Motion on. It comes with the wrapper |
+| `src/ui/responsive-sheet.tsx` | As it is | The one sheet |
+| `src/ui/util/focus-content.ts` | As it is | Focus on the sheet itself |
+| `src/ui/confirm.tsx`, `src/ui/confirm-trigger.tsx` | As it is | The confirmation and its button |
+| `src/ui/use-asks-first.ts` | As it is | Reading a switch |
+| `src/ui/const/confirm.ts` | Changed: your confirmations | The words of each switch |
+| `src/store/types/settings.ts`, `src/store/const/settings.ts` | Changed: the fields and the confirmations your app has | `ConfirmId`, `CONFIRM_IDS`, the defaults |
+| `src/ui/confirmations.tsx` | As it is | The screen of switches |
+| `src/ui/info-button.tsx` | As it is | A responsive sheet in use |
+| `src/ui/screen-actions.tsx` | Changed: without the kinds of action your app has none of | A drawer of rows, with a confirmation rendered inside it |
+| `src/ui/section-nav.tsx` | Changed: without the counts, when no section counts anything | A drawer from the left |
+| `src/ui/dev-layers.tsx` | As it is | The Layers bench: both stacking orders |
+| `src/components/ui/accordion.tsx`, `src/components/ui/alert-dialog.tsx`, `src/components/ui/badge.tsx`, `src/components/ui/button.tsx`, `src/components/ui/dialog.tsx`, `src/components/ui/input.tsx`, `src/components/ui/label.tsx`, `src/components/ui/radio-group.tsx`, `src/components/ui/select.tsx`, `src/components/ui/switch.tsx`, `src/components/ui/textarea.tsx`, `src/components/ui/toast.tsx` | Not taken: `shadcn add` writes yours | The generated components, each with the local changes listed under "Local changes to generated components" |
+| `src/routes/__root.tsx` | Not taken: the scaffold wrote yours | Where the toaster is mounted |
 
 ## What broke before
 
@@ -436,9 +487,9 @@ Other things to check:
 - **`shadcn add` overwrites local changes.** `pnpm exec shadcn add drawer` for the UI SDK base
   installs a drawer built on the UI SDK, not on vaul: it would replace the wrapper. `add
   alert-dialog` would drop the bottom-sheet placement, and `add dialog` the `motion-safe:` on its
-  zoom. Look at `git diff` after any `add`. The local changes are more than those three: a fresh
-  component also fails the app's lint and has English typed into it ([stack.md](stack.md), under
-  shadcn/ui, says how to list them and how to get past the overwrite question).
+  zoom. Look at `git diff` after any `add`. "Local changes to generated components", above, has
+  the whole list and the way to make it again; when shadcn or the UI SDK has moved, make it again
+  before you trust the table.
 - **vaul's own stylesheet, after an upgrade.** The reduced-motion block counts on vaul's selectors
   (four attributes on the panel, two on the overlay) and on its attribute names. Read the CSS at
   the top of `node_modules/vaul/dist/index.mjs`, then close a drawer with reduced motion emulated
