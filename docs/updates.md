@@ -102,7 +102,7 @@ when the step is missing; it is also the order to debug in.
 
 | # | Step | Where it lives | Without it |
 | --- | --- | --- | --- |
-| 1 | A release was made and deployed. The new `sw.js` differs from the old | `scripts/release/`, `.github/workflows/deploy.yml` | Nothing to find. A merge that changes no app path makes no release and deploys nothing, on purpose |
+| 1 | A release was made and deployed. The new `sw.js` differs from the old | `scripts/release/`, `.github/workflows/deploy.yml` | Nothing to find. A merge that does not change the app makes no release and deploys nothing, on purpose |
 | 2 | The host serves `/sw.js` and `/releases.json` fresh | `infra/pages/_headers`: `Cache-Control: no-cache` on both | An old worker file or old notes could be reused. Browsers already skip the HTTP cache for the worker file by default; the header keeps that from depending on a default |
 | 3 | The app asks the browser to look: `registration.update()` | `scheduleChecks` in `src/pwa.ts` | The installed app keeps its version for days. The user deletes and reinstalls |
 | 4 | The browser downloads the new worker, which fetches every file of the new build | Workbox precache in `dist/client/sw.js` | If one file fails, the whole install fails and nothing waits. The next check tries again |
@@ -424,7 +424,7 @@ Walk the chain in order. Set `site` to the deployed URL.
    ```
 
    If they match, look at the last run of the Deploy workflow. A run that made no release says
-   "No release, so no deploy." That is correct for a merge that changed no app path. A run by hand
+   "No release, so no deploy." That is correct for a merge that did not change the app. A run by hand
    or a rerun is the one case where the versions match and a new worker is still deployed: the
    sheet then opens with "A new version of Starter is ready." and no notes.
 2. **Is the worker file new, and served fresh?**

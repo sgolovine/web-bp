@@ -72,12 +72,22 @@ describe('what counts as the app', () => {
     expect(isAppFile(path)).toBe(false);
   });
 
-  it('counts package.json only when its dependencies change', () => {
-    const script = PACKAGE.replace('"dependencies"', '"scripts": {},\n  "dependencies"');
+  it('counts package.json only when its dependencies or its build script change', () => {
+    const withScripts = (scripts: string) =>
+      PACKAGE.replace('"dependencies"', `"scripts": ${scripts},\n  "dependencies"`);
+    const built = withScripts('{ "build": "vite build" }');
     const dependency = PACKAGE.replace('{}', '{ "vaul": "1" }');
-    expect(changesApp(['package.json'], PACKAGE, script)).toBe(false);
+    expect(changesApp(['package.json'], PACKAGE, withScripts('{ "test": "vitest" }'))).toBe(false);
     expect(changesApp(['package.json'], PACKAGE, setVersion(PACKAGE, '0.5.0'))).toBe(false);
     expect(changesApp(['package.json'], PACKAGE, dependency)).toBe(true);
+    // the build script decides what the site is made of
+    expect(changesApp(['package.json'], PACKAGE, built)).toBe(true);
+    expect(
+      changesApp(['package.json'], built, withScripts('{ "build": "vite build && tsx sw.ts" }')),
+    ).toBe(true);
+    expect(
+      changesApp(['package.json'], built, withScripts('{ "build": "vite build", "x": "y" }')),
+    ).toBe(false);
   });
 
   it('counts the lockfile', () => {
@@ -108,6 +118,14 @@ describe('the version', () => {
   it('is all that changes in package.json', () => {
     expect(versionOf(PACKAGE)).toBe('0.4.2');
     expect(setVersion(PACKAGE, '0.5.0')).toBe(PACKAGE.replace('0.4.2', '0.5.0'));
+  });
+
+  it('is not left as it was when the line is written another way', () => {
+    // one line, or tabs: the release would be tagged with a version the app does not show
+    expect(() => setVersion('{ "name": "starter", "version": "0.4.2" }', '0.5.0')).toThrow(
+      /no line/,
+    );
+    expect(() => setVersion(PACKAGE.replaceAll('  "', '\t"'), '0.5.0')).toThrow(/no line/);
   });
 });
 

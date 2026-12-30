@@ -67,16 +67,16 @@ export function isAppFile(path: string): boolean {
   return APP_PATHS.some((entry) => (entry.endsWith('/') ? path.startsWith(entry) : path === entry));
 }
 
-/** The parts of a package.json that can change the build. */
-function dependenciesOf(packageJson: string): string {
-  const { dependencies, devDependencies } = JSON.parse(packageJson);
-  return JSON.stringify([dependencies, devDependencies]);
+/** The parts of a package.json that can change the build: what is installed, and the script. */
+function buildInputsOf(packageJson: string): string {
+  const { dependencies, devDependencies, scripts } = JSON.parse(packageJson);
+  return JSON.stringify([dependencies, devDependencies, scripts?.build]);
 }
 
 /**
  * Whether the changed files, with package.json before and after, can change the deployed site.
- * Of package.json only the dependencies count: a new script or the version itself is no
- * release. The lockfile always counts, since it decides what is installed.
+ * Of package.json the dependencies and the `build` script count: another script or the version
+ * itself is no release. The lockfile always counts, since it decides what is installed.
  */
 export function changesApp(
   paths: readonly string[],
@@ -85,7 +85,7 @@ export function changesApp(
 ): boolean {
   return (
     paths.some(isAppFile) ||
-    dependenciesOf(packageBefore) !== dependenciesOf(packageAfter) ||
+    buildInputsOf(packageBefore) !== buildInputsOf(packageAfter) ||
     paths.includes(LOCKFILE)
   );
 }
@@ -173,7 +173,19 @@ export function versionOf(packageJson: string): string {
   return JSON.parse(packageJson).version;
 }
 
-/** Sets the version in package.json's text and leaves the rest alone, key order and all. */
+/**
+ * Sets the version in package.json's text and leaves the rest alone, key order and all. It
+ * finds the line as Biome formats it, and throws when the file is written another way: a
+ * release that left the old version in place would be tagged with a version the app does not
+ * show.
+ */
 export function setVersion(packageJson: string, version: string): string {
-  return packageJson.replace(/^( {2}"version": ")[^"]*"/m, (_, before) => `${before}${version}"`);
+  const next = packageJson.replace(
+    /^( {2}"version": ")[^"]*"/m,
+    (_, before) => `${before}${version}"`,
+  );
+  if (versionOf(next) !== version) {
+    throw new Error(`package.json has no line \`  "version": "…"\` to set to ${version}.`);
+  }
+  return next;
 }

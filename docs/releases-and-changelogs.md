@@ -176,8 +176,8 @@ between the last release tag and `HEAD`:
 
 - a changed file is under one of `APP_PATHS`, and is not `public/releases.json`, not under a
   `__tests__/` folder, and not a `.md` file; or
-- `dependencies` or `devDependencies` in `package.json` differ. A new script, or the version
-  itself, does not count; or
+- `dependencies`, `devDependencies` or the `build` script in `package.json` differ. Another
+  script, or the version itself, does not count; or
 - `pnpm-lock.yaml` changed. It decides what is installed, so it always counts.
 
 ```ts
@@ -233,7 +233,9 @@ the tags: `fetch-depth: 0` in the workflows, and `git fetch --tags` before you r
    Refactoring, Documentation, Tests, Build and CI, Chores, and Other for a subject without a
    known type. Merge commits and earlier release commits are left out.
 3. formats both files with Biome;
-4. sets `version` in `package.json`, as text, leaving the rest of the file as it was;
+4. sets `version` in `package.json`, as text, leaving the rest of the file as it was. It looks
+   for the line as Biome formats it (two spaces, `"version": "…"`) and throws when there is
+   none, so a release never goes out with the old version in the file;
 5. deletes the pending notes, and leaves `changelog/pending/.gitkeep`, so the folder is there for
    the next branch;
 6. prints the version, alone, to stdout.

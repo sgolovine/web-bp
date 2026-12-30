@@ -43,16 +43,16 @@ Write for someone who uses the app and has never seen the code:
 
 ## How the version is picked
 
-| Merged since the last release                       | Version                                                    |
-| --------------------------------------------------- | ---------------------------------------------------------- |
-| Any "New" note                                      | Minor: 0.4.2 to 0.5.0                                      |
-| Any other change to the app, direct pushes included | Patch: 0.4.2 to 0.4.3                                      |
-| Only docs, CI, tests or tooling                     | No release and no deploy; the commits go into the next one |
-| The Deploy workflow run by hand with "major" ticked | Major: 0.4.2 to 1.0.0                                      |
+| Merged since the last release                                                         | Version                                                    |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Any "New" note                                                                        | Minor: 0.4.2 to 0.5.0                                      |
+| Any other change to the app, direct pushes included, or an "Improved" or "Fixed" note | Patch: 0.4.2 to 0.4.3                                      |
+| Only docs, CI, tests or tooling                                                       | No release and no deploy; the commits go into the next one |
+| The Deploy workflow run by hand with "major" ticked                                   | Major: 0.4.2 to 1.0.0                                      |
 
-"The app" is what `APP_PATHS` in `scripts/release/const.ts` lists, plus the dependencies in `package.json` and the lockfile. A release with no notes at all (every file said `Internal`, or a direct push) still updates every user: the update sheet then says "Small fixes and improvements."
+"The app" is what `APP_PATHS` in `scripts/release/const.ts` lists, plus the dependencies and the `build` script in `package.json`, and the lockfile. A release with no notes at all (every file said `Internal`, or a direct push) still updates every user: the update sheet then says "Small fixes and improvements."
 
-The last version is the newest `v*` tag that `main` descends from, and `package.json` must agree with it, so:
+The last version is the newest tag of the form `v` and a number (`v0.4.2`) that `main` descends from, and `package.json` must agree with it, so:
 
 - A new repository needs one tag before its first release: `git tag v0.1.0` on the commit whose `package.json` says `0.1.0`, pushed with `git push origin v0.1.0`.
 - Fetch tags before you run the script yourself. `pnpm release --dry-run` prints the next release without writing anything.
