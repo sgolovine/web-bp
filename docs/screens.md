@@ -228,10 +228,12 @@ Load-bearing:
   and makes the status words bold and colored, so the reason for the dot is always readable.
 - **`hover:bg-accent` and `active:bg-accent` together.** Hover only applies where a pointer can
   hover; `active:` is the pressed state a finger gets.
-- **A row does one thing.** The whole row is the target, so it has one action. A row with a
-  second action of its own (tap to count, and a chevron that opens the thing) is not covered by
-  the pattern and not decided: a trial app split such a row into two targets, each 56px tall.
-  Ask the owner before you build one; it is on their list in [maintaining.md](maintaining.md).
+- **A row does one thing.** The whole row is the target, so it has one action. When a row
+  seems to need a second one (tap to count, and a chevron that opens the thing), the row opens
+  the thing and the second action goes on the screen it opens. A trial app split such a row
+  into two targets instead, each 56px tall; do not, unless the owner asks for it. This is the
+  default and the owner has not confirmed it ([maintaining.md](maintaining.md), "Waiting for
+  the owner"): say in your plan that you take it.
 - **`ActionRow` uses the unstyled `Button` from `@ui-sdk/react/button`**, not the styled one. A row
   is not a button with its variants undone. Its note is `aria-live="polite"`, so a change in it,
   like "Up to date", is read out.
@@ -365,21 +367,26 @@ recipe on a screen that is not mainly one list.
 
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `src/ui/screen-header.tsx` | The bar of a screen below a hub |
-| `src/ui/sub-screen.tsx` | A sub-screen: header, info button, status and action slots |
-| `src/ui/use-leave.ts` | The way out |
-| `src/ui/big-button.tsx`, `src/components/ui/button.tsx` | The big button and its `xl` variant, the disabled styles |
-| `src/ui/action-bar.tsx` | Where the big button sits |
-| `src/ui/rows.tsx` | Every kind of row |
-| `src/ui/info-button.tsx`, `src/ui/const/rules.ts` | Where explanations go |
-| `src/ui/screen-actions.tsx`, `src/ui/types/screen-actions.ts` | One list of actions, two presentations |
-| `src/ui/home.tsx` | A hub: status line, hub links, big button |
-| `src/ui/items.tsx` | A hub that is a full-height page; kept room; empty states |
-| `src/ui/item-detail.tsx` | A sub-screen; the layout-stability techniques, each with a comment |
-| `src/ui/new-item.tsx` | A full-screen task; the disabled big button; the discard question |
-| `src/ui/app.tsx` | The shell's side of the full-height page |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `src/ui/screen-header.tsx` | As it is | The bar of a screen below a hub |
+| `src/ui/sub-screen.tsx` | As it is | A sub-screen: header, info button, status and action slots |
+| `src/ui/use-leave.ts` | As it is | The way out |
+| `src/ui/big-button.tsx` | As it is | The big button |
+| `src/components/ui/button.tsx` | Not taken: `shadcn add` writes yours | Its `xl` variant, the disabled styles (`sheets-and-dialogs.md` lists the local changes) |
+| `src/ui/action-bar.tsx` | As it is | Where the big button sits |
+| `src/ui/rows.tsx` | As it is | Every kind of row. Leave out the kinds you do not use |
+| `src/ui/info-button.tsx` | As it is | Where explanations go |
+| `src/ui/const/rules.ts` | Changed: the lines of your own screens | The lines behind each info button |
+| `src/ui/screen-actions.tsx`, `src/ui/types/screen-actions.ts` | Changed: without the kinds of action your app has none of | One list of actions, two presentations |
+| `src/ui/home.tsx` | As a model | A hub: status line, hub links, big button |
+| `src/ui/items.tsx` | As a model | A hub that is a full-height page; kept room; empty states |
+| `src/ui/item-detail.tsx` | As a model | A sub-screen; the layout-stability techniques, each with a comment |
+| `src/ui/new-item.tsx` | As a model | A full-screen task; the disabled big button; the discard question |
+| `src/ui/app.tsx` | As a model | The shell's side of the full-height page |
 
 ## What broke before
 

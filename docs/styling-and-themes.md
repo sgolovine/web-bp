@@ -232,6 +232,13 @@ the radius scale, the font, the extra tokens, and the picker's layout.
 If you change the default theme, also set `theme_color` and `background_color` in
 `public/manifest.webmanifest` to its light background; the manifest test tells you the value.
 
+**With one theme,** which is enough for a first version, the app takes `src/themes/neutral.ts`
+as it is, unless the request names a color: a palette of the app's own is a question of taste,
+and those go to the owner as options on one page (`working-with-the-owner.md`). `THEMES` then has
+one entry, `src/themes/__tests__/css.test.ts` makes its second theme inside the test
+(`{ ...neutral, id: 'other' }`), and the Appearance screen has no Theme group
+(`settings-and-info.md`). That last part is a default the owner has not confirmed.
+
 ### Add a token
 
 1. Add the name to `TOKENS` in `src/themes/const/tokens.ts`.
@@ -243,24 +250,30 @@ If you change the default theme, also set `theme_color` and `background_color` i
 
 ## Reference files
 
-| File | What it holds |
-| --- | --- |
-| `src/css/index.css` | The one stylesheet: layer order, imports, the `dark` variant, the token map, the `color-scheme` rules, base styles, the drawers' reduced-motion block |
-| `src/themes/const/tokens.ts` | The token list |
-| `src/themes/types/theme.ts` | `Token`, `TokenMap`, `Theme` |
-| `src/themes/neutral.ts`, `src/themes/ocean.ts` | The two themes |
-| `src/themes/registry.ts` | `THEMES`, `DEFAULT_THEME_ID`, `THEME_IDS` |
-| `src/themes/util/css.ts` | `themesCss`: themes to one CSS string |
-| `src/themes/util/theme-color.ts` | `themeColorHex`: a theme's background as hex |
-| `src/themes/__tests__/` | Token set, contrast, CSS order and fallback, hex values |
-| `src/store/appearance.ts` | The two saved preferences |
-| `src/routes/__root.tsx` | Inlines the theme CSS, links the stylesheet, renders `Preferences` and the `theme-color` tags |
-| `src/ui/theme-color-meta.tsx` | Keeps `theme-color` on the chosen theme and mode |
-| `src/ui/appearance.tsx`, `src/ui/const/appearance.ts` | The Appearance screen: mode rows and theme cards |
-| `src/__tests__/manifest.test.ts` | Manifest colors equal the default theme's light background |
-| `src/components/ui/button.tsx` | A variant (`xl`) in place of override classes |
-| `biome-plugins/css-in-src-css.grit` | The lint rule for where stylesheets live |
-| `components.json` | shadcn settings: `"css": "src/css/index.css"`, `"utils": "cn"` |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| File | Take it | What it holds |
+| --- | --- | --- |
+| `src/css/index.css` | As it is | The one stylesheet: layer order, imports, the `dark` variant, the token map, the `color-scheme` rules, base styles, the drawers' reduced-motion block. It comes in three parts, by step ([start-a-new-app.md](start-a-new-app.md#what-each-step-adds)) |
+| `src/themes/const/tokens.ts` | As it is | The token list |
+| `src/themes/types/theme.ts` | As it is | `Token`, `TokenMap`, `Theme` |
+| `src/themes/neutral.ts` | As it is | shadcn's neutral with the six extra tokens. The first theme, until the app has a palette of its own |
+| `src/themes/ocean.ts` | As a model | A second theme |
+| `src/themes/registry.ts` | Changed: your themes | `THEMES`, `DEFAULT_THEME_ID`, `THEME_IDS` |
+| `src/themes/util/css.ts` | As it is | `themesCss`: themes to one CSS string |
+| `src/themes/util/theme-color.ts` | As it is | `themeColorHex`: a theme's background as hex |
+| `src/themes/__tests__/themes.test.ts`, `src/themes/__tests__/theme-color.test.ts` | As it is | Token set, contrast, hex values |
+| `src/themes/__tests__/css.test.ts` | Changed: it imports the second theme; with one, make a second in the test | CSS order and fallback |
+| `src/store/appearance.ts` | As it is | The two saved preferences |
+| `src/routes/__root.tsx` | Not taken: the scaffold wrote yours | Inlines the theme CSS, links the stylesheet, renders `Preferences` and the `theme-color` tags |
+| `src/ui/theme-color-meta.tsx` | As it is | Keeps `theme-color` on the chosen theme and mode |
+| `src/ui/appearance.tsx` | Changed: with one theme, without the Theme group | The Appearance screen: mode rows and theme cards |
+| `src/ui/const/appearance.ts` | As it is | The modes |
+| `src/__tests__/manifest.test.ts` | As it is | Manifest colors equal the default theme's light background |
+| `src/components/ui/button.tsx` | Not taken: `shadcn add` writes yours | A variant (`xl`) in place of override classes |
+| `biome-plugins/css-in-src-css.grit` | As it is | The lint rule for where stylesheets live |
+| `components.json` | Not taken: the scaffold wrote yours | shadcn settings: `"css": "src/css/index.css"`, `"utils": "cn"` |
 
 ## What broke before
 

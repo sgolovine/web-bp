@@ -7,9 +7,10 @@ The last section of every app is the Menu. It is called "Menu" in the bottom bar
 section. In the reference app those are Appearance, Confirmations, Language, Info and, once turned
 on, Dev tools. The Language row shows only when a build offers two languages or more. An app with
 one theme has no Theme group either, and its Appearance row says the mode alone: a choice of one is
-no choice. That second rule is a reading of the first; the reference has two themes and never meets
-it. The reference's second language is a draft, so its production build has no such row: look at it
-in `pnpm dev`, or build with `VITE_DRAFT_LANGUAGES=1`.
+no choice. That second rule is the default for an app with one theme: the reference has two themes
+and never meets it, and the owner has not confirmed it ([maintaining.md](maintaining.md), "Waiting
+for the owner"). The reference's second language is a draft, so its production build has no
+Language row: look at it in `pnpm dev`, or build with `VITE_DRAFT_LANGUAGES=1`.
 
 Read this when you start a new app (the Menu comes with the shell), when you add a setting or a
 row to the Menu, when an action starts to ask before it happens (it needs a switch), when the
@@ -21,9 +22,9 @@ the rules for hubs are in `screens.md`, the themes behind Appearance in `styling
 confirmations in `sheets-and-dialogs.md`, the Language screen in `i18n.md`, the update sheet and
 "Check for updates" in `updates.md`, and how a setting is saved in `state-and-storage.md`.
 
-Paths in this guide are under `reference/`, the model app. Read the file a section points to, then
-write the pattern fresh in your project with the versions current that day. Do not copy the
-reference app's `package.json` or lockfile (see `start-a-new-app.md`).
+Paths in this guide are under `reference/`, the model app. Take its files one pattern at a time,
+the way the table under [Reference files](#reference-files) marks each. Never take its
+`package.json` or lockfile: a copy carries old versions into your app (see `start-a-new-app.md`).
 
 ## The rules
 
@@ -300,26 +301,33 @@ settings, with everything needed to see what the device was doing.
 
 ## Reference files
 
-| Path under `reference/` | What to read it for |
-| --- | --- |
-| `src/ui/menu.tsx` | The hub: one row for each screen, with live status words and conditions |
-| `src/ui/rows.tsx` | `HubLink`, `SettingsGroup`, `SwitchRow`, `ActionRow` |
-| `src/ui/util/settings.ts`, `src/ui/use-appearance.ts` | The status words of the rows |
-| `src/routes/_app/menu.tsx`, `src/routes/_app/menu_.appearance.tsx`, `src/routes/_app/menu_.info.tsx` | A hub route and thin sub-screen routes |
-| `src/routes/_app/menu_.language.tsx` | A route that redirects when its row would not show |
-| `src/routes/_app/menu_.theme.tsx` | A moved screen's redirect |
-| `src/ui/appearance.tsx`, `src/ui/const/appearance.ts`, `src/store/appearance.ts` | Mode rows, theme cards, the two preferences |
-| `src/ui/confirmations.tsx`, `src/ui/const/confirm.ts` | A switch for each confirmation, from one list |
-| `src/ui/language-list.tsx` | Radio rows with System first |
-| `src/ui/info.tsx`, `src/ui/update-rows.tsx` | The Info screen |
-| `src/ui/dev-tools-switch.tsx` | A switch that asks first |
-| `src/ui/util/require-dev-tools.ts`, `src/ui/__tests__/require-dev-tools.test.ts` | The guard, and its test |
-| `src/routes/_app/menu_.dev.tsx` | The lazy chunk and the guard on the route |
-| `src/ui/dev-tools.tsx`, `src/ui/const/dev-tools.ts`, `src/ui/dev-layers.tsx` | The page and its tools |
-| `src/store/dev-seed.ts` | The sample data |
-| `src/store/settings.ts`, `src/store/types/settings.ts`, `src/store/const/settings.ts` | The saved settings and their defaults |
-| `src/ui/const/rules.ts` | The lines behind each screen's info button |
-| `src/ui/sub-screen.tsx` | The frame every one of these screens uses |
+The second column says how each file is taken; the four marks are explained under
+[Where the line is](start-a-new-app.md#where-the-line-is) in `start-a-new-app.md`.
+
+| Path under `reference/` | Take it | What to read it for |
+| --- | --- | --- |
+| `src/ui/menu.tsx` | Changed: the rows, to your screens | The hub: one row for each screen, with live status words and conditions |
+| `src/ui/rows.tsx` | As it is | `HubLink`, `SettingsGroup`, `SwitchRow`, `ActionRow` |
+| `src/ui/util/settings.ts`, `src/ui/__tests__/settings.test.ts` | Changed: the status words of your settings | The status words of the rows, and their test |
+| `src/ui/use-appearance.ts` | Changed: with one theme, the mode alone | The Appearance row's words |
+| `src/routes/_app/menu.tsx`, `src/routes/_app/menu_.appearance.tsx`, `src/routes/_app/menu_.confirmations.tsx`, `src/routes/_app/menu_.info.tsx` | As it is | A hub route and thin sub-screen routes |
+| `src/routes/_app/menu_.language.tsx` | As it is, with a second language | A route that redirects when its row would not show |
+| `src/routes/_app/menu_.theme.tsx` | As a model | A moved screen's redirect |
+| `src/ui/appearance.tsx` | Changed: with one theme, without the Theme group | Mode rows, theme cards |
+| `src/ui/const/appearance.ts`, `src/store/appearance.ts` | As it is | The modes; the two preferences |
+| `src/ui/confirmations.tsx` | As it is | A switch for each confirmation, from one list |
+| `src/ui/const/confirm.ts` | Changed: your confirmations | The words of each switch |
+| `src/ui/language-list.tsx` | As it is, with a second language | Radio rows with System first |
+| `src/ui/info.tsx`, `src/ui/update-rows.tsx` | As it is | The Info screen |
+| `src/ui/dev-tools-switch.tsx` | As it is | A switch that asks first |
+| `src/ui/util/require-dev-tools.ts`, `src/ui/__tests__/require-dev-tools.test.ts` | As it is | The guard, and its test |
+| `src/routes/_app/menu_.dev.tsx` | As it is | The lazy chunk and the guard on the route |
+| `src/ui/dev-tools.tsx`, `src/ui/const/dev-tools.ts` | Changed: your sample data and your tools | The page and its tools |
+| `src/ui/dev-layers.tsx` | As it is | The Layers bench |
+| `src/store/dev-seed.ts`, `src/store/__tests__/dev-seed.test.ts` | As a model | The sample data |
+| `src/store/settings.ts`, `src/store/types/settings.ts`, `src/store/const/settings.ts` | Changed: the fields and the confirmations your app has | The saved settings and their defaults |
+| `src/ui/const/rules.ts` | Changed: the lines of your own screens | The lines behind each screen's info button |
+| `src/ui/sub-screen.tsx` | As it is | The frame every one of these screens uses |
 
 ## What broke before
 
